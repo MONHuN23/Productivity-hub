@@ -1,6 +1,6 @@
 # ProductivityHub — Technical Context & Architecture
 
-- **Last Updated:** 2026-11-29 — Marked M0.0 completed and reassigned M0.1 pre-coding setup to Gemini + User.
+- **Last Updated:** 2026-11-29 — Recorded pinned package versions and M0.1 Next.js + verify scaffold status (awaiting user `.env.local`/MCP prep and Desktop browser check).
 
 ---
 
@@ -38,17 +38,18 @@
 
 ## §2 Pinned Versions
 
-*(To be filled during `M0.1` once `package.json` and `package-lock.json` are generated, and model IDs pinned during `M0.2`.)*
+*(Installed during `M0.1` via `npm` and locked in `package-lock.json`; model IDs to be pinned during `M0.2`.)*
 
 | Package / Runtime | Planned Target | Pinned Version |
 | :--- | :--- | :--- |
-| Node.js / npm | LTS | *TBD in M0.1* |
-| `next` / `react` / `typescript` | Next.js App Router + TS strict | *TBD in M0.1* |
-| `@supabase/supabase-js` / `@supabase/ssr` | Latest compatible | *TBD in M0.1* |
-| `ai` / `@ai-sdk/google` / `@ai-sdk/openai` | Vercel AI SDK v6 | *TBD in M0.1* |
-| `zod` | Latest v3/v4 compatible with AI SDK v6 | *TBD in M0.1* |
-| `remark` / `remark-gfm` / `unist-util-visit` / `unpdf` | Latest stable | *TBD in M0.1* |
-| `date-fns` / `@date-fns/tz` / `vitest` | Latest stable | *TBD in M0.1* |
+| Node.js / npm | LTS / Current | Node `v26.13.1` / npm `11.20.0` |
+| `next` / `react` / `typescript` | Next.js App Router + TS strict | `next 16.4.6` / `react 19.3.1` / `typescript 6.0.3` |
+| `tailwindcss` / `lucide-react` | Tailwind CSS v4 + shadcn/ui foundation | `tailwindcss 4.3.5` / `lucide-react 1.84.0` |
+| `@supabase/supabase-js` / `@supabase/ssr` | Latest compatible | `@supabase/supabase-js 2.119.2` / `@supabase/ssr 0.12.7` |
+| `ai` / `@ai-sdk/google` / `@ai-sdk/openai` | Vercel AI SDK (verify v7 API in M0.2) | `ai 7.0.184` / `@ai-sdk/google 4.0.128` / `@ai-sdk/openai 4.0.125` |
+| `zod` | Latest compatible with AI SDK | `zod 4.6.7` |
+| `remark` / `remark-gfm` / `unist-util-visit` / `unpdf` | Latest stable | `remark 15.0.1` / `remark-gfm 4.0.1` / `unist-util-visit 5.2.0` / `unpdf 2.2.3` |
+| `date-fns` / `@date-fns/tz` / `vitest` | Latest stable | `date-fns 4.4.0` / `@date-fns/tz 1.5.0` / `vitest 5.1.2` |
 | Default Gemini model (`GEMINI_MODEL_ID`) | Verified live model ID | *TBD in M0.2* |
 
 ---
@@ -75,14 +76,14 @@
 
 ## §5 Open Assumptions to Confirm Later
 
-- Package manager defaults to `npm` (per original plan); confirm before `M0.1` if switching to `pnpm`.
+- Package manager confirmed as `npm` in `M0.1`.
 - Remote Supabase Free dev project is used directly so Docker is not required for `npm run verify`.
+- Note for `M0.2`: `npm install ai` installed `ai@7.0.184` (and `zod@4.6.7`); Claude should verify `generateText` + `Output.object({ schema })` compatibility with `ai@7` in the `M0.2` spike.
 
 ---
 
 ## §6 Current Status
 
 - Multi-agent workflow docs initialized in `phub-docs/`, root `CLAUDE.md`, and root `AGENTS.md`.
-- `M0.0` (`COMPLETED`): Codebase Documentation System scaffolded at [docs/codebase/INDEX.md](docs/codebase/INDEX.md) (`0` active module docs; populated as real code lands).
-- Repository at `C:\Dev\projects\ProductivityHub` is not yet git-initialized and has no app code yet.
-- Ready to begin **`M0.1`** (`Gemini + User`) for git init, MCP/skills setup, Supabase Free project & `.env.local` prep, and Next.js + `verify` scaffold before Claude starts high-risk coding (`M0.2`/`M0.3`).
+- `M0.0` (`COMPLETED`): Codebase Documentation System scaffolded at [docs/codebase/INDEX.md](docs/codebase/INDEX.md).
+- `M0.1` (`IN_PROGRESS` on branch `m0/foundation`): Git repo initialized and pushed to GitHub; `.gitignore`, `.env.local.example`, Next.js 16 + Tailwind v4 + shadcn/ui config + Vitest + ESLint + GitHub Actions CI scaffolded; `npm run verify` (`2` smoke tests) and `npm run build` pass cleanly; `2` initial codebase docs created (`frontend/app-shell.md`, `testing/vitest-pipeline.md`). Remaining before `M0.1` sign-off: user `.env.local` (Supabase Free + Gemini key), MCP/skills confirmation, Desktop `npm run dev` check, and commit approval.

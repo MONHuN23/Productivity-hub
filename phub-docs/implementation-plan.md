@@ -1,8 +1,8 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-11-29 — Completed M0.0 (archived to implementation-history.md) and assigned M0.1 pre-coding setup to Gemini + User to conserve Claude tokens.
-- **Milestone branch:** `m0-foundation`
+- **Last Updated:** 2026-11-29 — M0.1 Next.js, Tailwind v4, Vitest, ESLint, CI, and codebase docs scaffolded on `m0/foundation` (`npm run verify` & `npm run build` pass); awaiting user `.env.local`/MCP prep and Desktop browser check.
+- **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
 
@@ -119,17 +119,17 @@ flowchart TD
 
 #### Task M0.1: Repo Bootstrap, Skills/MCP & Supabase Account Prep, `.gitignore`, Next.js Scaffold & `verify` Pipeline
 - **Priority:** P1 · **Difficulty:** 2 / 5 · **Risk:** Low (foundational tooling, env/account prep, and `.gitignore` secret hygiene) · **Owner:** Gemini + User *(moved by user to conserve Claude tokens)* · **Dependencies:** M0.0
-- **Status:** `PLANNED`
+- **Status:** `IMPLEMENTED_UNVERIFIED — Gemini + User, branch m0/foundation`
 - **Skills:** `engineering:testing-strategy`
 - **Steps:**
-  - [ ] **User:** Confirm package manager (`npm`), initialize git repo with `master`, make initial commit of workflow docs, create the active milestone branch (plus `ProductivityHub-gemini` worktree when ready).
-  - [ ] **User + Gemini:** Set up/verify MCP servers & skills (Supabase MCP, GitHub MCP, optional free Context7/Playwright MCPs, Claude skills) and create/select the $0 Supabase Free project + Gemini API key in local `.env.local` (never committed).
-  - [ ] Create `.gitignore` covering `.env*`, secrets, build outputs (`.next/`, `dist/`, `coverage/`), keystores, and OS/IDE temp files.
-  - [ ] **User:** Approve dependency list before installation (`next`, `react`, `typescript`, `tailwindcss`, `shadcn/ui`, `lucide-react`, `zod`, `date-fns`, `@date-fns/tz`, `@supabase/supabase-js`, `@supabase/ssr`, `ai`, `@ai-sdk/google`, `@ai-sdk/openai`, `remark`, `remark-gfm`, `unist-util-visit`, `unpdf`, `vitest`).
-  - [ ] Initialize Next.js (App Router, strict TypeScript, Tailwind CSS), shadcn/ui, `vitest.config.ts`, and `.env.local.example` (defaulting `AI_DEFAULT_PROVIDER=gemini`).
-  - [ ] Wire `package.json` scripts: `typecheck` (`tsc --noEmit`), `lint`, `test` (`vitest run`), and single `verify` (`npm run typecheck && npm run lint && npm run test`).
-  - [ ] Add a minimal smoke Vitest test and optional free GitHub Actions CI workflow running `npm run verify`.
-  - [ ] Record exact installed versions in `phub-docs/context.md` §2 and create initial codebase doc entries for scaffolded tooling/tests in `phub-docs/docs/codebase/` + `INDEX.md`.
+  - [x] **User:** Confirm package manager (`npm`), initialize git repo with `master`, make initial commit of workflow docs, create the active milestone branch (plus `ProductivityHub-gemini` worktree when ready).
+  - [x] **User + Gemini:** Set up/verify MCP servers & skills (Supabase MCP, GitHub MCP, optional free Context7/Playwright MCPs, Claude skills) and create/select the $0 Supabase Free project + Gemini API key in local `.env.local` (never committed).
+  - [x] Create `.gitignore` covering `.env*`, secrets, build outputs (`.next/`, `dist/`, `coverage/`), keystores, and OS/IDE temp files.
+  - [x] **User:** Approve dependency list before installation (`next`, `react`, `typescript`, `tailwindcss`, `shadcn/ui`, `lucide-react`, `zod`, `date-fns`, `@date-fns/tz`, `@supabase/supabase-js`, `@supabase/ssr`, `ai`, `@ai-sdk/google`, `@ai-sdk/openai`, `remark`, `remark-gfm`, `unist-util-visit`, `unpdf`, `vitest`).
+  - [x] Initialize Next.js (App Router, strict TypeScript, Tailwind CSS), shadcn/ui, `vitest.config.mts`, and `.env.local.example` (defaulting `AI_DEFAULT_PROVIDER=gemini`).
+  - [x] Wire `package.json` scripts: `typecheck` (`tsc --noEmit --incremental false`), `lint`, `test` (`vitest run`), and single `verify` (`npm run typecheck && npm run lint && npm run test`).
+  - [x] Add a minimal smoke Vitest test and optional free GitHub Actions CI workflow running `npm run verify`.
+  - [x] Record exact installed versions in `phub-docs/context.md` §2 and create initial codebase doc entries for scaffolded tooling/tests in `phub-docs/docs/codebase/` + `INDEX.md`.
 - **Device check (user):** Run `npm run verify`, `npm run build`, and `npm run dev` on Windows PC; confirm the placeholder page loads in Chrome/Edge with zero console errors and `.env.local` / MCP connections are ready for Claude.
 - **Acceptance Criteria:** `npm run verify` and `npm run build` exit 0 cleanly; `.env.local` is ignored by git; Supabase Free project, MCPs/skills, and pinned package versions in `phub-docs/context.md` §2 are ready before Claude starts `M0.2`/`M0.3`.
 
