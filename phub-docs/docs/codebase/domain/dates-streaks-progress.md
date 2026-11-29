@@ -1,7 +1,7 @@
 # Dates, Habit Streaks & Goal Progress
 
 - **Category:** `domain`
-- **Last Updated:** 2026-11-29 — Updated cross-references for `M1.2` exhaustive domain unit suite (`tests/unit/domain.test.ts`).
+- **Last Updated:** 2026-11-29 — Added `frontend/goals-and-life-areas.md` (`M2.1`) as the first app caller of `dates.ts`, `habit-streaks.ts`, and `goal-progress.ts`.
 - **Verified Against:** `Task M1.2`
 
 ## Purpose
@@ -36,9 +36,8 @@ Pure TypeScript logic for calendar dates, habit streaks and progress percentages
 
 ## Dependent Modules (What Uses This Module)
 
+- [frontend/goals-and-life-areas.md](../frontend/goals-and-life-areas.md) — `/goals` (`page.tsx`, `GoalCard.tsx`, `src/lib/validation/goals.ts`, `src/lib/goals/progress-summary.ts`) calls `getTodayLocal`, `isValidTimeZone`, `isLocalDate`, `subtractDays`, `compareDates`, `getGoalProgress`, and `getSevenDayConsistency`.
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/domain/*` focused tests, `tests/unit/domain.test.ts` exhaustive suite (44 tests), and the `tests/architecture/domain-purity.test.ts` import guard.
-
-*(No app code calls it yet; M2 screens will.)*
 
 ## Important Implementation Details & Invariants
 

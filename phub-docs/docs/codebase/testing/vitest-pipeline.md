@@ -1,8 +1,8 @@
 # Vitest, Lint & Verify Pipeline
 
 - **Category:** `testing`
-- **Last Updated:** 2026-11-29 — Added `M1.2` exhaustive domain unit test suite (`tests/unit/domain.test.ts`, 44 tests covering `dates.ts`, `habit-streaks.ts`, and `goal-progress.ts`).
-- **Verified Against:** `Task M1.2`
+- **Last Updated:** 2026-11-29 — Added `M2.1` Life Areas & Goals validation and progress-summary unit tests (`tests/lib/validation/{life-areas,goals}.test.ts`, `tests/lib/goals/progress-summary.test.ts`; 18 files / 227 tests).
+- **Verified Against:** `Task M2.1`
 
 ## Purpose
 
@@ -20,6 +20,9 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 | `tests/lib/auth/routes.test.ts` | Pure route policy: path classes, `?next=` sanitizer (open-redirect cases incl. dot segments), redirect targets |
 | `tests/lib/validation/auth.test.ts` | Auth Zod schemas (`loginSchema`, `signupSchema`) and `mapAuthError()` offline/safe-copy mapping |
 | `tests/lib/validation/settings.test.ts` | Settings Zod schema, IANA timezone validation/detection, and DB normalizers |
+| `tests/lib/validation/life-areas.test.ts` | Life Areas Zod schema, starter life areas validity, preset normalization, and `mapLifeAreaError()` (`23503`, `23505`, offline) |
+| `tests/lib/validation/goals.test.ts` | Goals Zod schemas (`goalSchema`, `goalProgressUpdateSchema`), DB status/date/manual boundaries, normalizers, and `mapGoalError()` |
+| `tests/lib/goals/progress-summary.test.ts` | `buildGoalProgressSummaries()`, `resolveEffectiveGoalPercent()`, and UTC-safe `formatLocalDateDisplay()` |
 | `tests/proxy.test.ts` | `src/proxy.ts` with a fake `@supabase/ssr` client: redirects, fail-closed cases, refreshed/cleared cookies on redirects, `getClaims`-only, matcher |
 | `tests/proxy.real-client.test.ts` | `src/proxy.ts` with the real `@supabase/ssr` client and `fetch` stubbed to fail: logged-out redirects need no network |
 | `tests/domain/{dates,habit-streaks,goal-progress}.test.ts` | M1.1 focused checks of the trickiest rules (DST `getTodayLocal`, mid-day grace, Mon/Sun weeks, consistency denominator, goal roll-up dedupe) |
@@ -42,6 +45,7 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 - **Internal modules:**
   - [frontend/app-shell.md](../frontend/app-shell.md) — `tests/smoke.test.ts` imports `cn` from `src/lib/utils.ts`; boundary test checks `Sidebar.tsx`.
   - [frontend/auth-and-settings.md](../frontend/auth-and-settings.md) — validation suites import `src/lib/validation/{auth,settings}.ts`; boundary test checks `LoginForm.tsx`, `SignupForm.tsx`, and `SettingsForm.tsx`.
+  - [frontend/goals-and-life-areas.md](../frontend/goals-and-life-areas.md) — validation and progress suites import `src/lib/validation/{life-areas,goals}.ts` and `src/lib/goals/progress-summary.ts`; boundary test checks all 7 `"use client"` components (`GoalsWorkspace`, `GoalCard`, `GoalModal`, `DeleteGoalDialog`, `LifeAreaModal`, `DeleteLifeAreaDialog`, `ModalDialog`).
   - [backend/env-config.md](../backend/env-config.md) — env suites import `env.ts` / `server-env.ts`.
   - [backend/auth-proxy.md](../backend/auth-proxy.md) — route-policy and proxy suites import `routes.ts` and `proxy.ts` (including `config.matcher`).
   - [database/supabase-clients.md](../database/supabase-clients.md) — the proxy suites run `session.ts`; the boundary test names `client.ts`, `server.ts` and `session.ts` by path.
