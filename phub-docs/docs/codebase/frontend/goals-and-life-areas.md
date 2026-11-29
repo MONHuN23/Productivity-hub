@@ -1,7 +1,7 @@
 # Life Areas & Goals UI (`/goals`)
 
 - **Category:** `frontend`
-- **Last Updated:** 2026-11-29 — Added `frontend/habits.md` (`M2.2`) as a dependent module reusing `ModalDialog`, `normalizeGoalStatus`, and `isLikelyNetworkFailure`/`MappedCrudError`.
+- **Last Updated:** 2026-11-29 — Added `frontend/tasks-and-projects.md` (`M2.3`) as a dependent module reusing `ModalDialog`, `formatLocalDateDisplay`, `normalizeGoalStatus`, `normalizeHexColor`, and `isLikelyNetworkFailure`/`MappedCrudError`.
 - **Verified Against:** `Task M2.1`
 
 ## Purpose
@@ -48,6 +48,7 @@ Owns the `/goals` Desktop workspace for organizing long-term goals by life area 
 ## Dependent Modules (What Uses This Module)
 
 - [frontend/habits.md](habits.md) — `HabitModal` and `DeleteHabitDialog` reuse `ModalDialog`; `/habits` uses `normalizeGoalStatus` (`src/lib/validation/goals.ts`) and `isLikelyNetworkFailure` / `MappedCrudError` (`src/lib/validation/life-areas.ts`).
+- [frontend/tasks-and-projects.md](tasks-and-projects.md) — `TaskModal`, `DeleteTaskDialog`, `ProjectModal`, and `DeleteProjectDialog` reuse `ModalDialog`; `/tasks`, `/projects`, and `/projects/[id]` reuse `formatLocalDateDisplay`, `normalizeGoalStatus`, `normalizeHexColor`, and `isLikelyNetworkFailure` / `MappedCrudError`.
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/lib/validation/{life-areas,goals}.test.ts` and `tests/lib/goals/progress-summary.test.ts` test validation, error mapping, and progress wiring; `tests/architecture/server-only-boundary.test.ts` verifies all 7 `"use client"` components cannot reach server-only modules.
 
 ## Important Implementation Details & Invariants

@@ -1,7 +1,7 @@
 # Auth Proxy & Route Policy
 
 - **Category:** `backend`
-- **Last Updated:** 2026-11-29 — Added `frontend/habits.md` (`M2.2`) to dependent modules (proxy and route policy unchanged since `M0.4`).
+- **Last Updated:** 2026-11-29 — Added `frontend/tasks-and-projects.md` (`M2.3`) to dependent modules (proxy and route policy unchanged since `M0.4`).
 - **Verified Against:** `Task M0.4`
 
 ## Purpose
@@ -35,6 +35,7 @@ Runs before every matched request. It refreshes the Supabase session cookies, th
 - [frontend/auth-and-settings.md](../frontend/auth-and-settings.md) — `/login`, `LoginForm`, `SignupForm`, `/settings`, and `/auth/callback` import `sanitizeNextPath`, `NEXT_PARAM`, `LOGIN_PATH`, `SIGNUP_PATH`, and `APP_HOME_PATH`.
 - [frontend/goals-and-life-areas.md](../frontend/goals-and-life-areas.md) — `src/app/(app)/goals/page.tsx` imports `LOGIN_PATH` for defense-in-depth redirect.
 - [frontend/habits.md](../frontend/habits.md) — `src/app/(app)/habits/page.tsx` imports `LOGIN_PATH` for defense-in-depth redirect.
+- [frontend/tasks-and-projects.md](../frontend/tasks-and-projects.md) — `src/app/(app)/tasks/page.tsx`, `src/app/(app)/projects/page.tsx`, and `src/app/(app)/projects/[id]/page.tsx` import `LOGIN_PATH` for defense-in-depth redirects.
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/lib/auth/routes.test.ts` (pure policy), `tests/proxy.test.ts` (fake Supabase client and matcher) and `tests/proxy.real-client.test.ts` (real client, logged out, no network).
 
 ## Important Implementation Details & Invariants

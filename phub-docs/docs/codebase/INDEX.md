@@ -1,7 +1,7 @@
 # ProductivityHub — Codebase Documentation Index
 
-- **Last Updated:** 2026-11-29 — Added `M2.2` Habits & Daily Check-In UI (`/habits`), created `frontend/habits.md`, and updated bidirectional cross-references & dependency map (`10` active module docs).
-- **Codebase State:** `M2.2` Habits (`/habits`) CRUD, multi-goal linking & daily check-in on top of `M2.1` Life Areas & Goals (`/goals`), `M1.1`/`M1.2` pure domain logic & unit tests, `M0.5` auth/shell/settings, `M0.4` auth proxy/clients, `M0.3` schema, and `M0.1` scaffold (`10` active module docs). Module docs are created only when real source code for that module is implemented.
+- **Last Updated:** 2026-11-29 — Added `M2.3` Tasks (`/tasks`) & Projects (`/projects`, `/projects/[id]` Hub), created `frontend/tasks-and-projects.md`, and updated bidirectional cross-references & dependency map (`11` active module docs).
+- **Codebase State:** `M2.3` Tasks (`/tasks`) & Projects (`/projects`, `/projects/[id]` milestone hub) on top of `M2.2` Habits (`/habits`), `M2.1` Life Areas & Goals (`/goals`), `M1.1`/`M1.2` pure domain logic & unit tests, `M0.5` auth/shell/settings, `M0.4` auth proxy/clients, `M0.3` schema, and `M0.1` scaffold (`11` active module docs). Module docs are created only when real source code for that module is implemented.
 - **Template & Rules:** [TEMPLATE.md](TEMPLATE.md) · [MAINTENANCE.md](MAINTENANCE.md)
 
 ---
@@ -22,7 +22,7 @@ Future module docs will be placed under `phub-docs/docs/codebase/<category>/<mod
 
 | Category Folder | Scope | Current Status |
 | :--- | :--- | :--- |
-| `frontend/` | Desktop UI shell, App Router pages, and feature components (`src/app/(auth)/*`, `src/app/(app)/*`, `src/components/*`, `src/lib/validation/*`, `src/lib/goals/*`, `src/lib/habits/*`) | 4 active docs (`app-shell.md`, `auth-and-settings.md`, `goals-and-life-areas.md`, `habits.md`) |
+| `frontend/` | Desktop UI shell, App Router pages, and feature components (`src/app/(auth)/*`, `src/app/(app)/*`, `src/components/*`, `src/lib/validation/*`, `src/lib/goals/*`, `src/lib/habits/*`, `src/lib/projects/*`) | 5 active docs (`app-shell.md`, `auth-and-settings.md`, `goals-and-life-areas.md`, `habits.md`, `tasks-and-projects.md`) |
 | `backend/` | Next.js API routes, the auth Proxy (formerly Middleware), and server-side request/env guards (`src/proxy.ts`, `src/lib/auth/*`, `src/lib/env.ts`, `src/lib/server-env.ts`, `src/app/api/*`) | 2 active docs (`auth-proxy.md`, `env-config.md`) |
 | `domain/` | Pure TypeScript domain & document-sync logic with zero DB/UI imports (`src/lib/domain/*`, `src/types/sync.ts`) | 1 active doc (`dates-streaks-progress.md`) |
 | `database/` | SQL migrations, RLS policies, generated types, and Supabase client wrappers (`supabase/migrations/*`, `src/types/database.ts`, `src/lib/supabase/*`) | 2 active docs (`schema-and-rls.md`, `supabase-clients.md`) |
@@ -37,16 +37,17 @@ Future module docs will be placed under `phub-docs/docs/codebase/<category>/<mod
 
 | Module | Category | Doc | Actual Source Path(s) | Last Verified |
 | :--- | :--- | :--- | :--- | :--- |
-| Auth Proxy & Route Policy | `backend` | [backend/auth-proxy.md](backend/auth-proxy.md) | `src/proxy.ts`, `src/lib/auth/routes.ts` | 2026-11-29 (`M0.5`) |
+| Auth Proxy & Route Policy | `backend` | [backend/auth-proxy.md](backend/auth-proxy.md) | `src/proxy.ts`, `src/lib/auth/routes.ts` | 2026-11-29 (`M2.3`) |
 | Environment Config (Public vs Server-Only) | `backend` | [backend/env-config.md](backend/env-config.md) | `src/lib/env.ts`, `src/lib/server-env.ts`, `.env.local.example` | 2026-11-29 (`M0.4`) |
-| App Shell, Theme & Desktop Sidebar | `frontend` | [frontend/app-shell.md](frontend/app-shell.md) | `src/app/{layout,globals.css}`, `src/app/(app)/{layout,page}.tsx`, `src/app/(app)/{tasks,projects,calendar}/page.tsx`, `src/components/layout/{Sidebar,SectionPlaceholder}.tsx`, `src/lib/utils.ts`, `components.json`, `next.config.ts`, `postcss.config.mjs` | 2026-11-29 (`M2.2`) |
+| App Shell, Theme & Desktop Sidebar | `frontend` | [frontend/app-shell.md](frontend/app-shell.md) | `src/app/{layout,globals.css}`, `src/app/(app)/{layout,page}.tsx`, `src/app/(app)/calendar/page.tsx`, `src/components/layout/{Sidebar,SectionPlaceholder}.tsx`, `src/lib/utils.ts`, `components.json`, `next.config.ts`, `postcss.config.mjs` | 2026-11-29 (`M2.3`) |
 | Auth Pages, Callback & User Settings UI | `frontend` | [frontend/auth-and-settings.md](frontend/auth-and-settings.md) | `src/app/(auth)/{layout.tsx,login/page.tsx,signup/page.tsx}`, `src/app/auth/callback/route.ts`, `src/app/(app)/settings/{page,loading}.tsx`, `src/components/auth/{LoginForm,SignupForm}.tsx`, `src/components/settings/SettingsForm.tsx`, `src/lib/validation/{auth,settings}.ts` | 2026-11-29 (`M0.5`) |
-| Life Areas & Goals UI (`/goals`) | `frontend` | [frontend/goals-and-life-areas.md](frontend/goals-and-life-areas.md) | `src/app/(app)/goals/{page,loading}.tsx`, `src/components/goals/{GoalsWorkspace,GoalCard,GoalModal,DeleteGoalDialog}.tsx`, `src/components/life-areas/{LifeAreaModal,DeleteLifeAreaDialog}.tsx`, `src/components/ui/ModalDialog.tsx`, `src/lib/validation/{life-areas,goals}.ts`, `src/lib/goals/progress-summary.ts` | 2026-11-29 (`M2.2`) |
+| Life Areas & Goals UI (`/goals`) | `frontend` | [frontend/goals-and-life-areas.md](frontend/goals-and-life-areas.md) | `src/app/(app)/goals/{page,loading}.tsx`, `src/components/goals/{GoalsWorkspace,GoalCard,GoalModal,DeleteGoalDialog}.tsx`, `src/components/life-areas/{LifeAreaModal,DeleteLifeAreaDialog}.tsx`, `src/components/ui/ModalDialog.tsx`, `src/lib/validation/{life-areas,goals}.ts`, `src/lib/goals/progress-summary.ts` | 2026-11-29 (`M2.3`) |
 | Habits UI & Daily Check-In (`/habits`) | `frontend` | [frontend/habits.md](frontend/habits.md) | `src/app/(app)/habits/{page,loading}.tsx`, `src/components/habits/{HabitsWorkspace,HabitCard,HabitModal,DeleteHabitDialog}.tsx`, `src/lib/validation/habits.ts`, `src/lib/habits/{sync-helpers,habit-metrics}.ts` | 2026-11-29 (`M2.2`) |
-| Dates, Habit Streaks & Goal Progress | `domain` | [domain/dates-streaks-progress.md](domain/dates-streaks-progress.md) | `src/lib/domain/{dates,habit-streaks,goal-progress}.ts` | 2026-11-29 (`M2.2`) |
-| Database Schema, RLS & Generated Types | `database` | [database/schema-and-rls.md](database/schema-and-rls.md) | `supabase/migrations/20261129205651_initial_schema.sql`, `src/types/database.ts` | 2026-11-29 (`M2.2`) |
-| Supabase SSR Clients & Session Refresh | `database` | [database/supabase-clients.md](database/supabase-clients.md) | `src/lib/supabase/{client,server,session}.ts` | 2026-11-29 (`M2.2`) |
-| Vitest, Lint & Verify Pipeline | `testing` | [testing/vitest-pipeline.md](testing/vitest-pipeline.md) | `vitest.config.mts`, `tests/**` (smoke, spikes, `lib/` (incl. `validation/`, `goals/`, `habits/`), `domain/`, `unit/domain.test.ts`, `proxy*.test.ts`, `architecture/`), `eslint.config.mjs`, `.github/workflows/ci.yml`, `package.json` | 2026-11-29 (`M2.2`) |
+| Tasks & Projects UI (`/tasks`, `/projects`, `/projects/[id]`) | `frontend` | [frontend/tasks-and-projects.md](frontend/tasks-and-projects.md) | `src/app/(app)/tasks/{page,loading}.tsx`, `src/app/(app)/projects/{page,loading}.tsx`, `src/app/(app)/projects/[id]/{page,loading}.tsx`, `src/components/tasks/{TasksWorkspace,TaskRow,TaskModal,DeleteTaskDialog}.tsx`, `src/components/projects/{ProjectsWorkspace,ProjectCard,ProjectModal,DeleteProjectDialog,ProjectDetailWorkspace,ProjectDocumentsPlaceholder}.tsx`, `src/lib/validation/{tasks,projects}.ts`, `src/lib/projects/project-helpers.ts` | 2026-11-29 (`M2.3`) |
+| Dates, Habit Streaks & Goal Progress | `domain` | [domain/dates-streaks-progress.md](domain/dates-streaks-progress.md) | `src/lib/domain/{dates,habit-streaks,goal-progress}.ts` | 2026-11-29 (`M2.3`) |
+| Database Schema, RLS & Generated Types | `database` | [database/schema-and-rls.md](database/schema-and-rls.md) | `supabase/migrations/20261129205651_initial_schema.sql`, `src/types/database.ts` | 2026-11-29 (`M2.3`) |
+| Supabase SSR Clients & Session Refresh | `database` | [database/supabase-clients.md](database/supabase-clients.md) | `src/lib/supabase/{client,server,session}.ts` | 2026-11-29 (`M2.3`) |
+| Vitest, Lint & Verify Pipeline | `testing` | [testing/vitest-pipeline.md](testing/vitest-pipeline.md) | `vitest.config.mts`, `tests/**` (smoke, spikes, `lib/` (incl. `validation/`, `goals/`, `habits/`, `projects/`), `domain/`, `unit/domain.test.ts`, `proxy*.test.ts`, `architecture/`), `eslint.config.mjs`, `.github/workflows/ci.yml`, `package.json` | 2026-11-29 (`M2.3`) |
 
 ---
 
@@ -74,6 +75,12 @@ flowchart LR
     frontend_habits --> database_clients
     frontend_habits --> database_schema
     frontend_habits --> domain_core
+    frontend_tasks_projects["frontend/tasks-and-projects"] --> frontend_shell
+    frontend_tasks_projects --> frontend_goals
+    frontend_tasks_projects --> backend_proxy
+    frontend_tasks_projects --> database_clients
+    frontend_tasks_projects --> database_schema
+    frontend_tasks_projects --> domain_core
     backend_proxy --> database_clients
     database_clients --> database_schema
     database_clients --> backend_env["backend/env-config"]
@@ -81,10 +88,11 @@ flowchart LR
     testing_vitest --> frontend_auth
     testing_vitest --> frontend_goals
     testing_vitest --> frontend_habits
+    testing_vitest --> frontend_tasks_projects
     testing_vitest --> backend_proxy
     testing_vitest --> backend_env
     testing_vitest --> database_clients
     testing_vitest --> domain_core
 ```
 
-Request path: `src/proxy.ts` → `updateSession()` → `getPublicEnv()` + `Database`, then into `(auth)` / `(app)` routes using `createServerSupabaseClient()` and browser forms/workspaces using `createBrowserSupabaseClient()`. `getServerEnv()` (`backend/env-config`) has no app caller until `src/lib/ai/*` (M3). `domain/dates-streaks-progress` is called by `frontend/goals-and-life-areas` (`/goals`) and `frontend/habits` (`/habits`).
+Request path: `src/proxy.ts` → `updateSession()` → `getPublicEnv()` + `Database`, then into `(auth)` / `(app)` routes using `createServerSupabaseClient()` and browser forms/workspaces using `createBrowserSupabaseClient()`. `getServerEnv()` (`backend/env-config`) has no app caller until `src/lib/ai/*` (M3). `domain/dates-streaks-progress` is called by `frontend/goals-and-life-areas` (`/goals`), `frontend/habits` (`/habits`), and `frontend/tasks-and-projects` (`/tasks`, `/projects`, `/projects/[id]`).
