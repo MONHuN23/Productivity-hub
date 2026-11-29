@@ -1,6 +1,6 @@
 # ProductivityHub — Technical Context & Architecture
 
-- **Last Updated:** 2026-11-29 — M0.4 auth Proxy, Supabase clients and env split: §3 auth and secrets decisions and §6 status updated.
+- **Last Updated:** 2026-11-29 — M1.1 pure domain logic added to §6 status.
 
 ---
 
@@ -90,3 +90,4 @@
 - `M0.1` (`COMPLETED` on branch `m0/foundation`, verified 2026-11-29 on Windows PC): Git repo initialized and pushed to GitHub; `.gitignore`, `.env.local.example`, Next.js 16 + Tailwind v4 + shadcn/ui config + Vitest + ESLint + GitHub Actions CI scaffolded; `npm run verify` (`2` smoke tests) and `npm run build` pass cleanly; `2` initial codebase docs created (`frontend/app-shell.md`, `testing/vitest-pipeline.md`); `.env.local` (Supabase Free + Gemini key), MCPs, and Desktop `npm run dev` verified. Ready for Claude to start **`M0.2`** and **`M0.3`**.
 - `M0.3` (`IMPLEMENTED_UNVERIFIED`): 9-table schema with RLS and explicit grants applied to the hosted Supabase Free project (Postgres 17.12) as migration `20261129205651_initial_schema`; `src/types/database.ts` generated; security advisor clean. Awaiting the user's Dashboard check.
 - `M0.4` (`IMPLEMENTED_UNVERIFIED`, committed on `m0/foundation`, not pushed): typed Supabase clients (`src/lib/supabase/{client,server,session}.ts`), the auth Proxy (`src/proxy.ts`), the route policy and the env split. `npm run verify` 118 passed, and `npm run build` OK. Security review History §2 found and fixed B-02. No hosted Supabase changes. Awaiting the user's logged-out browser check; `/login` itself arrives in `M0.5`.
+- `M1.1` (`IMPLEMENTED_UNVERIFIED` on `m0/foundation`, not committed): pure `src/lib/domain/{dates,habit-streaks,goal-progress}.ts` with the user-confirmed edge-case rules in [codebase/domain/dates-streaks-progress.md](docs/codebase/domain/dates-streaks-progress.md); domain-purity import guard added. `npm run verify` 135 passed. No hosted changes. `M1.2` (Gemini) can now write the exhaustive suite against this API.

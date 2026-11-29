@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-11-29 — M0.4 Supabase clients, auth Proxy and env split `IMPLEMENTED_UNVERIFIED` (`npm run verify`: 118 passed, 0 failed).
+- **Last Updated:** 2026-11-29 — M1.1 date helpers, habit streaks and goal/project roll-ups `IMPLEMENTED_UNVERIFIED` (`npm run verify`: 135 passed, 0 failed).
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -194,14 +194,14 @@ flowchart TD
 
 #### Task M1.1: Local Date Helpers, Habit Streak Calculators & Goal/Project Roll-Ups
 - **Priority:** P1 · **Difficulty:** 4 / 5 · **Risk:** Medium (core date/DST/streak math where off-by-one bugs break user trust) · **Owner:** Claude · **Dependencies:** M0.1
-- **Status:** `PLANNED`
+- **Status:** `IMPLEMENTED_UNVERIFIED` — Claude, branch `m0/foundation` (`npm run verify`: 135 passed, 0 failed; 17 new: 13 focused domain tests + 4 domain-purity checks). Edge-case rules confirmed by the user on 2026-11-29 and recorded in [domain/dates-streaks-progress.md](docs/codebase/domain/dates-streaks-progress.md).
 - **Skills:** `engineering:system-design`
 - **Steps:**
-  - [ ] Implement `src/lib/domain/dates.ts` using `date-fns` + `@date-fns/tz`: `getTodayLocal(tz)`, `getWeekRange(dateStr, weekStartsOn)`, weekday helpers, and `YYYY-MM-DD` arithmetic with zero DB/React imports.
-  - [ ] Implement `src/lib/domain/habit-streaks.ts`: `fixed_days` streak (skip unscheduled days, mid-day grace when today isn't logged yet), `weekly_target` streak (current week `x/N` + consecutive completed past weeks respecting `weekStartsOn`), and 7-day consistency percentage.
-  - [ ] Implement `src/lib/domain/goal-progress.ts`: `auto` goal progress averaging direct non-archived tasks (`100` or `0`) and linked projects' completion percentages (0% fallback when empty), plus `manual` mode passthrough and project completion percentage helper.
-  - [ ] Create `phub-docs/docs/codebase/domain/` module doc for dates, streaks & goal progress, and update `INDEX.md`.
-  - [ ] Run `npm run verify`.
+  - [x] Implement `src/lib/domain/dates.ts` using `date-fns` + `@date-fns/tz`: `getTodayLocal(tz)`, `getWeekRange(dateStr, weekStartsOn)`, weekday helpers, and `YYYY-MM-DD` arithmetic with zero DB/React imports.
+  - [x] Implement `src/lib/domain/habit-streaks.ts`: `fixed_days` streak (skip unscheduled days, mid-day grace when today isn't logged yet), `weekly_target` streak (current week `x/N` + consecutive completed past weeks respecting `weekStartsOn`), and 7-day consistency percentage.
+  - [x] Implement `src/lib/domain/goal-progress.ts`: `auto` goal progress averaging direct non-archived tasks (`100` or `0`) and linked projects' completion percentages (0% fallback when empty), plus `manual` mode passthrough and project completion percentage helper.
+  - [x] Create `phub-docs/docs/codebase/domain/` module doc for dates, streaks & goal progress, and update `INDEX.md`.
+  - [x] Run `npm run verify`.
 - **Device check (user):** Review edge-case behavior rules (mid-day grace, Mon vs. Sun weeks, empty projects) against your expectations.
 - **Acceptance Criteria:** Pure TS modules export strictly typed functions with zero external DB/framework imports; `npm run verify` passes.
 

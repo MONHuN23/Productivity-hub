@@ -1,8 +1,8 @@
 # Vitest, Lint & Verify Pipeline
 
 - **Category:** `testing`
-- **Last Updated:** 2026-11-29 — Added the `M0.4` env, route-policy and proxy suites and the static server-only boundary test.
-- **Verified Against:** `Task M0.4`
+- **Last Updated:** 2026-11-29 — Added the `M1.1` focused domain tests and the domain-purity import guard.
+- **Verified Against:** `Task M1.1`
 
 ## Purpose
 
@@ -20,6 +20,8 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 | `tests/lib/auth/routes.test.ts` | Pure route policy: path classes, `?next=` sanitizer (open-redirect cases incl. dot segments), redirect targets |
 | `tests/proxy.test.ts` | `src/proxy.ts` with a fake `@supabase/ssr` client: redirects, fail-closed cases, refreshed/cleared cookies on redirects, `getClaims`-only, matcher |
 | `tests/proxy.real-client.test.ts` | `src/proxy.ts` with the real `@supabase/ssr` client and `fetch` stubbed to fail: logged-out redirects need no network |
+| `tests/domain/{dates,habit-streaks,goal-progress}.test.ts` | M1.1 focused checks of the trickiest rules (DST `getTodayLocal`, mid-day grace, Mon/Sun weeks, consistency denominator, goal roll-up dedupe); the exhaustive suite is `M1.2` |
+| `tests/architecture/domain-purity.test.ts` | Static guard for Core Invariant 3: every import in `src/lib/domain/*` (type-only included) is a domain file, `date-fns`, `@date-fns/tz` or `zod` |
 | `tests/architecture/server-only-boundary.test.ts` | Static import-graph guard: no `"use client"` file, `env.ts` or `supabase/client.ts` may reach a server-only module |
 | `eslint.config.mjs` | ESLint v9 flat config combining `eslint-config-next/core-web-vitals` and `typescript` |
 | `.github/workflows/ci.yml` | Free GitHub Actions CI workflow running `npm ci` and `npm run verify` on push/PR |
@@ -39,6 +41,7 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
   - [backend/env-config.md](../backend/env-config.md) — env suites import `env.ts` / `server-env.ts`.
   - [backend/auth-proxy.md](../backend/auth-proxy.md) — route-policy and proxy suites import `routes.ts` and `proxy.ts` (including `config.matcher`).
   - [database/supabase-clients.md](../database/supabase-clients.md) — the proxy suites run `session.ts`; the boundary test names `client.ts`, `server.ts` and `session.ts` by path.
+  - [domain/dates-streaks-progress.md](../domain/dates-streaks-progress.md) — `tests/domain/*` import the three domain modules; the purity test scans `src/lib/domain/`.
 - **Key external packages / services:**
   - `remark`, `remark-gfm`, `unist-util-visit` — used by the CRLF spike test.
   - `next/experimental/testing/server` — `unstable_doesMiddlewareMatch` for the proxy matcher (experimental API).
@@ -56,4 +59,5 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 - `typecheck` passes `--incremental false` so `tsc --noEmit` does not emit `tsconfig.tsbuildinfo` artifacts into the repo root.
 - `npm run verify` is offline-capable and requires no Docker or live Supabase/AI credentials. Tests stub env vars with `vi.stubEnv`, and the real-client proxy test stubs `fetch` to fail, so any network call would surface as a failure.
 - The boundary test stands in for the `server-only` package (not installed). When adding a server-only module (for example `src/lib/ai/*`, already covered by folder), add it to `SERVER_ONLY` in that test. When adding a browser-only module without `"use client"`, add it to `BROWSER_MODULES`.
+- When a domain module needs a new package, add it to `ALLOWED_PACKAGES` in `tests/architecture/domain-purity.test.ts` only if it is DB-, UI- and framework-free.
 - `vi.mock` is hoisted per file, so the fake-client and real-client proxy tests live in separate files.

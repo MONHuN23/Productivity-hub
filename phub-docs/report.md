@@ -1,6 +1,6 @@
 # ProductivityHub — Findings & Device Verification Report
 
-- **Last Updated:** 2026-11-29 — M0.4 implemented (device check open) and B-02 (`?next=` open redirect via dot segments, fixed before commit) logged, History §2.
+- **Last Updated:** 2026-11-29 — M1.1 implemented; its rules review is open for the user.
 
 ---
 
@@ -28,7 +28,7 @@
 | `M0.3` | Inspect Supabase Dashboard: all 9 tables exist with RLS enabled and policies active. (Table Editor shows 9 tables; Authentication → Policies shows 4 policies per table, all for `authenticated`.) | `IMPLEMENTED_UNVERIFIED` (Claude checked via SQL and advisors; user to confirm in the Dashboard) | — |
 | `M0.4` | Logged-out visit to `http://localhost:3000/` redirects to `/login` (Next's 404 page until M0.5 builds it; the address bar must show `/login`). | `IMPLEMENTED_UNVERIFIED` (Claude ran it offline in `tests/proxy*.test.ts`; user to confirm in the browser) | — |
 | `M0.5` | Sign up, log out, log in, navigate sidebar, save & reload `/settings`. | `PENDING` | — |
-| `M1.1` | Review habit streak & goal roll-up edge-case rules against expectations. | `PENDING` | — |
+| `M1.1` | Review habit streak & goal roll-up edge-case rules against expectations (the rules list in `docs/codebase/domain/dates-streaks-progress.md`). | `IMPLEMENTED_UNVERIFIED` (rules confirmed in chat 2026-11-29; focused tests pass; user to review the written rules) | — |
 | `M1.2` | Review automated domain unit test pass summary (no separate device step). | `PENDING` | — |
 | `M2.1` | `/goals`: *"Add Starter Areas"*, Life Area & Goal CRUD, `auto` vs. `manual` progress reload. | `PENDING` | — |
 | `M2.2` | `/habits`: create multi-goal `fixed_days` & `weekly_target` habits; toggle check-in & verify streaks on reload. | `PENDING` | — |
