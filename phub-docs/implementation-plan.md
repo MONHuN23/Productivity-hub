@@ -414,6 +414,7 @@ flowchart TD
   - [ ] Verify Next.js production build settings (`maxDuration` for `/api/documents/analyze`, clean `.env.local.example`, Supabase redirect URLs checklist).
   - [ ] **User:** Connect GitHub repo to **Vercel Hobby ($0)**, add env vars (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `AI_DEFAULT_PROVIDER=gemini`, `GEMINI_API_KEY`, `GEMINI_MODEL_ID`, optional OpenAI vars), and trigger deployment.
   - [ ] **User:** Smoke-test the deployed Vercel URL in Desktop Chrome/Edge (login, CRUD, live `.md` & `.pdf` sync, calendar, dashboard).
+  - [ ] Review all `NEEDS_INVESTIGATION` items (Goal detail hub `/goals/[id]`, Goal-side linking/habit roll-up UX, recurring tasks vs. habits) and decide which become Phase 2 tasks.
   - [ ] Update `phub-docs/context.md` §6 with live prototype status.
 - **Device check (user):** Full end-to-end smoke test on the deployed Vercel Hobby URL in Desktop browser.
 - **Acceptance Criteria:** Desktop prototype runs live on Vercel Hobby at $0 hosting cost with working Auth, RLS, Life OS CRUD, Calendar, Dashboard, and AI Document Sync.
