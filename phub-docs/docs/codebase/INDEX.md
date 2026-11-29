@@ -1,7 +1,7 @@
 # ProductivityHub — Codebase Documentation Index
 
-- **Last Updated:** 2026-11-29 — Added `database/schema-and-rls.md` for the M0.3 schema, RLS and generated types.
-- **Codebase State:** M0.3 schema on top of the M0.1 scaffold (`3` active module docs). Module docs are created only when real source code for that module is implemented.
+- **Last Updated:** 2026-11-29 — Added `backend/auth-proxy.md`, `backend/env-config.md` and `database/supabase-clients.md` for the M0.4 auth proxy, env split and Supabase clients.
+- **Codebase State:** M0.4 auth proxy, env config and Supabase clients on top of the M0.3 schema and M0.1 scaffold (`6` active module docs). Module docs are created only when real source code for that module is implemented.
 - **Template & Rules:** [TEMPLATE.md](TEMPLATE.md) · [MAINTENANCE.md](MAINTENANCE.md)
 
 ---
@@ -23,9 +23,9 @@ Future module docs will be placed under `phub-docs/docs/codebase/<category>/<mod
 | Category Folder | Scope | Current Status |
 | :--- | :--- | :--- |
 | `frontend/` | Desktop UI shell, App Router pages, and feature components (`src/app/(auth)/*`, `src/app/(app)/*`, `src/components/*`) | 1 active doc (`app-shell.md`) |
-| `backend/` | Next.js API routes, auth middleware, and server-side request/env guards (`src/middleware.ts`, `src/app/api/*`, `src/lib/env.ts`) | *No code yet* |
+| `backend/` | Next.js API routes, the auth Proxy (formerly Middleware), and server-side request/env guards (`src/proxy.ts`, `src/lib/auth/*`, `src/lib/env.ts`, `src/lib/server-env.ts`, `src/app/api/*`) | 2 active docs (`auth-proxy.md`, `env-config.md`) |
 | `domain/` | Pure TypeScript domain & document-sync logic with zero DB/UI imports (`src/lib/domain/*`, `src/types/sync.ts`) | *No code yet* |
-| `database/` | SQL migrations, RLS policies, generated types, and Supabase client wrappers (`supabase/migrations/*`, `src/types/database.ts`, `src/lib/supabase/*`) | 1 active doc (`schema-and-rls.md`) |
+| `database/` | SQL migrations, RLS policies, generated types, and Supabase client wrappers (`supabase/migrations/*`, `src/types/database.ts`, `src/lib/supabase/*`) | 2 active docs (`schema-and-rls.md`, `supabase-clients.md`) |
 | `integrations/` | Server-only AI providers (Vercel AI SDK v6 — Gemini/OpenAI) and document parsing adapters (`src/lib/ai/*`) | *No code yet* |
 | `testing/` | Vitest unit test suites, mocks, fixtures, and RLS/smoke verification scripts (`tests/*`, `vitest.config.mts`) | 1 active doc (`vitest-pipeline.md`) |
 
@@ -37,9 +37,12 @@ Future module docs will be placed under `phub-docs/docs/codebase/<category>/<mod
 
 | Module | Category | Doc | Actual Source Path(s) | Last Verified |
 | :--- | :--- | :--- | :--- | :--- |
+| Auth Proxy & Route Policy | `backend` | [backend/auth-proxy.md](backend/auth-proxy.md) | `src/proxy.ts`, `src/lib/auth/routes.ts` | 2026-11-29 (`M0.4`) |
+| Environment Config (Public vs Server-Only) | `backend` | [backend/env-config.md](backend/env-config.md) | `src/lib/env.ts`, `src/lib/server-env.ts`, `.env.local.example` | 2026-11-29 (`M0.4`) |
 | App Shell & Styling Scaffold | `frontend` | [frontend/app-shell.md](frontend/app-shell.md) | `src/app/{layout,page}.tsx`, `src/app/globals.css`, `src/lib/utils.ts`, `components.json`, `next.config.ts`, `postcss.config.mjs` | 2026-11-29 (`M0.1`) |
-| Database Schema, RLS & Generated Types | `database` | [database/schema-and-rls.md](database/schema-and-rls.md) | `supabase/migrations/20261129205651_initial_schema.sql`, `src/types/database.ts` | 2026-11-29 (`M0.3`) |
-| Vitest, Lint & Verify Pipeline | `testing` | [testing/vitest-pipeline.md](testing/vitest-pipeline.md) | `vitest.config.mts`, `tests/smoke.test.ts`, `tests/spikes/remark-crlf.test.ts`, `eslint.config.mjs`, `.github/workflows/ci.yml`, `package.json` | 2026-11-29 (`M0.2`) |
+| Database Schema, RLS & Generated Types | `database` | [database/schema-and-rls.md](database/schema-and-rls.md) | `supabase/migrations/20261129205651_initial_schema.sql`, `src/types/database.ts` | 2026-11-29 (`M0.4`) |
+| Supabase SSR Clients & Session Refresh | `database` | [database/supabase-clients.md](database/supabase-clients.md) | `src/lib/supabase/{client,server,session}.ts` | 2026-11-29 (`M0.4`) |
+| Vitest, Lint & Verify Pipeline | `testing` | [testing/vitest-pipeline.md](testing/vitest-pipeline.md) | `vitest.config.mts`, `tests/**` (smoke, spikes, `lib/`, `proxy*.test.ts`, `architecture/`), `eslint.config.mjs`, `.github/workflows/ci.yml`, `package.json` | 2026-11-29 (`M0.4`) |
 
 ---
 
@@ -49,8 +52,13 @@ Future module docs will be placed under `phub-docs/docs/codebase/<category>/<mod
 
 ```mermaid
 flowchart LR
+    backend_proxy["backend/auth-proxy"] --> database_clients["database/supabase-clients"]
+    database_clients --> database_schema["database/schema-and-rls"]
+    database_clients --> backend_env["backend/env-config"]
     testing_vitest["testing/vitest-pipeline"] --> frontend_shell["frontend/app-shell"]
-    database_schema["database/schema-and-rls"]
+    testing_vitest --> backend_proxy
+    testing_vitest --> backend_env
+    testing_vitest --> database_clients
 ```
 
-`database/schema-and-rls` has no edges yet: nothing imports `src/types/database.ts` until `M0.4` adds `src/lib/supabase/*`.
+Request path: `src/proxy.ts` → `updateSession()` → `getPublicEnv()` + `Database`. `getServerEnv()` (`backend/env-config`) has no app caller until `src/lib/ai/*` (M3).

@@ -43,7 +43,7 @@ Updating affected `phub-docs/docs/codebase/*` files is **not** optional cleanup:
 - Create **one doc per coherent logical module**, not one doc per individual file or tiny component.
 - Examples of good granularity once code exists:
   - `database/schema-and-rls.md`, `database/supabase-clients.md`
-  - `backend/auth-middleware.md`, `backend/document-sync-api.md`
+  - `backend/auth-proxy.md`, `backend/env-config.md`, `backend/document-sync-api.md`
   - `domain/dates-streaks-progress.md`, `domain/document-parsers-patcher.md`, `domain/reconciler.md`
   - `integrations/ai-document-pipeline.md`
   - `frontend/app-shell-and-auth.md`, `frontend/life-os-crud.md`, `frontend/document-sync-ui.md`, `frontend/calendar-and-dashboard.md`

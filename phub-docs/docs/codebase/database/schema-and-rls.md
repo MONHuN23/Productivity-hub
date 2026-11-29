@@ -1,12 +1,12 @@
 # Database Schema, RLS & Generated Types
 
 - **Category:** `database`
-- **Last Updated:** 2026-11-29 — Initial 9-table schema with RLS, grants and composite cross-tenant FKs applied to the hosted Supabase Free project (`M0.3`).
-- **Verified Against:** `Task M0.3`
+- **Last Updated:** 2026-11-29 — First dependent added: the `M0.4` Supabase clients import `Database` (schema unchanged since `M0.3`).
+- **Verified Against:** `Task M0.4`
 
 ## Purpose
 
-Owns the PostgreSQL schema of Phase 1: the 9 tables, their constraints and indexes, the row-level security that isolates each user's rows, the table grants the Data API needs, and the TypeScript types generated from the live schema. It holds no application code; the Supabase clients that use it arrive in `M0.4`.
+Owns the PostgreSQL schema of Phase 1: the 9 tables, their constraints and indexes, the row-level security that isolates each user's rows, the table grants the Data API needs, and the TypeScript types generated from the live schema. It holds no application code; the typed Supabase clients in [supabase-clients.md](supabase-clients.md) use it.
 
 ## Actual File Locations
 
@@ -29,7 +29,7 @@ Owns the PostgreSQL schema of Phase 1: the 9 tables, their constraints and index
 
 ## Dependent Modules (What Uses This Module)
 
-None yet. `M0.4` adds `src/lib/supabase/*`, which imports `Database`.
+- [database/supabase-clients.md](supabase-clients.md) — `client.ts`, `server.ts` and `session.ts` pass `Database` to `createBrowserClient` / `createServerClient`.
 
 ## Important Implementation Details & Invariants
 

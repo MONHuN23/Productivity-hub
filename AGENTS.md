@@ -89,6 +89,8 @@ When your task lists Claude skills, run the matching manual checklist before mar
 - **AI SDK v7:** use `generateText` + `Output.object({ schema })` and read `result.output`.
 - **CRLF Markdown:** remark `position.offset` indexes the raw string (CRLF counts 2 chars), so patch by offset on the original text and never normalize line endings.
 - **Stale `.next/types`:** after deleting a route, `rm -rf .next` before `npm run typecheck`, or tsc fails on the old validator.
+- **Next.js 16 Proxy:** Middleware is now `src/proxy.ts` with `export function proxy(request)` and a literal `config.matcher`. Never add `src/middleware.ts`. TypeScript 6 checks side-effect imports, so `import "server-only"` fails typecheck (the package is not installed). Server-only modules go in `SERVER_ONLY` in `tests/architecture/server-only-boundary.test.ts` instead.
+- **`?next=` redirects:** always pass them through `sanitizeNextPath` from `@/lib/auth/routes`. Dot segments (`/.//evil`) normalize into protocol-relative URLs (B-02).
 
 ### Talking to the User
 - Reply in **English**, **short**, **recommendation first**.

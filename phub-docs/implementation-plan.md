@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-11-29 — M0.3 schema applied to hosted Supabase and `IMPLEMENTED_UNVERIFIED` (`npm run verify`: 6 passed, 0 failed).
+- **Last Updated:** 2026-11-29 — M0.4 Supabase clients, auth Proxy and env split `IMPLEMENTED_UNVERIFIED` (`npm run verify`: 118 passed, 0 failed).
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -41,7 +41,7 @@ flowchart TD
         M0_1["M0.1 Repo, Skills, DB Prep, Next.js & verify"]
         M0_2["M0.2 Spike: AI SDK v6, unpdf & CRLF"]
         M0_3["M0.3 9-Table Schema, RLS & Types"]
-        M0_4["M0.4 Supabase SSR & Auth Middleware"]
+        M0_4["M0.4 Supabase SSR & Auth Proxy"]
         M0_5["M0.5 Auth Pages, Sidebar & Settings UI"]
     end
 
@@ -161,18 +161,18 @@ flowchart TD
 - **Device check (user):** Inspect Supabase Dashboard Table Editor & Authentication → Policies to confirm all 9 tables exist with RLS enabled.
 - **Acceptance Criteria:** All 9 tables and RLS policies are active on Supabase Free; `src/types/database.ts` compiles cleanly under `npm run verify`.
 
-#### Task M0.4: Supabase SSR Clients, Auth Middleware & Route Protection
+#### Task M0.4: Supabase SSR Clients, Auth Proxy & Route Protection
 - **Priority:** P1 · **Difficulty:** 4 / 5 · **Risk:** High (authentication boundary, session cookies, and JWT forwarding for RLS) · **Owner:** Claude · **Dependencies:** M0.3
-- **Status:** `PLANNED`
+- **Status:** `IMPLEMENTED_UNVERIFIED` (verify: 8 files, 118 tests passed, 0 failed; build OK, Proxy registered; security review [audit-history §2](docs/audit-history.md) found and fixed B-02; awaiting the user's browser check)
 - **Skills:** `security-review`
 - **Steps:**
-  - [ ] Implement typed `src/lib/supabase/client.ts` (browser) and `src/lib/supabase/server.ts` (Server Components / Route Handlers) using `@supabase/ssr` and `Database` types.
-  - [ ] Implement `src/middleware.ts` to refresh Supabase sessions and redirect unauthenticated users from `/(app)/*` to `/login` (and authenticated users away from `/login` & `/signup`).
-  - [ ] Add Zod-validated server env helper (`src/lib/env.ts`) separating public Supabase vars from server-only AI keys so client code can never import secrets. The public key var is `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (an `sb_publishable_…` key), not `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-  - [ ] Add unit tests for `env.ts` validation and middleware route-matching helpers.
-  - [ ] Create/update `phub-docs/docs/codebase/database/` & `backend/` module docs, bidirectional cross-references, and `INDEX.md` dependency graph.
-  - [ ] Run `npm run verify` and `npm run build`.
-- **Device check (user):** Visit `http://localhost:3000/` logged out in Desktop browser and verify redirect to `/login`.
+  - [x] Implement typed `src/lib/supabase/client.ts` (browser) and `src/lib/supabase/server.ts` (Server Components / Route Handlers) using `@supabase/ssr` and `Database` types.
+  - [x] Implement `src/proxy.ts` (Next.js 16 renamed Middleware to Proxy: named `export function proxy(request)` plus a literal `export const config = { matcher }`) with `src/lib/supabase/session.ts` to refresh Supabase sessions and decide access with `getClaims()`, and redirect unauthenticated users from protected pages (deny by default, since route groups like `/(app)` are not in URLs) to `/login` (and authenticated users away from `/login` & `/signup`).
+  - [x] Add Zod-validated env helpers separating public Supabase vars (`src/lib/env.ts`) from server-only AI keys (`src/lib/server-env.ts`) so client code can never import secrets. The public key var is `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (an `sb_publishable_…` key), not `NEXT_PUBLIC_SUPABASE_ANON_KEY`. No `server-only` package (not approved); a browser `window` guard plus a static import-graph test stand in.
+  - [x] Add unit tests for env validation and proxy route-matching helpers (`src/lib/auth/routes.ts`), plus proxy wiring, matcher and server-only boundary tests.
+  - [x] Create/update `phub-docs/docs/codebase/database/` & `backend/` module docs (`database/supabase-clients.md`, `backend/auth-proxy.md`, `backend/env-config.md`), bidirectional cross-references, and `INDEX.md` dependency graph.
+  - [x] Run `npm run verify` and `npm run build`.
+- **Device check (user):** Visit `http://localhost:3000/` logged out in Desktop browser and verify redirect to `/login` (which shows Next's 404 page until M0.5 builds it).
 - **Acceptance Criteria:** Unauthenticated access to protected routes redirects to `/login`; server-only env vars fail fast on server misuse and never appear in client bundles; `npm run verify` passes.
 
 #### Task M0.5: Auth Pages (`/login`, `/signup`), Desktop Sidebar Shell & `/settings` UI

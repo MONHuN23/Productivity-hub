@@ -88,7 +88,7 @@ Never tick a step that is not in the code; report test results verbatim.
 
 - **Concrete High-Risk Areas (Claude-owned):**
   1. Database schema, migrations & Postgres RLS (`supabase/migrations/*`, `src/types/database.ts`) across all 9 tables, including cross-tenant `habit_goals` checks.
-  2. Auth, session middleware & server-only secrets (`src/middleware.ts`, `src/lib/supabase/*`, `.env.local`).
+  2. Auth, session proxy & server-only secrets (`src/proxy.ts`, `src/lib/auth/*`, `src/lib/supabase/*`, `src/lib/server-env.ts`, `.env.local`).
   3. Untrusted document parsing & AI prompt-injection barriers (`src/lib/ai/*`, `<untrusted_document>`, Zod `Output.object()`, ≤ 10 MB / ≤ 50 pages caps, zero direct AI DB writes).
   4. 3-way document reconciliation & safe Markdown offset patching (`reconciler.ts`, `markdown-parser.ts`, `markdown-patcher.ts`, `/api/documents/*`).
   5. Local-date (`DATE` `YYYY-MM-DD`), timezone/DST, habit streak & goal roll-up math (`dates.ts`, `habit-streaks.ts`, `goal-progress.ts`).
@@ -127,7 +127,7 @@ Never tick a step that is not in the code; report test results verbatim.
 | **Context7 MCP** | Recommended (free) | Claude / Gemini | Fetch up-to-date docs for Next.js App Router, `@supabase/ssr`, and Vercel AI SDK v6 (`Output.object`). |
 | **Playwright MCP** | Recommended (free) | Gemini / Claude | Optional automated Desktop browser smoke checks (does **not** replace user's manual `COMPLETED` check). |
 | `engineering:system-design` | Recommended skill | Claude | Core design docs (`M3.1` hybrid doc sync & 3-way reconciliation). |
-| `security-review` | Recommended skill | Claude (manual checklist in `AGENTS.md` §5 for Gemini) | RLS policies, auth middleware, prompt-injection barriers, API routes. |
+| `security-review` | Recommended skill | Claude (manual checklist in `AGENTS.md` §5 for Gemini) | RLS policies, auth proxy, prompt-injection barriers, API routes. |
 | `design:accessibility-review` | Recommended skill | Claude (manual checklist in `AGENTS.md` §5 for Gemini) | Desktop forms, modals, keyboard nav, contrast. |
 | `engineering:testing-strategy` | Recommended skill | Claude / Gemini | Domain edge-case test design (`M1.2`, `M3.5`, `M5.3`). |
 

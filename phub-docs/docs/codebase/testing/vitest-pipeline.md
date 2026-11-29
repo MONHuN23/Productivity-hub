@@ -1,8 +1,8 @@
 # Vitest, Lint & Verify Pipeline
 
 - **Category:** `testing`
-- **Last Updated:** 2026-11-29 — Configured Vitest, ESLint flat config, `npm run verify`, and GitHub Actions CI workflow in M0.1.
-- **Verified Against:** `Task M0.1`
+- **Last Updated:** 2026-11-29 — Added the `M0.4` env, route-policy and proxy suites and the static server-only boundary test.
+- **Verified Against:** `Task M0.4`
 
 ## Purpose
 
@@ -13,8 +13,14 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 | Path | Role |
 | :--- | :--- |
 | `vitest.config.mts` | ESM Vitest configuration (`node` environment, `tests/**/*.test.ts(x)`, `@` path alias to `src/`) |
-| `tests/spikes/remark-crlf.test.ts` | M0.2 spike: remark-gfm checkbox offsets on LF vs CRLF (4 tests) |
 | `tests/smoke.test.ts` | Initial bootstrap smoke test verifying Vitest runner wiring and `@/lib/utils` |
+| `tests/spikes/remark-crlf.test.ts` | M0.2 spike: remark-gfm checkbox offsets on LF vs CRLF (4 tests) |
+| `tests/lib/env.test.ts` | Public env validation, the `getPublicEnv` read of `process.env`, no values in errors |
+| `tests/lib/server-env.test.ts` | Server env rules (provider/key pairing, blanks) and the browser `window` guard |
+| `tests/lib/auth/routes.test.ts` | Pure route policy: path classes, `?next=` sanitizer (open-redirect cases incl. dot segments), redirect targets |
+| `tests/proxy.test.ts` | `src/proxy.ts` with a fake `@supabase/ssr` client: redirects, fail-closed cases, refreshed/cleared cookies on redirects, `getClaims`-only, matcher |
+| `tests/proxy.real-client.test.ts` | `src/proxy.ts` with the real `@supabase/ssr` client and `fetch` stubbed to fail: logged-out redirects need no network |
+| `tests/architecture/server-only-boundary.test.ts` | Static import-graph guard: no `"use client"` file, `env.ts` or `supabase/client.ts` may reach a server-only module |
 | `eslint.config.mjs` | ESLint v9 flat config combining `eslint-config-next/core-web-vitals` and `typescript` |
 | `.github/workflows/ci.yml` | Free GitHub Actions CI workflow running `npm ci` and `npm run verify` on push/PR |
 | `package.json` | Defines `typecheck`, `lint`, `test`, and composite `verify` npm scripts |
@@ -30,9 +36,13 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 
 - **Internal modules:**
   - [frontend/app-shell.md](../frontend/app-shell.md) — `tests/smoke.test.ts` imports `cn` from `src/lib/utils.ts`.
+  - [backend/env-config.md](../backend/env-config.md) — env suites import `env.ts` / `server-env.ts`.
+  - [backend/auth-proxy.md](../backend/auth-proxy.md) — route-policy and proxy suites import `routes.ts` and `proxy.ts` (including `config.matcher`).
+  - [database/supabase-clients.md](../database/supabase-clients.md) — the proxy suites run `session.ts`; the boundary test names `client.ts`, `server.ts` and `session.ts` by path.
 - **Key external packages / services:**
   - `remark`, `remark-gfm`, `unist-util-visit` — used by the CRLF spike test.
-  - `vitest` — Unit test runner.
+  - `next/experimental/testing/server` — `unstable_doesMiddlewareMatch` for the proxy matcher (experimental API).
+  - `vitest` — Unit test runner (`vi.mock`, `vi.stubEnv`, `vi.stubGlobal`).
   - `eslint`, `eslint-config-next` — Static linting for Next.js and TypeScript.
   - `typescript` — Strict typechecker.
 
@@ -44,4 +54,6 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 
 - `vitest.config.mts` uses the `.mts` extension so Vite loads ESM syntax natively without CommonJS deprecation warnings.
 - `typecheck` passes `--incremental false` so `tsc --noEmit` does not emit `tsconfig.tsbuildinfo` artifacts into the repo root.
-- `npm run verify` is offline-capable and requires no Docker or live Supabase/AI credentials.
+- `npm run verify` is offline-capable and requires no Docker or live Supabase/AI credentials. Tests stub env vars with `vi.stubEnv`, and the real-client proxy test stubs `fetch` to fail, so any network call would surface as a failure.
+- The boundary test stands in for the `server-only` package (not installed). When adding a server-only module (for example `src/lib/ai/*`, already covered by folder), add it to `SERVER_ONLY` in that test. When adding a browser-only module without `"use client"`, add it to `BROWSER_MODULES`.
+- `vi.mock` is hoisted per file, so the fake-client and real-client proxy tests live in separate files.

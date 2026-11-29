@@ -1,6 +1,6 @@
 # ProductivityHub — Technical Context & Architecture
 
-- **Last Updated:** 2026-11-29 — M0.3 schema applied to hosted Supabase: data model keys, grants invariant and §6 status updated.
+- **Last Updated:** 2026-11-29 — M0.4 auth Proxy, Supabase clients and env split: §3 auth and secrets decisions and §6 status updated.
 
 ---
 
@@ -58,7 +58,8 @@
 
 - **Zero-cost personal prototype default ($0):** Uses Supabase Free Tier, Vercel Hobby, and Gemini API Free Tier (default `AI_DEFAULT_PROVIDER=gemini`). No paid billing or paid tiers may be turned on without explicit user approval.
 - **Gemini Free Tier privacy note:** Per Google API terms verified in [RESEARCH.md](docs/research/RESEARCH.md) §3.2, Gemini Free Tier prompts/documents outside EEA/CH/UK may be used for model training/human review; Paid Tier (linked Cloud Billing) or OpenAI API does not train on API inputs. For this personal $0 prototype, Gemini Free Tier is accepted by the user, with a clear in-app AI disclosure before first upload and a reminder to switch to Paid Tier before public launch or uploading confidential third-party data.
-- **Server-only secrets:** `GEMINI_API_KEY`, `OPENAI_API_KEY`, and any Supabase service-role key stay strictly server-side (never `NEXT_PUBLIC_*`, never imported by Client Components, never logged).
+- **Server-only secrets:** `GEMINI_API_KEY`, `OPENAI_API_KEY`, and any Supabase service-role key stay strictly server-side (never `NEXT_PUBLIC_*`, never imported by Client Components, never logged). They are read only through `src/lib/server-env.ts`. That module throws in a browser, and a static import-graph test (`tests/architecture/server-only-boundary.test.ts`) fails `npm run verify` if browser code can reach it. The `server-only` package is not installed. The public env (`src/lib/env.ts`) accepts only an `sb_publishable_…` key.
+- **Auth boundary (M0.4):** `src/proxy.ts` (the Next.js 16 Proxy, formerly Middleware) refreshes the Supabase session and redirects with a deny-by-default policy (`src/lib/auth/routes.ts`). Access is decided with `getClaims()` (a verified JWT with `role = authenticated`), never `getSession()` alone, and every error counts as logged out. The proxy is an optimistic check: RLS is the real boundary, and Route Handlers / Server Actions must verify the user themselves (API routes are never redirected; they return 401). Every `?next=` redirect must pass `sanitizeNextPath` (same origin, protected page only; B-02).
 - **Prompt-injection mitigation:** Untrusted `.md`/`.txt`/`.pdf` text is wrapped in `<untrusted_document>...</untrusted_document>` with system instructions ignoring embedded commands, validated against strict Zod `DocumentAnalysisSchema`, capped at ≤ 10 MB and ≤ 50 pages, and rendered in React without `dangerouslySetInnerHTML`.
 
 ---
@@ -88,3 +89,4 @@
 - `M0.0` (`COMPLETED`): Codebase Documentation System scaffolded at [docs/codebase/INDEX.md](docs/codebase/INDEX.md).
 - `M0.1` (`COMPLETED` on branch `m0/foundation`, verified 2026-11-29 on Windows PC): Git repo initialized and pushed to GitHub; `.gitignore`, `.env.local.example`, Next.js 16 + Tailwind v4 + shadcn/ui config + Vitest + ESLint + GitHub Actions CI scaffolded; `npm run verify` (`2` smoke tests) and `npm run build` pass cleanly; `2` initial codebase docs created (`frontend/app-shell.md`, `testing/vitest-pipeline.md`); `.env.local` (Supabase Free + Gemini key), MCPs, and Desktop `npm run dev` verified. Ready for Claude to start **`M0.2`** and **`M0.3`**.
 - `M0.3` (`IMPLEMENTED_UNVERIFIED`): 9-table schema with RLS and explicit grants applied to the hosted Supabase Free project (Postgres 17.12) as migration `20261129205651_initial_schema`; `src/types/database.ts` generated; security advisor clean. Awaiting the user's Dashboard check.
+- `M0.4` (`IMPLEMENTED_UNVERIFIED`, committed on `m0/foundation`, not pushed): typed Supabase clients (`src/lib/supabase/{client,server,session}.ts`), the auth Proxy (`src/proxy.ts`), the route policy and the env split. `npm run verify` 118 passed, and `npm run build` OK. Security review History §2 found and fixed B-02. No hosted Supabase changes. Awaiting the user's logged-out browser check; `/login` itself arrives in `M0.5`.

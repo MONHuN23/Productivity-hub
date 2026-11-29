@@ -28,3 +28,34 @@
 **Verification after applying (read-only SQL and advisors):** all 9 tables have `relrowsecurity = true` and 4 policies each, all for `{authenticated}`. `authenticated` has exactly `select, insert, update, delete`; `anon` has no privilege. 7 `updated_at` triggers. 19 FKs, including 5 set-null with column lists and 1 restrict. No `auth.users` triggers, 0 buckets, and `set_updated_at` is the only public function. Security advisor: 0 lints. Performance advisor: 13 "unused index" lints (empty tables) and 3 `unindexed_foreign_keys` INFO lints, for `habit_goals`, `habit_logs` and `project_documents`. Those 3 FKs are covered by the `user_id`-first unique keys, and EXPLAIN shows an Index Only Scan with both columns in the Index Cond, so they are accepted as false positives caused by column order.
 
 **Not done:** no live two-user test, since it needs real auth users. The behavioural RLS check is the user's `M5.3` two-account test.
+
+## §2 M0.4 auth proxy, Supabase clients and env split security review (2026-11-29, Claude)
+
+**Scope:** the uncommitted M0.4 files: `src/proxy.ts`, `src/lib/auth/routes.ts`, `src/lib/supabase/{client,server,session}.ts`, `src/lib/env.ts` and `src/lib/server-env.ts`. The `security-review` skill ran in two passes, a finder pass and an independent false-positive pass, against the bundled Next.js 16.4.6 Proxy docs and the installed `@supabase/ssr` 0.12.7 / `auth-js` 2.119.2 sources. No hosted Supabase changes were made, and `.env.local` was not opened.
+
+**Finding B-02 (medium, fixed before commit): open redirect through `?next=`.**
+- *Cause:* `sanitizeNextPath` ran its `//`, backslash and control-character checks on the raw value, but returned the pathname that `new URL(raw, placeholder)` had normalized. WHATWG URL parsing removes dot segments, including the encoded forms (`%2e`, `%2E%2E`). So `/.//evil.example`, `/..//evil.example`, `/a/..//evil.example` and `/%2e//evil.example` all came out as `//evil.example`. The placeholder origin check still passed, and the result classified as `protected`.
+- *Effect:* a signed-in user who opened `/login?next=/.//evil.example/login` got a 307 from `src/proxy.ts`, because `new URL("//evil.example", request.url)` is a cross-origin URL. The bug did not need the `/login` page to exist. The M0.5 login page would have reused the same helper after sign-in.
+- *Fix, in two layers:*
+  1. `sanitizeNextPath` rejects a normalized pathname that starts with `//`.
+  2. `src/proxy.ts` resolves the target and falls back to `/` when its origin differs from the request's.
+
+  There are 8 regression tests: 5 sanitizer cases, 2 `getAuthRedirect` cases and 1 proxy case. With layer 1 removed, the 7 sanitizer and route tests fail, and the proxy test still passes on layer 2 alone, so each layer is shown to work on its own.
+
+**Checked and ruled out:**
+- **`getClaims()` trust.** It validates `exp`, and verifies asymmetric JWTs with JWKS and WebCrypto. For `alg` none/HS*, a missing `kid` or no WebCrypto, it falls back to `getUser(token)` on the Auth server, so a forged or unsigned cookie JWT is never accepted.
+- **Signed-in check.** Signed in means a non-empty `sub` and `role = authenticated`, so an anon-key JWT does not pass. `getSession()` is never used to decide access, and a test asserts this.
+- **Fail closed.** A `getClaims()` error, a thrown network failure or a malformed cookie all count as logged out. A bad env throws before the request passes through, giving a 500, never an open page.
+- **Cookies.** Refreshed and cleared cookies, with their options, plus the library's no-cache headers go onto both the pass-through response and redirects, so the single-use refresh tokens are kept. `request.cookies` is updated so Server Components see the new tokens. Redirects add `Cache-Control: private, no-store`.
+- **Path policy.** Deny by default. Lookalikes, case variants and encoded variants classify as `protected`, the stricter outcome. `nextUrl.pathname` is already normalized, so a raw path cannot reach `/api` or `/auth` while routing to a protected page.
+- **Header injection.** Control characters and DEL are rejected in `next`, and the value is URL-encoded before it goes into `Location`.
+- **Client bundles.** `env.ts` reads only the two `NEXT_PUBLIC_*` variables, by literal name, and requires an `sb_publishable_` key. No `src` module imports `server-env.ts`. After `npm run build`, a grep of `.next/static` (counts only, no values printed) found 0 chunks containing `GEMINI_API_KEY`, `OPENAI_API_KEY`, `AI_DEFAULT_PROVIDER`, `sb_secret_`, `AIza` or `server-env`.
+- **Service role.** No service-role key exists in any new code. All three clients use the publishable key and the user's JWT, so RLS applies.
+
+**Accepted / follow-ups (not vulnerabilities today):**
+- **Matcher gap.** The matcher skips paths that end in an image extension. A future dynamic route segment such as `/projects/x.png` would bypass the proxy. RLS still applies, and pages must check the user themselves.
+- **Anonymous sign-ins.** If enabled later, anonymous users would pass the proxy (`role = authenticated`). RLS still keeps them to their own rows. They are off by default.
+- **M0.5 (`/login`, `/auth/*`).** Every post-login redirect must use `sanitizeNextPath`, and every Server Action must call `getClaims()` itself.
+- **Cookie attributes.** These are the `@supabase/ssr` defaults (`SameSite=Lax`, not `HttpOnly` so the browser client can read them), by library design.
+
+**Not done:** no live sign-in test (no users exist yet). The logged-out redirect is verified offline in `tests/proxy.real-client.test.ts` with the real client and `fetch` disabled. The user owns the browser check.
