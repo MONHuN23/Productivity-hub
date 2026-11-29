@@ -1,0 +1,265 @@
+"use client";
+
+import {
+  Archive,
+  ArchiveRestore,
+  CalendarDays,
+  Check,
+  Circle,
+  Flame,
+  Link2,
+  Loader2,
+  Pencil,
+  Repeat,
+  Trash2,
+} from "lucide-react";
+
+import type {
+  GoalOption,
+  HabitMetrics,
+  HabitRecord,
+} from "@/lib/habits/habit-metrics";
+import { cn } from "@/lib/utils";
+
+interface HabitCardProps {
+  readonly habit: HabitRecord;
+  readonly metrics: HabitMetrics;
+  readonly linkedGoals: readonly GoalOption[];
+  readonly isTogglingCheckIn: boolean;
+  readonly isArchiving: boolean;
+  readonly onToggleCheckIn: (habit: HabitRecord, currentlyDone: boolean) => void;
+  readonly onEdit: (habit: HabitRecord) => void;
+  readonly onToggleArchive: (habit: HabitRecord) => void;
+  readonly onDelete: (habit: HabitRecord) => void;
+}
+
+export function HabitCard({
+  habit,
+  metrics,
+  linkedGoals,
+  isTogglingCheckIn,
+  isArchiving,
+  onToggleCheckIn,
+  onEdit,
+  onToggleArchive,
+  onDelete,
+}: HabitCardProps) {
+  const isArchived = habit.archived_at !== null;
+  const isFixedDays = habit.schedule_type === "fixed_days";
+  const isRestDay = !isArchived && isFixedDays && !metrics.isScheduledToday;
+
+  const checkInAriaLabel = isArchived
+    ? `${habit.title} is archived`
+    : metrics.isCompletedToday
+      ? `Mark "${habit.title}" as not done today`
+      : `Check in "${habit.title}" for today`;
+
+  return (
+    <article
+      className={cn(
+        "flex flex-col justify-between gap-4 rounded-xl border bg-card p-5 transition-colors",
+        metrics.isCompletedToday && !isArchived
+          ? "border-primary/35"
+          : "border-border hover:border-input",
+        isArchived && "opacity-80",
+      )}
+    >
+      {/* Top Row: Check-In + Title + Actions */}
+      <div className="space-y-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-start gap-3">
+            <button
+              type="button"
+              disabled={isArchived || isTogglingCheckIn}
+              aria-pressed={metrics.isCompletedToday}
+              aria-label={checkInAriaLabel}
+              onClick={() => onToggleCheckIn(habit, metrics.isCompletedToday)}
+              className={cn(
+                "mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60",
+                metrics.isCompletedToday
+                  ? "border-primary bg-primary text-primary-foreground hover:opacity-90"
+                  : "border-border bg-background text-foreground hover:bg-accent",
+              )}
+            >
+              {isTogglingCheckIn ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : metrics.isCompletedToday ? (
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Circle className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+              )}
+              <span>
+                {isArchived
+                  ? "Archived"
+                  : metrics.isCompletedToday
+                    ? "Done today"
+                    : "Check in"}
+              </span>
+            </button>
+
+            <div className="min-w-0 space-y-1.5">
+              <h3 className="text-sm font-semibold leading-snug text-foreground">
+                {habit.title}
+              </h3>
+
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                <span className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary px-2 py-0.5 font-medium text-foreground">
+                  {isFixedDays ? (
+                    <CalendarDays className="h-3 w-3" aria-hidden="true" />
+                  ) : (
+                    <Repeat className="h-3 w-3" aria-hidden="true" />
+                  )}
+                  <span>{metrics.scheduleSummary}</span>
+                </span>
+
+                {isArchived ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 font-medium text-muted-foreground">
+                    <Archive className="h-3 w-3" aria-hidden="true" />
+                    <span>Archived</span>
+                  </span>
+                ) : isFixedDays ? (
+                  isRestDay ? (
+                    <span className="inline-flex items-center rounded-full border border-border bg-background px-2 py-0.5 text-muted-foreground">
+                      {metrics.isCompletedToday
+                        ? "Rest day · Logged"
+                        : "Rest day"}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 font-medium text-foreground">
+                      Scheduled today
+                    </span>
+                  )
+                ) : null}
+              </div>
+            </div>
+          </div>
+
+          {/* Card Action Buttons */}
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              onClick={() => onEdit(habit)}
+              aria-label={`Edit habit ${habit.title}`}
+              className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              disabled={isArchiving}
+              onClick={() => onToggleArchive(habit)}
+              aria-label={
+                isArchived
+                  ? `Restore habit ${habit.title}`
+                  : `Archive habit ${habit.title}`
+              }
+              className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
+            >
+              {isArchiving ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : isArchived ? (
+                <ArchiveRestore className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Archive className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => onDelete(habit)}
+              aria-label={`Delete habit ${habit.title}`}
+              className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {/* Streak & 7-day Consistency Row */}
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span
+            className={cn(
+              "inline-flex items-center gap-1 rounded-md border px-2.5 py-1 font-medium",
+              metrics.currentStreak > 0
+                ? "border-primary/30 bg-primary/10 text-foreground"
+                : "border-border bg-background text-muted-foreground",
+            )}
+          >
+            <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{metrics.streakLabel}</span>
+          </span>
+
+          <span className="inline-flex items-center rounded-md border border-border bg-background px-2.5 py-1 text-muted-foreground">
+            {metrics.consistency7d.percent !== null
+              ? `7-day consistency: ${metrics.consistency7d.percent}%`
+              : "7-day consistency: Pending"}
+          </span>
+        </div>
+
+        {/* Weekly Counter & Progress Bar */}
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="text-muted-foreground">This week</span>
+            <span className="font-medium text-foreground">
+              {metrics.weeklyCompleted}/{metrics.weeklyTarget}
+              {metrics.weeklyMet ? " · Target met" : ""}
+            </span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label={`${habit.title} weekly progress`}
+            aria-valuemin={0}
+            aria-valuemax={Math.max(metrics.weeklyTarget, 1)}
+            aria-valuenow={Math.min(
+              metrics.weeklyCompleted,
+              Math.max(metrics.weeklyTarget, 1),
+            )}
+            aria-valuetext={`${metrics.weeklyCompleted} of ${metrics.weeklyTarget} this week`}
+            className="h-2 w-full overflow-hidden rounded-full bg-muted"
+          >
+            <div
+              className="h-full rounded-full bg-primary transition-[width] duration-300"
+              style={{ width: `${metrics.weeklyPercent}%` }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Linked Goal Badges */}
+      <div className="border-t border-border/70 pt-3">
+        {linkedGoals.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {linkedGoals.map((goal) => (
+              <span
+                key={goal.id}
+                className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-0.5 text-xs text-foreground"
+              >
+                <span
+                  className="h-2 w-2 shrink-0 rounded-full border border-border"
+                  style={{
+                    backgroundColor: goal.life_area_color ?? "var(--muted)",
+                  }}
+                  aria-hidden="true"
+                />
+                <span className="truncate">{goal.title}</span>
+              </span>
+            ))}
+          </div>
+        ) : (
+          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>No linked goals</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => onEdit(habit)}
+              className="font-medium text-foreground underline underline-offset-2 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              Link goals
+            </button>
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}

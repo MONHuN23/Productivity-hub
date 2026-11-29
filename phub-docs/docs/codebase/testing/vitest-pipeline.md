@@ -1,8 +1,8 @@
 # Vitest, Lint & Verify Pipeline
 
 - **Category:** `testing`
-- **Last Updated:** 2026-11-29 — Added `M2.1` Life Areas & Goals validation and progress-summary unit tests (`tests/lib/validation/{life-areas,goals}.test.ts`, `tests/lib/goals/progress-summary.test.ts`; 18 files / 227 tests).
-- **Verified Against:** `Task M2.1`
+- **Last Updated:** 2026-11-29 — Added `M2.2` Habits validation, M:N sync recovery, and streak/weekly metrics unit tests (`tests/lib/validation/habits.test.ts`, `tests/lib/habits/{sync-helpers,habit-metrics}.test.ts`; 21 files / 258 tests).
+- **Verified Against:** `Task M2.2`
 
 ## Purpose
 
@@ -23,6 +23,9 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 | `tests/lib/validation/life-areas.test.ts` | Life Areas Zod schema, starter life areas validity, preset normalization, and `mapLifeAreaError()` (`23503`, `23505`, offline) |
 | `tests/lib/validation/goals.test.ts` | Goals Zod schemas (`goalSchema`, `goalProgressUpdateSchema`), DB status/date/manual boundaries, normalizers, and `mapGoalError()` |
 | `tests/lib/goals/progress-summary.test.ts` | `buildGoalProgressSummaries()`, `resolveEffectiveGoalPercent()`, and UTC-safe `formatLocalDateDisplay()` |
+| `tests/lib/validation/habits.test.ts` | Habits Zod schemas (`habitSchema`, `habitLogToggleSchema`), DB schedule CHECK boundaries, `isDuplicateKeyError()`, and `mapHabitError()` |
+| `tests/lib/habits/sync-helpers.test.ts` | `diffHabitGoalLinks()` and `syncHabitGoalLinks()` insert-first ordering and partial-failure reconciliation |
+| `tests/lib/habits/habit-metrics.test.ts` | `computeHabitMetrics()`, `formatHabitSchedule()`, `normalizeHabitRecord()`, and UTC-safe `formatLongLocalDate()` across `week_starts_on` `0` and `1` |
 | `tests/proxy.test.ts` | `src/proxy.ts` with a fake `@supabase/ssr` client: redirects, fail-closed cases, refreshed/cleared cookies on redirects, `getClaims`-only, matcher |
 | `tests/proxy.real-client.test.ts` | `src/proxy.ts` with the real `@supabase/ssr` client and `fetch` stubbed to fail: logged-out redirects need no network |
 | `tests/domain/{dates,habit-streaks,goal-progress}.test.ts` | M1.1 focused checks of the trickiest rules (DST `getTodayLocal`, mid-day grace, Mon/Sun weeks, consistency denominator, goal roll-up dedupe) |
@@ -46,6 +49,7 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
   - [frontend/app-shell.md](../frontend/app-shell.md) — `tests/smoke.test.ts` imports `cn` from `src/lib/utils.ts`; boundary test checks `Sidebar.tsx`.
   - [frontend/auth-and-settings.md](../frontend/auth-and-settings.md) — validation suites import `src/lib/validation/{auth,settings}.ts`; boundary test checks `LoginForm.tsx`, `SignupForm.tsx`, and `SettingsForm.tsx`.
   - [frontend/goals-and-life-areas.md](../frontend/goals-and-life-areas.md) — validation and progress suites import `src/lib/validation/{life-areas,goals}.ts` and `src/lib/goals/progress-summary.ts`; boundary test checks all 7 `"use client"` components (`GoalsWorkspace`, `GoalCard`, `GoalModal`, `DeleteGoalDialog`, `LifeAreaModal`, `DeleteLifeAreaDialog`, `ModalDialog`).
+  - [frontend/habits.md](../frontend/habits.md) — validation, sync-helper, and metrics suites import `src/lib/validation/habits.ts` and `src/lib/habits/{sync-helpers,habit-metrics}.ts`; boundary test checks all 4 `"use client"` components (`HabitsWorkspace`, `HabitCard`, `HabitModal`, `DeleteHabitDialog`).
   - [backend/env-config.md](../backend/env-config.md) — env suites import `env.ts` / `server-env.ts`.
   - [backend/auth-proxy.md](../backend/auth-proxy.md) — route-policy and proxy suites import `routes.ts` and `proxy.ts` (including `config.matcher`).
   - [database/supabase-clients.md](../database/supabase-clients.md) — the proxy suites run `session.ts`; the boundary test names `client.ts`, `server.ts` and `session.ts` by path.

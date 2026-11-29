@@ -1,7 +1,7 @@
 # Dates, Habit Streaks & Goal Progress
 
 - **Category:** `domain`
-- **Last Updated:** 2026-11-29 — Added `frontend/goals-and-life-areas.md` (`M2.1`) as the first app caller of `dates.ts`, `habit-streaks.ts`, and `goal-progress.ts`.
+- **Last Updated:** 2026-11-29 — Added `frontend/habits.md` (`M2.2`) as a dependent caller of `dates.ts` and `habit-streaks.ts`.
 - **Verified Against:** `Task M1.2`
 
 ## Purpose
@@ -37,6 +37,7 @@ Pure TypeScript logic for calendar dates, habit streaks and progress percentages
 ## Dependent Modules (What Uses This Module)
 
 - [frontend/goals-and-life-areas.md](../frontend/goals-and-life-areas.md) — `/goals` (`page.tsx`, `GoalCard.tsx`, `src/lib/validation/goals.ts`, `src/lib/goals/progress-summary.ts`) calls `getTodayLocal`, `isValidTimeZone`, `isLocalDate`, `subtractDays`, `compareDates`, `getGoalProgress`, and `getSevenDayConsistency`.
+- [frontend/habits.md](../frontend/habits.md) — `/habits` (`page.tsx`, `HabitModal.tsx`, `src/lib/validation/habits.ts`, `src/lib/habits/habit-metrics.ts`) calls `getTodayLocal`, `isValidTimeZone`, `isLocalDate`, `compareDates`, `getOrderedWeekdays`, `getWeekday`, `getWeekRange`, `getHabitStreak`, and `getSevenDayConsistency`.
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/domain/*` focused tests, `tests/unit/domain.test.ts` exhaustive suite (44 tests), and the `tests/architecture/domain-purity.test.ts` import guard.
 
 ## Important Implementation Details & Invariants
