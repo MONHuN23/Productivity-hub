@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-11-29 — M0.2 spike `IMPLEMENTED_UNVERIFIED` (`npm run verify`: 6 passed, 0 failed; `npm run build` OK); default Gemini model `gemini-3.5-flash-lite`.
+- **Last Updated:** 2026-11-29 — M0.3 schema applied to hosted Supabase and `IMPLEMENTED_UNVERIFIED` (`npm run verify`: 6 passed, 0 failed).
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -149,15 +149,15 @@ flowchart TD
 
 #### Task M0.3: Initial 9-Table Schema, RLS Policies & Generated Types
 - **Priority:** P1 · **Difficulty:** 4 / 5 · **Risk:** High (data model foundation and multi-tenant RLS isolation across 9 tables) · **Owner:** Claude + User · **Dependencies:** M0.1
-- **Status:** `PLANNED`
+- **Status:** `IMPLEMENTED_UNVERIFIED` (verify: 2 files, 6 tests passed, 0 failed; applied to hosted as `20261129205651_initial_schema`; awaiting the user's Dashboard check)
 - **Skills:** `security-review`
 - **Steps:**
-  - [ ] Write `supabase/migrations/0001_initial_schema.sql` with all 9 tables (`user_settings`, `life_areas`, `goals`, `habits`, `habit_goals`, `habit_logs`, `projects`, `project_documents`, `tasks`), UUID PKs, `DATE` columns, constraints, indexes, and RLS policies (including cross-tenant `habit_goals` `with check`).
-  - [ ] **User:** Create/select the $0 Supabase Free project, copy `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` into `.env.local`, and approve applying `0001_initial_schema.sql`.
-  - [ ] Apply migration and generate `src/types/database.ts` via Supabase CLI (`supabase gen types typescript`).
-  - [ ] Verify via Supabase MCP / SQL inspection that RLS is enabled on all 9 tables and no `auth.users` triggers, Storage buckets, or custom RPCs were added.
-  - [ ] Create `phub-docs/docs/codebase/database/` module doc for the schema, RLS policies & generated types, and update `INDEX.md`.
-  - [ ] Commit migration and generated `src/types/database.ts` together (with user OK).
+  - [x] Write `supabase/migrations/20261129205651_initial_schema.sql` (drafted as `0001_initial_schema.sql`, renamed to the version the hosted project recorded) with all 9 tables (`user_settings`, `life_areas`, `goals`, `habits`, `habit_goals`, `habit_logs`, `projects`, `project_documents`, `tasks`), UUID PKs, `DATE` columns, constraints, indexes, and RLS policies (cross-tenant guard: composite `(parent_id, user_id)` FKs, plus explicit `authenticated` grants because this project gives new tables no DML by default). Security review: [audit-history §1](docs/audit-history.md).
+  - [x] **User:** Create/select the $0 Supabase Free project, copy `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (not `ANON_KEY`) into `.env.local`, and approve applying the migration (approved 2026-11-29, applied through the claude.ai Supabase connector).
+  - [x] Apply migration and generate `src/types/database.ts` (the Supabase MCP's `generate_typescript_types`, the same generator as `supabase gen types typescript`; the CLI is not installed).
+  - [x] Verify via Supabase MCP / SQL inspection that RLS is enabled on all 9 tables and no `auth.users` triggers, Storage buckets, or custom RPCs were added (security advisor: 0 lints; performance advisor: 3 accepted INFO lints, see the module doc).
+  - [x] Create `phub-docs/docs/codebase/database/` module doc for the schema, RLS policies & generated types, and update `INDEX.md`.
+  - [x] Commit migration and generated `src/types/database.ts` together (with user OK, 2026-11-29; separate from the M0.2 commit `f7055a4`).
 - **Device check (user):** Inspect Supabase Dashboard Table Editor & Authentication → Policies to confirm all 9 tables exist with RLS enabled.
 - **Acceptance Criteria:** All 9 tables and RLS policies are active on Supabase Free; `src/types/database.ts` compiles cleanly under `npm run verify`.
 
@@ -168,7 +168,7 @@ flowchart TD
 - **Steps:**
   - [ ] Implement typed `src/lib/supabase/client.ts` (browser) and `src/lib/supabase/server.ts` (Server Components / Route Handlers) using `@supabase/ssr` and `Database` types.
   - [ ] Implement `src/middleware.ts` to refresh Supabase sessions and redirect unauthenticated users from `/(app)/*` to `/login` (and authenticated users away from `/login` & `/signup`).
-  - [ ] Add Zod-validated server env helper (`src/lib/env.ts`) separating public Supabase vars from server-only AI keys so client code can never import secrets.
+  - [ ] Add Zod-validated server env helper (`src/lib/env.ts`) separating public Supabase vars from server-only AI keys so client code can never import secrets. The public key var is `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (an `sb_publishable_…` key), not `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
   - [ ] Add unit tests for `env.ts` validation and middleware route-matching helpers.
   - [ ] Create/update `phub-docs/docs/codebase/database/` & `backend/` module docs, bidirectional cross-references, and `INDEX.md` dependency graph.
   - [ ] Run `npm run verify` and `npm run build`.
@@ -410,7 +410,7 @@ flowchart TD
 - **Skills:** `security-review`
 - **Steps:**
   - [ ] Verify Next.js production build settings (`maxDuration` for `/api/documents/analyze`, clean `.env.local.example`, Supabase redirect URLs checklist).
-  - [ ] **User:** Connect GitHub repo to **Vercel Hobby ($0)**, add env vars (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `AI_DEFAULT_PROVIDER=gemini`, `GEMINI_API_KEY`, `GEMINI_MODEL_ID`, optional OpenAI vars), and trigger deployment.
+  - [ ] **User:** Connect GitHub repo to **Vercel Hobby ($0)**, add env vars (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `AI_DEFAULT_PROVIDER=gemini`, `GEMINI_API_KEY`, `GEMINI_MODEL_ID`, optional OpenAI vars), and trigger deployment.
   - [ ] **User:** Smoke-test the deployed Vercel URL in Desktop Chrome/Edge (login, CRUD, live `.md` & `.pdf` sync, calendar, dashboard).
   - [ ] Update `phub-docs/context.md` §6 with live prototype status.
 - **Device check (user):** Full end-to-end smoke test on the deployed Vercel Hobby URL in Desktop browser.

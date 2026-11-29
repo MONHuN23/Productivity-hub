@@ -1,6 +1,6 @@
 # ProductivityHub — Technical Context & Architecture
 
-- **Last Updated:** 2026-11-29 — Recorded pinned package versions and M0.1 Next.js + verify scaffold status (awaiting user `.env.local`/MCP prep and Desktop browser check).
+- **Last Updated:** 2026-11-29 — M0.3 schema applied to hosted Supabase: data model keys, grants invariant and §6 status updated.
 
 ---
 
@@ -18,15 +18,15 @@
 1. `user_settings` (`user_id` PK, `timezone`, `week_starts_on` `0|1`, `ai_provider` `gemini|openai`) — lazy-upserted from `/settings`.
 2. `life_areas` (`id`, `user_id`, `name`, `color`, `sort_order`).
 3. `goals` (`id`, `user_id`, `life_area_id` `on delete restrict`, `title`, `status`, `target_date DATE`, `progress_mode` `auto|manual`, `manual_progress`).
-4. `habits` (`id`, `user_id`, `title`, `schedule_type` `fixed_days|weekly_target`, `days_of_week smallint[]`, `target_per_week smallint`).
-5. `habit_goals` (M:N `(habit_id, goal_id)` PK + `user_id` with cross-tenant RLS check verifying ownership of both `habit_id` and `goal_id`).
-6. `habit_logs` (`id`, `user_id`, `habit_id`, `completed_date DATE`, `unique(habit_id, completed_date)`).
+4. `habits` (`id`, `user_id`, `title`, `schedule_type` `fixed_days|weekly_target`, `days_of_week smallint[]` (0 = Sunday), `target_per_week smallint`, `archived_at`; each schedule type requires its own field).
+5. `habit_goals` (M:N, PK `(user_id, habit_id, goal_id)`; composite FKs `(habit_id, user_id)` and `(goal_id, user_id)` force both parents to belong to the same user).
+6. `habit_logs` (`id`, `user_id`, `habit_id`, `completed_date DATE`, `unique(user_id, habit_id, completed_date)`).
 7. `projects` (`id`, `user_id`, `goal_id`, `life_area_id`, `title`, `status`, `target_date DATE`).
-8. `project_documents` (`id`, `user_id`, `project_id`, `filename`, `file_type` `md|txt|pdf`, `content_hash`, `raw_text`, `last_summary`, `last_synced_at`, `unique(project_id, filename)`).
+8. `project_documents` (`id`, `user_id`, `project_id`, `filename`, `file_type` `md|txt|pdf`, `content_hash` (lowercase-hex SHA-256), `raw_text` (≤ 10 MB), `last_summary`, `last_synced_at`, `unique(user_id, project_id, filename)`).
 9. `tasks` (`id`, `user_id`, `title`, `status`, `priority`, `due_date DATE`, `completed_at`, `goal_id`, `project_id`, `milestone_label`, provenance fields `source_document_id`, `source_fingerprint`, `source_excerpt`, `source_location`, `last_synced_status`).
 
 ### Core Invariants
-1. **RLS everywhere:** Every one of the 9 tables enforces `auth.uid() = user_id` (plus parent ownership check on `habit_goals`). User-facing routes always forward the user JWT and never bypass RLS.
+1. **RLS everywhere:** Every one of the 9 tables enforces `auth.uid() = user_id` for `authenticated` (no access for `anon`). Cross-tenant links are blocked by composite `(parent_id, user_id)` FKs against `unique (id, user_id)` parents. Grants are explicit: this Supabase project gives new tables no DML for `anon` / `authenticated`, so every table-creating migration revokes all and grants `authenticated` `select, insert, update, delete`. User-facing routes always forward the user JWT and never bypass RLS. Details: [codebase/database/schema-and-rls.md](docs/codebase/database/schema-and-rls.md).
 2. **Local dates only:** All user-facing calendar dates (`due_date`, `target_date`, `habit_logs.completed_date`) are stored as PostgreSQL `DATE` (`YYYY-MM-DD`) computed in the user's IANA timezone via `src/lib/domain/dates.ts`.
 3. **Pure domain isolation:** `src/lib/domain/*` has zero DB, React, or Next.js imports and is 100% unit-testable offline.
 4. **Zero direct AI DB writes:** AI returns typed JSON proposals only; PostgreSQL `tasks` and `project_documents` are written only after explicit user confirmation in the Review Modal via `/api/documents/apply`.
@@ -87,3 +87,4 @@
 - Multi-agent workflow docs initialized in `phub-docs/`, root `CLAUDE.md`, and root `AGENTS.md`.
 - `M0.0` (`COMPLETED`): Codebase Documentation System scaffolded at [docs/codebase/INDEX.md](docs/codebase/INDEX.md).
 - `M0.1` (`COMPLETED` on branch `m0/foundation`, verified 2026-11-29 on Windows PC): Git repo initialized and pushed to GitHub; `.gitignore`, `.env.local.example`, Next.js 16 + Tailwind v4 + shadcn/ui config + Vitest + ESLint + GitHub Actions CI scaffolded; `npm run verify` (`2` smoke tests) and `npm run build` pass cleanly; `2` initial codebase docs created (`frontend/app-shell.md`, `testing/vitest-pipeline.md`); `.env.local` (Supabase Free + Gemini key), MCPs, and Desktop `npm run dev` verified. Ready for Claude to start **`M0.2`** and **`M0.3`**.
+- `M0.3` (`IMPLEMENTED_UNVERIFIED`): 9-table schema with RLS and explicit grants applied to the hosted Supabase Free project (Postgres 17.12) as migration `20261129205651_initial_schema`; `src/types/database.ts` generated; security advisor clean. Awaiting the user's Dashboard check.

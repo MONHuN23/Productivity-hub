@@ -1,6 +1,6 @@
 # ProductivityHub — Findings & Device Verification Report
 
-- **Last Updated:** 2026-11-29 — Marked M0.1 verified after user Desktop browser & local setup confirmation.
+- **Last Updated:** 2026-11-29 — M0.3 schema applied (device check open) and B-01 (`.env.local.example` real values) logged, History §1.
 
 ---
 
@@ -11,7 +11,7 @@
 
 | ID | Title | Severity | Status | Found in | Fixed in | History § |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| *(None yet)* | — | — | — | — | — | — |
+| B-01 | `.env.local.example` (committed in `34e3558`, not pushed) held the real project URL and publishable key instead of placeholders | `low` (publishable key is public by design) | `FIXED_UNVERIFIED` (placeholders in the template) | M0.3 review | M0.3 commit | §1 |
 
 ---
 
@@ -24,7 +24,7 @@
 | `M0.0` | Review `phub-docs/docs/codebase/{INDEX,TEMPLATE,MAINTENANCE}.md` structure and mandatory workflow rules. | `VERIFIED` | 2026-11-29 (Windows PC) |
 | `M0.1` | Run `npm run verify`, `npm run build`, and `npm run dev`; placeholder loads cleanly in Desktop browser; confirm Supabase Free + `.env.local` + MCPs/skills ready. | `VERIFIED` | 2026-11-29 (Windows PC) |
 | `M0.2` | Confirm chosen Gemini model returns structured JSON cleanly with user's API key. | `IMPLEMENTED_UNVERIFIED` (Claude ran it; user to confirm on own PC) | — |
-| `M0.3` | Inspect Supabase Dashboard: all 9 tables exist with RLS enabled and policies active. | `PENDING` | — |
+| `M0.3` | Inspect Supabase Dashboard: all 9 tables exist with RLS enabled and policies active. (Table Editor shows 9 tables; Authentication → Policies shows 4 policies per table, all for `authenticated`.) | `IMPLEMENTED_UNVERIFIED` (Claude checked via SQL and advisors; user to confirm in the Dashboard) | — |
 | `M0.4` | Logged-out visit to `/` redirects to `/login`. | `PENDING` | — |
 | `M0.5` | Sign up, log out, log in, navigate sidebar, save & reload `/settings`. | `PENDING` | — |
 | `M1.1` | Review habit streak & goal roll-up edge-case rules against expectations. | `PENDING` | — |
