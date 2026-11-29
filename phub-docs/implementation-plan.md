@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-11-29 — M0.5 merged into `m0/foundation` alongside M1.1 `IMPLEMENTED_UNVERIFIED` (merged `npm run verify` result recorded in the task block).
+- **Last Updated:** 2026-11-29 — M0.5 merged into `m0/foundation` alongside M1.1 `IMPLEMENTED_UNVERIFIED` (merged `npm run verify`: 14 files / 153 passed, 0 failed).
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -196,7 +196,7 @@ flowchart TD
 
 #### Task M1.1: Local Date Helpers, Habit Streak Calculators & Goal/Project Roll-Ups
 - **Priority:** P1 · **Difficulty:** 4 / 5 · **Risk:** Medium (core date/DST/streak math where off-by-one bugs break user trust) · **Owner:** Claude · **Dependencies:** M0.1
-- **Status:** `IMPLEMENTED_UNVERIFIED` — Claude, branch `m0/foundation` (`npm run verify`: 135 passed, 0 failed; 17 new: 13 focused domain tests + 4 domain-purity checks). Edge-case rules confirmed by the user on 2026-11-29 and recorded in [domain/dates-streaks-progress.md](docs/codebase/domain/dates-streaks-progress.md).
+- **Status:** `IMPLEMENTED_UNVERIFIED` — Claude, branch `m0/foundation` (`npm run verify` after merging M0.5: 14 files / 153 passed, 0 failed; 17 new: 13 focused domain tests + 4 domain-purity checks). Edge-case rules confirmed by the user on 2026-11-29 and recorded in [domain/dates-streaks-progress.md](docs/codebase/domain/dates-streaks-progress.md).
 - **Skills:** `engineering:system-design`
 - **Steps:**
   - [x] Implement `src/lib/domain/dates.ts` using `date-fns` + `@date-fns/tz`: `getTodayLocal(tz)`, `getWeekRange(dateStr, weekStartsOn)`, weekday helpers, and `YYYY-MM-DD` arithmetic with zero DB/React imports.
