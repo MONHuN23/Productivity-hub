@@ -35,9 +35,9 @@ Creates typed (`Database`) Supabase clients that carry the user's session in coo
 ## Dependent Modules (What Uses This Module)
 
 - [backend/auth-proxy.md](../backend/auth-proxy.md) — `src/proxy.ts` calls `updateSession()` on every matched request.
+- [frontend/app-shell.md](../frontend/app-shell.md) — `src/app/(app)/layout.tsx` calls `createServerSupabaseClient()`, and `src/components/layout/Sidebar.tsx` calls `createBrowserSupabaseClient()` for sign-out.
+- [frontend/auth-and-settings.md](../frontend/auth-and-settings.md) — `LoginForm`, `SignupForm`, and `SettingsForm` call `createBrowserSupabaseClient()`; `/settings` and `/auth/callback` call `createServerSupabaseClient()`.
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — the proxy tests run `session.ts` (one file with a fake `@supabase/ssr`, one with the real one). The boundary test names `client.ts` as a browser module and `server.ts` / `session.ts` as server-only.
-
-`client.ts` and `server.ts` have no app callers yet; the M0.5 pages and Server Actions will be the first.
 
 ## Important Implementation Details & Invariants
 

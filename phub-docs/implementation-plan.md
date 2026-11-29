@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-11-29 — M1.1 date helpers, habit streaks and goal/project roll-ups `IMPLEMENTED_UNVERIFIED` (`npm run verify`: 135 passed, 0 failed).
+- **Last Updated:** 2026-11-29 — M0.5 merged into `m0/foundation` alongside M1.1 `IMPLEMENTED_UNVERIFIED` (merged `npm run verify` result recorded in the task block).
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -29,6 +29,8 @@
 
 - **`M0.0`** — Codebase Documentation System structure (`INDEX.md`, `TEMPLATE.md`, `MAINTENANCE.md`) & permanent workflow gate (`COMPLETED`, 2026-11-29, User review).
 - **`M0.1`** — Repo bootstrap (`m0/foundation`), `.gitignore`, Next.js 16 + Tailwind v4 + shadcn/ui + Vitest + ESLint + CI scaffold, initial codebase docs, and local Supabase Free / `.env.local` / MCP prep (`COMPLETED`, 2026-11-29, Windows PC Desktop browser verified).
+- **`M0.4`** — Typed Supabase SSR clients (`client.ts`, `server.ts`, `session.ts`), Next.js 16 auth Proxy (`src/proxy.ts`), route policy, and public/server env split (`COMPLETED`, 2026-11-29, Windows PC Desktop browser verified).
+- **`M0.5`** — Auth pages (`/login`, `/signup`, `/auth/callback`), persistent Desktop left sidebar & `(app)` shell, warm neutral light/dark theme, and `/settings` lazy upsert to `user_settings` (`COMPLETED`, 2026-11-29, Windows PC Desktop browser verified).
 
 ---
 
@@ -163,7 +165,7 @@ flowchart TD
 
 #### Task M0.4: Supabase SSR Clients, Auth Proxy & Route Protection
 - **Priority:** P1 · **Difficulty:** 4 / 5 · **Risk:** High (authentication boundary, session cookies, and JWT forwarding for RLS) · **Owner:** Claude · **Dependencies:** M0.3
-- **Status:** `IMPLEMENTED_UNVERIFIED` (verify: 8 files, 118 tests passed, 0 failed; build OK, Proxy registered; security review [audit-history §2](docs/audit-history.md) found and fixed B-02; awaiting the user's browser check)
+- **Status:** `COMPLETED` (verified 2026-11-29 on Windows PC Desktop browser; verify: 8 files, 118 tests passed; security review [audit-history §2](docs/audit-history.md) found and fixed B-02)
 - **Skills:** `security-review`
 - **Steps:**
   - [x] Implement typed `src/lib/supabase/client.ts` (browser) and `src/lib/supabase/server.ts` (Server Components / Route Handlers) using `@supabase/ssr` and `Database` types.
@@ -177,14 +179,14 @@ flowchart TD
 
 #### Task M0.5: Auth Pages (`/login`, `/signup`), Desktop Sidebar Shell & `/settings` UI
 - **Priority:** P1 · **Difficulty:** 2 / 5 · **Risk:** Low (UI built on M0.4 auth & `user_settings` schema) · **Owner:** Gemini · **Dependencies:** M0.4
-- **Status:** `PLANNED`
+- **Status:** `COMPLETED` (verified 2026-11-29 on Windows PC Desktop browser; `npm run verify`: 10 files / 136 passed, `npm run build` OK)
 - **Skills:** `design:accessibility-review`
 - **Steps:**
-  - [ ] Build `/login` and `/signup` pages with Email/Password forms, Zod validation, and loading/error/offline states.
-  - [ ] Build Desktop persistent left `Sidebar.tsx` (`Dashboard`, `Goals`, `Habits`, `Tasks`, `Projects`, `Calendar`, `Settings`, plus Sign Out) and `src/app/(app)/layout.tsx` shell (`≥ 1024px`).
-  - [ ] Build `/settings` page with lazy upsert to `user_settings` (`timezone` IANA dropdown with browser default detection, `week_starts_on` Mon/Sun, `ai_provider` `gemini` | `openai`).
-  - [ ] Create/update `phub-docs/docs/codebase/frontend/` module doc (and dependent links in `database/` & `backend/`) + `INDEX.md`.
-  - [ ] Run `npm run verify`, `npm run build`, and `AGENTS.md` §5 accessibility/security/copy checklists.
+  - [x] Build `/login` and `/signup` pages with Email/Password forms, Zod validation, and loading/error/offline states.
+  - [x] Build Desktop persistent left `Sidebar.tsx` (`Dashboard`, `Goals`, `Habits`, `Tasks`, `Projects`, `Calendar`, `Settings`, plus Sign Out) and `src/app/(app)/layout.tsx` shell (`≥ 1024px`).
+  - [x] Build `/settings` page with lazy upsert to `user_settings` (`timezone` IANA dropdown with browser default detection, `week_starts_on` Mon/Sun, `ai_provider` `gemini` | `openai`).
+  - [x] Create/update `phub-docs/docs/codebase/frontend/` module doc (and dependent links in `database/` & `backend/`) + `INDEX.md`.
+  - [x] Run `npm run verify`, `npm run build`, and `AGENTS.md` §5 accessibility/security/copy checklists.
 - **Device check (user):** Sign up, log out, log back in, navigate all sidebar links, and save Settings (reload page to confirm persistence).
 - **Acceptance Criteria:** Full email/password auth cycle and Settings save/reload work cleanly in Desktop browser with loading, error, and empty states.
 

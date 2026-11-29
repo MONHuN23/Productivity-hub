@@ -1,7 +1,7 @@
 # Vitest, Lint & Verify Pipeline
 
 - **Category:** `testing`
-- **Last Updated:** 2026-11-29 — Added the `M1.1` focused domain tests and the domain-purity import guard.
+- **Last Updated:** 2026-11-29 — Added `M1.1` focused domain tests and domain-purity import guard, and `M0.5` auth/settings validation suites (`tests/lib/validation/{auth,settings}.test.ts`); the server-only boundary test also checks `M0.5` Client Components.
 - **Verified Against:** `Task M1.1`
 
 ## Purpose
@@ -18,6 +18,8 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 | `tests/lib/env.test.ts` | Public env validation, the `getPublicEnv` read of `process.env`, no values in errors |
 | `tests/lib/server-env.test.ts` | Server env rules (provider/key pairing, blanks) and the browser `window` guard |
 | `tests/lib/auth/routes.test.ts` | Pure route policy: path classes, `?next=` sanitizer (open-redirect cases incl. dot segments), redirect targets |
+| `tests/lib/validation/auth.test.ts` | Auth Zod schemas (`loginSchema`, `signupSchema`) and `mapAuthError()` offline/safe-copy mapping |
+| `tests/lib/validation/settings.test.ts` | Settings Zod schema, IANA timezone validation/detection, and DB normalizers |
 | `tests/proxy.test.ts` | `src/proxy.ts` with a fake `@supabase/ssr` client: redirects, fail-closed cases, refreshed/cleared cookies on redirects, `getClaims`-only, matcher |
 | `tests/proxy.real-client.test.ts` | `src/proxy.ts` with the real `@supabase/ssr` client and `fetch` stubbed to fail: logged-out redirects need no network |
 | `tests/domain/{dates,habit-streaks,goal-progress}.test.ts` | M1.1 focused checks of the trickiest rules (DST `getTodayLocal`, mid-day grace, Mon/Sun weeks, consistency denominator, goal roll-up dedupe); the exhaustive suite is `M1.2` |
@@ -37,7 +39,8 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 ## Dependencies (What This Module Uses)
 
 - **Internal modules:**
-  - [frontend/app-shell.md](../frontend/app-shell.md) — `tests/smoke.test.ts` imports `cn` from `src/lib/utils.ts`.
+  - [frontend/app-shell.md](../frontend/app-shell.md) — `tests/smoke.test.ts` imports `cn` from `src/lib/utils.ts`; boundary test checks `Sidebar.tsx`.
+  - [frontend/auth-and-settings.md](../frontend/auth-and-settings.md) — validation suites import `src/lib/validation/{auth,settings}.ts`; boundary test checks `LoginForm.tsx`, `SignupForm.tsx`, and `SettingsForm.tsx`.
   - [backend/env-config.md](../backend/env-config.md) — env suites import `env.ts` / `server-env.ts`.
   - [backend/auth-proxy.md](../backend/auth-proxy.md) — route-policy and proxy suites import `routes.ts` and `proxy.ts` (including `config.matcher`).
   - [database/supabase-clients.md](../database/supabase-clients.md) — the proxy suites run `session.ts`; the boundary test names `client.ts`, `server.ts` and `session.ts` by path.
