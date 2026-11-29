@@ -1,7 +1,7 @@
 # Database Schema, RLS & Generated Types
 
 - **Category:** `database`
-- **Last Updated:** 2026-11-29 — Added `frontend/goals-and-life-areas.md` (`M2.1`) to dependent modules (schema unchanged since `M0.3`).
+- **Last Updated:** 2026-11-29 — Added `frontend/habits.md` (`M2.2`) to dependent modules (schema unchanged since `M0.3`).
 - **Verified Against:** `Task M0.4`
 
 ## Purpose
@@ -32,6 +32,7 @@ Owns the PostgreSQL schema of Phase 1: the 9 tables, their constraints and index
 - [database/supabase-clients.md](supabase-clients.md) — `client.ts`, `server.ts` and `session.ts` pass `Database` to `createBrowserClient` / `createServerClient`.
 - [frontend/auth-and-settings.md](../frontend/auth-and-settings.md) — `/settings` reads and lazily upserts `public.user_settings` via the typed Supabase clients under RLS.
 - [frontend/goals-and-life-areas.md](../frontend/goals-and-life-areas.md) — `/goals` reads/writes `life_areas` and `goals` and reads `user_settings`, `projects`, `tasks`, `habits`, `habit_goals`, and `habit_logs` under RLS.
+- [frontend/habits.md](../frontend/habits.md) — `/habits` reads/writes `habits`, `habit_goals`, and `habit_logs` and reads `user_settings`, `goals`, and `life_areas` under RLS.
 
 ## Important Implementation Details & Invariants
 

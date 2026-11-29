@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-11-29 — M2.1 `IMPLEMENTED_UNVERIFIED` on branch `gemini/m2.1-life-areas-goals` (`npm run verify`: 18 files / 227 passed, 0 failed; `npm run build` OK).
+- **Last Updated:** 2026-11-29 — M2.2 `IMPLEMENTED_UNVERIFIED` on branch `gemini/m2.2-habits-checkin` (`npm run verify`: 21 files / 258 passed, 0 failed; `npm run build` OK).
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -240,14 +240,14 @@ flowchart TD
 
 #### Task M2.2: Habits (`/habits`) CRUD, Multi-Goal Linking & Daily Check-In
 - **Priority:** P1 · **Difficulty:** 3 / 5 · **Risk:** Medium (M:N `habit_goals` join writes and daily toggle persistence) · **Owner:** Gemini · **Dependencies:** M2.1
-- **Status:** `PLANNED`
+- **Status:** `IMPLEMENTED_UNVERIFIED` (Gemini, branch `gemini/m2.2-habits-checkin`)
 - **Skills:** `design:accessibility-review`, `security-review`
 - **Steps:**
-  - [ ] Build Habit create/edit modal (`src/components/habits/*`) supporting multi-select linking to 1+ Goals (`habit_goals`) and schedule toggle between `fixed_days` (checkboxes Sun–Sat) and `weekly_target` (1–7x/week) with Zod validation matching DB check constraints.
-  - [ ] Build `/habits` page (`src/app/(app)/habits/page.tsx`) showing linked goal badges, single-click today check-in toggle (`habit_logs` using `getTodayLocal(userTimezone)`), live streak badge, and weekly counter (`2/3`).
-  - [ ] Handle safe M:N `habit_goals` updates on edit (clean error recovery if insert/delete fails) and include loading, empty, error, and offline states.
-  - [ ] Update affected `phub-docs/docs/codebase/frontend/` module doc, bidirectional links, and `INDEX.md`.
-  - [ ] Run `npm run verify`, `npm run build`, and `AGENTS.md` §5 checklists (offer optional Claude review if `habit_goals` update logic needs a second check).
+  - [x] Build Habit create/edit modal (`src/components/habits/*`) supporting multi-select linking to 1+ Goals (`habit_goals`) and schedule toggle between `fixed_days` (checkboxes Sun–Sat) and `weekly_target` (1–7x/week) with Zod validation matching DB check constraints.
+  - [x] Build `/habits` page (`src/app/(app)/habits/page.tsx`) showing linked goal badges, single-click today check-in toggle (`habit_logs` using `getTodayLocal(userTimezone)`), live streak badge, and weekly counter (`2/3`).
+  - [x] Handle safe M:N `habit_goals` updates on edit (clean error recovery if insert/delete fails) and include loading, empty, error, and offline states.
+  - [x] Update affected `phub-docs/docs/codebase/frontend/` module doc, bidirectional links, and `INDEX.md`.
+  - [x] Run `npm run verify`, `npm run build`, and `AGENTS.md` §5 checklists (offer optional Claude review if `habit_goals` update logic needs a second check).
 - **Device check (user):** Create one `fixed_days` habit linked to 2 Goals and one `weekly_target` habit; toggle today's check-in on/off and confirm streaks and weekly progress update accurately after reload.
 - **Acceptance Criteria:** Habits link to multiple Goals; toggling check-ins writes local `DATE` rows to `habit_logs` with no duplicates and updates streaks immediately.
 

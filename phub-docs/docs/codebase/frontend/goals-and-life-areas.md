@@ -1,7 +1,7 @@
 # Life Areas & Goals UI (`/goals`)
 
 - **Category:** `frontend`
-- **Last Updated:** 2026-11-29 — Implemented Life Areas & Goals CRUD, starter areas, live `auto`/`manual` progress bars, accessible modals, and 4 UI states on `/goals` in `M2.1`.
+- **Last Updated:** 2026-11-29 — Added `frontend/habits.md` (`M2.2`) as a dependent module reusing `ModalDialog`, `normalizeGoalStatus`, and `isLikelyNetworkFailure`/`MappedCrudError`.
 - **Verified Against:** `Task M2.1`
 
 ## Purpose
@@ -47,6 +47,7 @@ Owns the `/goals` Desktop workspace for organizing long-term goals by life area 
 
 ## Dependent Modules (What Uses This Module)
 
+- [frontend/habits.md](habits.md) — `HabitModal` and `DeleteHabitDialog` reuse `ModalDialog`; `/habits` uses `normalizeGoalStatus` (`src/lib/validation/goals.ts`) and `isLikelyNetworkFailure` / `MappedCrudError` (`src/lib/validation/life-areas.ts`).
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/lib/validation/{life-areas,goals}.test.ts` and `tests/lib/goals/progress-summary.test.ts` test validation, error mapping, and progress wiring; `tests/architecture/server-only-boundary.test.ts` verifies all 7 `"use client"` components cannot reach server-only modules.
 
 ## Important Implementation Details & Invariants

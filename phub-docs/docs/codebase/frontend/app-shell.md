@@ -1,8 +1,8 @@
 # App Shell, Theme & Desktop Sidebar
 
 - **Category:** `frontend`
-- **Last Updated:** 2026-11-29 — Removed `/goals` from placeholder routes (now implemented in `frontend/goals-and-life-areas.md`) and added bidirectional dependent link in `M2.1`.
-- **Verified Against:** `Task M2.1`
+- **Last Updated:** 2026-11-29 — Removed `/habits` from placeholder routes (now implemented in `frontend/habits.md`) and added bidirectional dependent link in `M2.2`.
+- **Verified Against:** `Task M2.2`
 
 ## Purpose
 
@@ -18,7 +18,7 @@ Owns the root Next.js App Router shell, global warm-neutral Tailwind CSS v4 them
 | `src/components/layout/Sidebar.tsx` | Persistent left navigation (`Dashboard`, `Goals`, `Habits`, `Tasks`, `Projects`, `Calendar`, `Settings`), active-route indicator, signed-in email, and Sign Out action |
 | `src/components/layout/SectionPlaceholder.tsx` | Shared calm empty-state placeholder for upcoming Life OS routes |
 | `src/app/(app)/page.tsx` | Dashboard placeholder at `/` (full Dashboard lands in `M5.2`) |
-| `src/app/(app)/{habits,tasks,projects,calendar}/page.tsx` | Clean placeholder routes preventing 404s on sidebar navigation until `M2.2`–`M5` |
+| `src/app/(app)/{tasks,projects,calendar}/page.tsx` | Clean placeholder routes preventing 404s on sidebar navigation until `M2.3`–`M5` |
 | `src/lib/utils.ts` | Shared `cn()` helper combining `clsx` and `tailwind-merge` |
 | `components.json` | shadcn/ui CLI configuration (`new-york` style, `lucide` icons, `@/*` aliases) |
 | `next.config.ts` | Next.js configuration (`reactStrictMode: true`) |
@@ -46,6 +46,7 @@ Owns the root Next.js App Router shell, global warm-neutral Tailwind CSS v4 them
 
 - [frontend/auth-and-settings.md](auth-and-settings.md) — Auth and Settings pages render inside `RootLayout` / `AppShellLayout` and use `cn()` and shared theme tokens.
 - [frontend/goals-and-life-areas.md](goals-and-life-areas.md) — `/goals` renders inside `AppShellLayout` and uses `cn()` and shared theme tokens.
+- [frontend/habits.md](habits.md) — `/habits` renders inside `AppShellLayout` and uses `cn()` and shared theme tokens.
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/smoke.test.ts` imports and verifies `cn()`, and `tests/architecture/server-only-boundary.test.ts` verifies `Sidebar.tsx` cannot reach server-only modules.
 
 ## Important Implementation Details & Invariants

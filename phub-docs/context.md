@@ -1,6 +1,6 @@
 # ProductivityHub — Technical Context & Architecture
 
-- **Last Updated:** 2026-11-29 — Added M2.1 (`/goals` Life Areas & Goals CRUD + progress bars) to §6 status.
+- **Last Updated:** 2026-11-29 — Added M2.2 (`/habits` CRUD, multi-goal linking & daily check-in) to §6 status.
 
 ---
 
@@ -94,3 +94,4 @@
 - `M1.1` (`IMPLEMENTED_UNVERIFIED` on `m0/foundation`, not committed): pure `src/lib/domain/{dates,habit-streaks,goal-progress}.ts` with the user-confirmed edge-case rules in [codebase/domain/dates-streaks-progress.md](docs/codebase/domain/dates-streaks-progress.md); domain-purity import guard added. `npm run verify` 135 passed. No hosted changes. `M1.2` (Gemini) can now write the exhaustive suite against this API.
 - `M1.2` (`IMPLEMENTED_UNVERIFIED` on branch `gemini/m1.2-domain-unit-tests`): exhaustive offline unit test suite in `tests/unit/domain.test.ts` (44 tests covering `dates.ts` IANA/DST/week boundaries/arithmetic, `habit-streaks.ts` `fixed_days`/`weekly_target`/7-day consistency, and `goal-progress.ts` `auto`/`manual`/project roll-ups); `npm run verify` 15 files / 197 passed, 0 failed, 0 skipped. Codebase docs (`testing/vitest-pipeline.md`, `domain/dates-streaks-progress.md`, `INDEX.md`) updated.
 - `M2.1` (`IMPLEMENTED_UNVERIFIED` on branch `gemini/m2.1-life-areas-goals`): `/goals` Life Areas & Goals CRUD, one-click *"Add Starter Areas"*, Life Area reorder & `on delete restrict` guard, Goal status filtering (`active`, `completed`, `archived`), live `auto`/`manual` progress bars wired to `getGoalProgress()` & `getSevenDayConsistency()`, accessible modals (`ModalDialog.tsx`), Zod validation, and all 4 UI states; `npm run verify` 18 files / 227 passed, 0 failed, 0 skipped; `npm run build` OK. Codebase docs (`frontend/goals-and-life-areas.md`, bidirectional links, `INDEX.md`) updated.
+- `M2.2` (`IMPLEMENTED_UNVERIFIED` on branch `gemini/m2.2-habits-checkin`): `/habits` Habits CRUD, multi-goal linking (`habit_goals` with safe insert-first diffing & partial-failure reconciliation), `fixed_days` / `weekly_target` schedule controls, single-click local-date check-in toggle (`habit_logs` with `getTodayLocal(timezone)` and idempotent `23505` handling), live streak & weekly progress recalculation via `getHabitStreak()` & `getSevenDayConsistency()`, archive/restore/delete flows, Zod validation, and all 4 UI states; `npm run verify` 21 files / 258 passed, 0 failed, 0 skipped; `npm run build` OK. Codebase docs (`frontend/habits.md`, bidirectional links, `INDEX.md`) updated.
