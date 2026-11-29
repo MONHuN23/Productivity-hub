@@ -30,6 +30,7 @@ Owns the PostgreSQL schema of Phase 1: the 9 tables, their constraints and index
 ## Dependent Modules (What Uses This Module)
 
 - [database/supabase-clients.md](supabase-clients.md) — `client.ts`, `server.ts` and `session.ts` pass `Database` to `createBrowserClient` / `createServerClient`.
+- [frontend/auth-and-settings.md](../frontend/auth-and-settings.md) — `/settings` reads and lazily upserts `public.user_settings` via the typed Supabase clients under RLS.
 
 ## Important Implementation Details & Invariants
 

@@ -1,6 +1,6 @@
 # ProductivityHub — Findings & Device Verification Report
 
-- **Last Updated:** 2026-11-29 — M0.4 implemented (device check open) and B-02 (`?next=` open redirect via dot segments, fixed before commit) logged, History §2.
+- **Last Updated:** 2026-11-29 — M0.5 implemented on `gemini/m0.5-auth-shell-settings` (device check open).
 
 ---
 
@@ -27,7 +27,7 @@
 | `M0.2` | Confirm chosen Gemini model returns structured JSON cleanly with user's API key. | `IMPLEMENTED_UNVERIFIED` (Claude ran it; user to confirm on own PC) | — |
 | `M0.3` | Inspect Supabase Dashboard: all 9 tables exist with RLS enabled and policies active. (Table Editor shows 9 tables; Authentication → Policies shows 4 policies per table, all for `authenticated`.) | `IMPLEMENTED_UNVERIFIED` (Claude checked via SQL and advisors; user to confirm in the Dashboard) | — |
 | `M0.4` | Logged-out visit to `http://localhost:3000/` redirects to `/login` (Next's 404 page until M0.5 builds it; the address bar must show `/login`). | `IMPLEMENTED_UNVERIFIED` (Claude ran it offline in `tests/proxy*.test.ts`; user to confirm in the browser) | — |
-| `M0.5` | Sign up, log out, log in, navigate sidebar, save & reload `/settings`. | `PENDING` | — |
+| `M0.5` | Sign up, log out, log in, navigate sidebar, save & reload `/settings`. | `IMPLEMENTED_UNVERIFIED` (Gemini ran `verify` + `build` + §5 checklists; user to confirm in Desktop browser) | — |
 | `M1.1` | Review habit streak & goal roll-up edge-case rules against expectations. | `PENDING` | — |
 | `M1.2` | Review automated domain unit test pass summary (no separate device step). | `PENDING` | — |
 | `M2.1` | `/goals`: *"Add Starter Areas"*, Life Area & Goal CRUD, `auto` vs. `manual` progress reload. | `PENDING` | — |

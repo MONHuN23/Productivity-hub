@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-11-29 — M0.4 Supabase clients, auth Proxy and env split `IMPLEMENTED_UNVERIFIED` (`npm run verify`: 118 passed, 0 failed).
+- **Last Updated:** 2026-11-29 — M0.5 Auth pages (`/login`, `/signup`, `/auth/callback`), Desktop sidebar shell, and `/settings` UI `IMPLEMENTED_UNVERIFIED` on `gemini/m0.5-auth-shell-settings` (`npm run verify`: 10 files / 136 passed, 0 failed; `npm run build` OK).
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -177,14 +177,14 @@ flowchart TD
 
 #### Task M0.5: Auth Pages (`/login`, `/signup`), Desktop Sidebar Shell & `/settings` UI
 - **Priority:** P1 · **Difficulty:** 2 / 5 · **Risk:** Low (UI built on M0.4 auth & `user_settings` schema) · **Owner:** Gemini · **Dependencies:** M0.4
-- **Status:** `PLANNED`
+- **Status:** `IMPLEMENTED_UNVERIFIED`
 - **Skills:** `design:accessibility-review`
 - **Steps:**
-  - [ ] Build `/login` and `/signup` pages with Email/Password forms, Zod validation, and loading/error/offline states.
-  - [ ] Build Desktop persistent left `Sidebar.tsx` (`Dashboard`, `Goals`, `Habits`, `Tasks`, `Projects`, `Calendar`, `Settings`, plus Sign Out) and `src/app/(app)/layout.tsx` shell (`≥ 1024px`).
-  - [ ] Build `/settings` page with lazy upsert to `user_settings` (`timezone` IANA dropdown with browser default detection, `week_starts_on` Mon/Sun, `ai_provider` `gemini` | `openai`).
-  - [ ] Create/update `phub-docs/docs/codebase/frontend/` module doc (and dependent links in `database/` & `backend/`) + `INDEX.md`.
-  - [ ] Run `npm run verify`, `npm run build`, and `AGENTS.md` §5 accessibility/security/copy checklists.
+  - [x] Build `/login` and `/signup` pages with Email/Password forms, Zod validation, and loading/error/offline states.
+  - [x] Build Desktop persistent left `Sidebar.tsx` (`Dashboard`, `Goals`, `Habits`, `Tasks`, `Projects`, `Calendar`, `Settings`, plus Sign Out) and `src/app/(app)/layout.tsx` shell (`≥ 1024px`).
+  - [x] Build `/settings` page with lazy upsert to `user_settings` (`timezone` IANA dropdown with browser default detection, `week_starts_on` Mon/Sun, `ai_provider` `gemini` | `openai`).
+  - [x] Create/update `phub-docs/docs/codebase/frontend/` module doc (and dependent links in `database/` & `backend/`) + `INDEX.md`.
+  - [x] Run `npm run verify`, `npm run build`, and `AGENTS.md` §5 accessibility/security/copy checklists.
 - **Device check (user):** Sign up, log out, log back in, navigate all sidebar links, and save Settings (reload page to confirm persistence).
 - **Acceptance Criteria:** Full email/password auth cycle and Settings save/reload work cleanly in Desktop browser with loading, error, and empty states.
 

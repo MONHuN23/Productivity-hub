@@ -31,9 +31,9 @@ Runs before every matched request. It refreshes the Supabase session cookies, th
 
 ## Dependent Modules (What Uses This Module)
 
+- [frontend/app-shell.md](../frontend/app-shell.md) — `src/app/(app)/layout.tsx` and `src/components/layout/Sidebar.tsx` import `LOGIN_PATH`.
+- [frontend/auth-and-settings.md](../frontend/auth-and-settings.md) — `/login`, `LoginForm`, `SignupForm`, `/settings`, and `/auth/callback` import `sanitizeNextPath`, `NEXT_PARAM`, `LOGIN_PATH`, `SIGNUP_PATH`, and `APP_HOME_PATH`.
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/lib/auth/routes.test.ts` (pure policy), `tests/proxy.test.ts` (fake Supabase client and matcher) and `tests/proxy.real-client.test.ts` (real client, logged out, no network).
-
-No app code imports `src/lib/auth/routes.ts` yet. M0.5's `/login` page should import `sanitizeNextPath` and `NEXT_PARAM`.
 
 ## Important Implementation Details & Invariants
 
