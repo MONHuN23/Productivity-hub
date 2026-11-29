@@ -33,6 +33,7 @@ Runs before every matched request. It refreshes the Supabase session cookies, th
 
 - [frontend/app-shell.md](../frontend/app-shell.md) — `src/app/(app)/layout.tsx` and `src/components/layout/Sidebar.tsx` import `LOGIN_PATH`.
 - [frontend/auth-and-settings.md](../frontend/auth-and-settings.md) — `/login`, `LoginForm`, `SignupForm`, `/settings`, and `/auth/callback` import `sanitizeNextPath`, `NEXT_PARAM`, `LOGIN_PATH`, `SIGNUP_PATH`, and `APP_HOME_PATH`.
+- [frontend/goals-and-life-areas.md](../frontend/goals-and-life-areas.md) — `src/app/(app)/goals/page.tsx` imports `LOGIN_PATH` for defense-in-depth redirect.
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/lib/auth/routes.test.ts` (pure policy), `tests/proxy.test.ts` (fake Supabase client and matcher) and `tests/proxy.real-client.test.ts` (real client, logged out, no network).
 
 ## Important Implementation Details & Invariants

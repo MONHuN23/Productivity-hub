@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-11-29 — M1.2 `IMPLEMENTED_UNVERIFIED` on branch `gemini/m1.2-domain-unit-tests` (`npm run verify`: 15 files / 197 passed, 0 failed; 44 new tests in `tests/unit/domain.test.ts`).
+- **Last Updated:** 2026-11-29 — M2.1 `IMPLEMENTED_UNVERIFIED` on branch `gemini/m2.1-life-areas-goals` (`npm run verify`: 18 files / 227 passed, 0 failed; `npm run build` OK).
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -227,14 +227,14 @@ flowchart TD
 
 #### Task M2.1: Life Areas & Goals (`/goals`) CRUD & Progress Bars
 - **Priority:** P1 · **Difficulty:** 3 / 5 · **Risk:** Low (standard RLS-backed CRUD UI) · **Owner:** Gemini · **Dependencies:** M0.5, M1.1
-- **Status:** `PLANNED`
+- **Status:** `IMPLEMENTED_UNVERIFIED` (branch `gemini/m2.1-life-areas-goals`, awaiting user Desktop browser check)
 - **Skills:** `design:accessibility-review`
 - **Steps:**
-  - [ ] Build Life Areas CRUD modal/list (`src/components/life-areas/*`) with color picker, sort order, delete guard (handles `on delete restrict` cleanly when goals exist), and one-click *"Add Starter Areas"* button on empty state.
-  - [ ] Build Goals CRUD modal and grouped cards (`src/components/goals/*`, `src/app/(app)/goals/page.tsx`) with Life Area selector, target date (`DATE`), status (`active`, `paused`, `completed`), `auto` vs. `manual` progress slider, and live progress bar using `goal-progress.ts`.
-  - [ ] Add Zod input validation and loading, empty, error, and offline states.
-  - [ ] Update affected `phub-docs/docs/codebase/frontend/` module doc, bidirectional links, and `INDEX.md`.
-  - [ ] Run `npm run verify`, `npm run build`, and `AGENTS.md` §5 checklists.
+  - [x] Build Life Areas CRUD modal/list (`src/components/life-areas/*`) with color picker, sort order, delete guard (handles `on delete restrict` cleanly when goals exist), and one-click *"Add Starter Areas"* button on empty state.
+  - [x] Build Goals CRUD modal and grouped cards (`src/components/goals/*`, `src/app/(app)/goals/page.tsx`) with Life Area selector, target date (`DATE`), status (`active`, `completed`, `archived` — aligned with DB CHECK constraint), `auto` vs. `manual` progress slider, and live progress bar using `goal-progress.ts`.
+  - [x] Add Zod input validation and loading, empty, error, and offline states.
+  - [x] Update affected `phub-docs/docs/codebase/frontend/` module doc, bidirectional links, and `INDEX.md`.
+  - [x] Run `npm run verify`, `npm run build`, and `AGENTS.md` §5 checklists.
 - **Device check (user):** On `/goals` in Desktop browser, click *"Add Starter Areas"*, create/edit/delete a Life Area and Goals, toggle `auto` vs. `manual` progress, and reload to verify persistence.
 - **Acceptance Criteria:** Full Life Areas & Goals CRUD works under RLS; deleting a Life Area that owns Goals shows a clear message; progress bars calculate accurately.
 
