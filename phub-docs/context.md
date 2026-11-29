@@ -38,7 +38,7 @@
 
 ## §2 Pinned Versions
 
-*(Installed during `M0.1` via `npm` and locked in `package-lock.json`; model IDs to be pinned during `M0.2`.)*
+*(Installed during `M0.1` via `npm` and locked in `package-lock.json`; model IDs pinned in `M0.2`. M0.2 findings: `ai@7` uses `generateText({ model, output: Output.object({ schema }) })` and returns `result.output`; `gemini-2.5-*` is unavailable to new keys; `gemini-3.5-flash` showed transient "high demand" errors; `unpdf` `getDocumentProxy` + `extractText` works in a Node-runtime route after `next build`; remark offsets index the raw string on LF and CRLF.)*
 
 | Package / Runtime | Planned Target | Pinned Version |
 | :--- | :--- | :--- |
@@ -50,7 +50,7 @@
 | `zod` | Latest compatible with AI SDK | `zod 4.6.7` |
 | `remark` / `remark-gfm` / `unist-util-visit` / `unpdf` | Latest stable | `remark 15.0.1` / `remark-gfm 4.0.1` / `unist-util-visit 5.2.0` / `unpdf 2.2.3` |
 | `date-fns` / `@date-fns/tz` / `vitest` | Latest stable | `date-fns 4.4.0` / `@date-fns/tz 1.5.0` / `vitest 5.1.2` |
-| Default Gemini model (`GEMINI_MODEL_ID`) | Verified live model ID | *TBD in M0.2* |
+| Default Gemini model (`GEMINI_MODEL_ID`) | Verified live model ID | `gemini-3.5-flash-lite` (verified 2026-11-29, free tier, structured output OK; alternates that also passed: `gemini-3.1-flash-lite`, `gemini-3.7-flash`, `gemini-3.8-flash`, `gemini-flash-latest`) |
 
 ---
 
@@ -86,4 +86,4 @@
 
 - Multi-agent workflow docs initialized in `phub-docs/`, root `CLAUDE.md`, and root `AGENTS.md`.
 - `M0.0` (`COMPLETED`): Codebase Documentation System scaffolded at [docs/codebase/INDEX.md](docs/codebase/INDEX.md).
-- `M0.1` (`IN_PROGRESS` on branch `m0/foundation`): Git repo initialized and pushed to GitHub; `.gitignore`, `.env.local.example`, Next.js 16 + Tailwind v4 + shadcn/ui config + Vitest + ESLint + GitHub Actions CI scaffolded; `npm run verify` (`2` smoke tests) and `npm run build` pass cleanly; `2` initial codebase docs created (`frontend/app-shell.md`, `testing/vitest-pipeline.md`). Remaining before `M0.1` sign-off: user `.env.local` (Supabase Free + Gemini key), MCP/skills confirmation, Desktop `npm run dev` check, and commit approval.
+- `M0.1` (`COMPLETED` on branch `m0/foundation`, verified 2026-11-29 on Windows PC): Git repo initialized and pushed to GitHub; `.gitignore`, `.env.local.example`, Next.js 16 + Tailwind v4 + shadcn/ui config + Vitest + ESLint + GitHub Actions CI scaffolded; `npm run verify` (`2` smoke tests) and `npm run build` pass cleanly; `2` initial codebase docs created (`frontend/app-shell.md`, `testing/vitest-pipeline.md`); `.env.local` (Supabase Free + Gemini key), MCPs, and Desktop `npm run dev` verified. Ready for Claude to start **`M0.2`** and **`M0.3`**.

@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-11-29 — M0.1 Next.js, Tailwind v4, Vitest, ESLint, CI, and codebase docs scaffolded on `m0/foundation` (`npm run verify` & `npm run build` pass); awaiting user `.env.local`/MCP prep and Desktop browser check.
+- **Last Updated:** 2026-11-29 — M0.2 spike `IMPLEMENTED_UNVERIFIED` (`npm run verify`: 6 passed, 0 failed; `npm run build` OK); default Gemini model `gemini-3.5-flash-lite`.
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -28,6 +28,7 @@
 ## §2 Completed Work
 
 - **`M0.0`** — Codebase Documentation System structure (`INDEX.md`, `TEMPLATE.md`, `MAINTENANCE.md`) & permanent workflow gate (`COMPLETED`, 2026-11-29, User review).
+- **`M0.1`** — Repo bootstrap (`m0/foundation`), `.gitignore`, Next.js 16 + Tailwind v4 + shadcn/ui + Vitest + ESLint + CI scaffold, initial codebase docs, and local Supabase Free / `.env.local` / MCP prep (`COMPLETED`, 2026-11-29, Windows PC Desktop browser verified).
 
 ---
 
@@ -119,7 +120,7 @@ flowchart TD
 
 #### Task M0.1: Repo Bootstrap, Skills/MCP & Supabase Account Prep, `.gitignore`, Next.js Scaffold & `verify` Pipeline
 - **Priority:** P1 · **Difficulty:** 2 / 5 · **Risk:** Low (foundational tooling, env/account prep, and `.gitignore` secret hygiene) · **Owner:** Gemini + User *(moved by user to conserve Claude tokens)* · **Dependencies:** M0.0
-- **Status:** `IMPLEMENTED_UNVERIFIED — Gemini + User, branch m0/foundation`
+- **Status:** `COMPLETED` *(verified 2026-11-29 on Windows PC Desktop browser)*
 - **Skills:** `engineering:testing-strategy`
 - **Steps:**
   - [x] **User:** Confirm package manager (`npm`), initialize git repo with `master`, make initial commit of workflow docs, create the active milestone branch (plus `ProductivityHub-gemini` worktree when ready).
@@ -135,14 +136,14 @@ flowchart TD
 
 #### Task M0.2: Spike — Live AI SDK v6 Models, `unpdf` Bundling & Windows CRLF `remark` Offsets
 - **Priority:** P1 · **Difficulty:** 3 / 5 · **Risk:** Medium (unverified vendor model IDs, serverless PDF bundling quirks, Windows CRLF offset drift) · **Owner:** Claude · **Dependencies:** M0.1
-- **Status:** `NEEDS_INVESTIGATION`
+- **Status:** `IMPLEMENTED_UNVERIFIED` (verify: 2 files, 6 tests passed, 0 failed; build OK)
 - **Skills:** `engineering:system-design`
 - **Steps:**
-  - [ ] **User:** Confirm active Gemini API key in `.env.local` (and whether OpenAI key is also available for testing).
-  - [ ] Verify exact live Gemini model ID (and optional OpenAI model ID) working with Vercel AI SDK v6 `generateText({ model, output: Output.object({ schema }) })`.
-  - [ ] Test `unpdf` text extraction inside a Next.js App Router Node runtime route (`npm run build` + local run) to confirm zero worker/ESM bundling errors.
-  - [ ] Test `remark` + `remark-gfm` checkbox AST character offsets on both LF (`\n`) and Windows CRLF (`\r\n`) Markdown fixtures.
-  - [ ] Document verified findings, pinned model ID defaults, and any pitfalls in `phub-docs/context.md` and `AGENTS.md` §6 (Known Pitfalls, via milestone branch).
+  - [x] **User:** Confirm active Gemini API key in `.env.local` (and whether OpenAI key is also available for testing).
+  - [x] Verify exact live Gemini model ID (and optional OpenAI model ID) working with Vercel AI SDK v6 `generateText({ model, output: Output.object({ schema }) })`.
+  - [x] Test `unpdf` text extraction inside a Next.js App Router Node runtime route (`npm run build` + local run) to confirm zero worker/ESM bundling errors.
+  - [x] Test `remark` + `remark-gfm` checkbox AST character offsets on both LF (`\n`) and Windows CRLF (`\r\n`) Markdown fixtures.
+  - [x] Document verified findings, pinned model ID defaults, and any pitfalls in `phub-docs/context.md` and `AGENTS.md` §6 (Known Pitfalls, via milestone branch).
 - **Device check (user):** Confirm the chosen free-tier Gemini model responds cleanly with structured JSON on your PC without billing errors.
 - **Acceptance Criteria:** Working model ID(s), `unpdf` Next.js compatibility, and CRLF offset handling are verified and recorded before M3 begins.
 

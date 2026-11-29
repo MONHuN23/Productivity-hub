@@ -1,6 +1,6 @@
 # ProductivityHub — Findings & Device Verification Report
 
-- **Last Updated:** 2026-11-29 — Marked M0.0 verified after user confirmation of codebase documentation structure.
+- **Last Updated:** 2026-11-29 — Marked M0.1 verified after user Desktop browser & local setup confirmation.
 
 ---
 
@@ -22,8 +22,8 @@
 | Task | Check Summary (Desktop Browser / Real-World) | Status | Verified On (Date & Device) |
 | :--- | :--- | :---: | :--- |
 | `M0.0` | Review `phub-docs/docs/codebase/{INDEX,TEMPLATE,MAINTENANCE}.md` structure and mandatory workflow rules. | `VERIFIED` | 2026-11-29 (Windows PC) |
-| `M0.1` | Run `npm run verify`, `npm run build`, and `npm run dev`; placeholder loads cleanly in Desktop browser; confirm Supabase Free + `.env.local` + MCPs/skills ready. | `PENDING` | — |
-| `M0.2` | Confirm chosen Gemini model returns structured JSON cleanly with user's API key. | `PENDING` | — |
+| `M0.1` | Run `npm run verify`, `npm run build`, and `npm run dev`; placeholder loads cleanly in Desktop browser; confirm Supabase Free + `.env.local` + MCPs/skills ready. | `VERIFIED` | 2026-11-29 (Windows PC) |
+| `M0.2` | Confirm chosen Gemini model returns structured JSON cleanly with user's API key. | `IMPLEMENTED_UNVERIFIED` (Claude ran it; user to confirm on own PC) | — |
 | `M0.3` | Inspect Supabase Dashboard: all 9 tables exist with RLS enabled and policies active. | `PENDING` | — |
 | `M0.4` | Logged-out visit to `/` redirects to `/login`. | `PENDING` | — |
 | `M0.5` | Sign up, log out, log in, navigate sidebar, save & reload `/settings`. | `PENDING` | — |

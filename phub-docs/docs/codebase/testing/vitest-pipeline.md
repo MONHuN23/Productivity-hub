@@ -13,6 +13,7 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 | Path | Role |
 | :--- | :--- |
 | `vitest.config.mts` | ESM Vitest configuration (`node` environment, `tests/**/*.test.ts(x)`, `@` path alias to `src/`) |
+| `tests/spikes/remark-crlf.test.ts` | M0.2 spike: remark-gfm checkbox offsets on LF vs CRLF (4 tests) |
 | `tests/smoke.test.ts` | Initial bootstrap smoke test verifying Vitest runner wiring and `@/lib/utils` |
 | `eslint.config.mjs` | ESLint v9 flat config combining `eslint-config-next/core-web-vitals` and `typescript` |
 | `.github/workflows/ci.yml` | Free GitHub Actions CI workflow running `npm ci` and `npm run verify` on push/PR |
@@ -30,6 +31,7 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 - **Internal modules:**
   - [frontend/app-shell.md](../frontend/app-shell.md) — `tests/smoke.test.ts` imports `cn` from `src/lib/utils.ts`.
 - **Key external packages / services:**
+  - `remark`, `remark-gfm`, `unist-util-visit` — used by the CRLF spike test.
   - `vitest` — Unit test runner.
   - `eslint`, `eslint-config-next` — Static linting for Next.js and TypeScript.
   - `typescript` — Strict typechecker.

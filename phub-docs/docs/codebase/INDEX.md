@@ -38,7 +38,7 @@ Future module docs will be placed under `phub-docs/docs/codebase/<category>/<mod
 | Module | Category | Doc | Actual Source Path(s) | Last Verified |
 | :--- | :--- | :--- | :--- | :--- |
 | App Shell & Styling Scaffold | `frontend` | [frontend/app-shell.md](frontend/app-shell.md) | `src/app/{layout,page}.tsx`, `src/app/globals.css`, `src/lib/utils.ts`, `components.json`, `next.config.ts`, `postcss.config.mjs` | 2026-11-29 (`M0.1`) |
-| Vitest, Lint & Verify Pipeline | `testing` | [testing/vitest-pipeline.md](testing/vitest-pipeline.md) | `vitest.config.mts`, `tests/smoke.test.ts`, `eslint.config.mjs`, `.github/workflows/ci.yml`, `package.json` | 2026-11-29 (`M0.1`) |
+| Vitest, Lint & Verify Pipeline | `testing` | [testing/vitest-pipeline.md](testing/vitest-pipeline.md) | `vitest.config.mts`, `tests/smoke.test.ts`, `tests/spikes/remark-crlf.test.ts`, `eslint.config.mjs`, `.github/workflows/ci.yml`, `package.json` | 2026-11-29 (`M0.2`) |
 
 ---
 

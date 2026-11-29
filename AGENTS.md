@@ -85,7 +85,10 @@ When your task lists Claude skills, run the matching manual checklist before mar
 - Pair every model recommendation with **Effort** (`Low` / `Medium` / `High` / `Extra high`) and a one-line reason.
 
 ### Known Pitfalls
-*(Empty for now — append real repo traps here via a proposal on the active milestone branch as they are discovered.)*
+- **Gemini model IDs rot:** `gemini-2.5-*` returns "no longer available to new users". Re-list models (`GET v1beta/models`) before pinning; default is `gemini-3.5-flash-lite`. Preview/flash models can return transient "high demand" errors, so keep SDK retries and a graceful-degradation path.
+- **AI SDK v7:** use `generateText` + `Output.object({ schema })` and read `result.output`.
+- **CRLF Markdown:** remark `position.offset` indexes the raw string (CRLF counts 2 chars), so patch by offset on the original text and never normalize line endings.
+- **Stale `.next/types`:** after deleting a route, `rm -rf .next` before `npm run typecheck`, or tsc fails on the old validator.
 
 ### Talking to the User
 - Reply in **English**, **short**, **recommendation first**.
