@@ -422,6 +422,10 @@ flowchart TD
 
 ### Deferred & Dropped Items (Tracked — Do Not Start in Phase 1)
 
+**`NEEDS_INVESTIGATION` (Future UX / domain polish — investigate after Phase 1 core):**
+- **Goal detail hub (`/goals/[id]`), Goal-side linking & habit roll-up UX:** `NEEDS_INVESTIGATION` — Make Goals openable into a dedicated detail page (mirroring `/projects/[id]`) showing progress breakdown and all linked Projects, Tasks, and Habits with quick-link/quick-add controls (no schema changes required); also revisit whether linked Habits should optionally factor into Goal `auto` progress (currently `7d habits: XX%` displays separately).
+- **Recurring tasks vs. habits UX boundary:** `NEEDS_INVESTIGATION` — Recurring tasks (`rrule-temporal`) are already `DEFERRED` to Phase 2; when designed, keep them distinct from Habits (Habits = streaks/consistency with no overdue pile-up; Recurring Tasks = due-date obligations that stay overdue until done and spawn the next occurrence).
+
 **`DEFERRED` (Phase 2+ — post-prototype backlog):**
 - **Android-Only Companion PWA (Chrome WebAPK + `< 768px` bottom-tab UI):** `DEFERRED` — waits until Desktop prototype is validated in daily use.
 - **Supabase Realtime live sync (Desktop ↔ Android):** `DEFERRED` — unnecessary complexity for Phase 1 single-browser prototype.
