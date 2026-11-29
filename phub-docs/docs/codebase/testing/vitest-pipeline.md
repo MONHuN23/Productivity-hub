@@ -1,8 +1,8 @@
 # Vitest, Lint & Verify Pipeline
 
 - **Category:** `testing`
-- **Last Updated:** 2026-11-29 — Added `M1.1` focused domain tests and domain-purity import guard, and `M0.5` auth/settings validation suites (`tests/lib/validation/{auth,settings}.test.ts`); the server-only boundary test also checks `M0.5` Client Components.
-- **Verified Against:** `Task M1.1`
+- **Last Updated:** 2026-11-29 — Added `M1.2` exhaustive domain unit test suite (`tests/unit/domain.test.ts`, 44 tests covering `dates.ts`, `habit-streaks.ts`, and `goal-progress.ts`).
+- **Verified Against:** `Task M1.2`
 
 ## Purpose
 
@@ -22,7 +22,8 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 | `tests/lib/validation/settings.test.ts` | Settings Zod schema, IANA timezone validation/detection, and DB normalizers |
 | `tests/proxy.test.ts` | `src/proxy.ts` with a fake `@supabase/ssr` client: redirects, fail-closed cases, refreshed/cleared cookies on redirects, `getClaims`-only, matcher |
 | `tests/proxy.real-client.test.ts` | `src/proxy.ts` with the real `@supabase/ssr` client and `fetch` stubbed to fail: logged-out redirects need no network |
-| `tests/domain/{dates,habit-streaks,goal-progress}.test.ts` | M1.1 focused checks of the trickiest rules (DST `getTodayLocal`, mid-day grace, Mon/Sun weeks, consistency denominator, goal roll-up dedupe); the exhaustive suite is `M1.2` |
+| `tests/domain/{dates,habit-streaks,goal-progress}.test.ts` | M1.1 focused checks of the trickiest rules (DST `getTodayLocal`, mid-day grace, Mon/Sun weeks, consistency denominator, goal roll-up dedupe) |
+| `tests/unit/domain.test.ts` | M1.2 exhaustive domain unit suite (44 tests): IANA/fractional timezones, spring-forward & fall-back DST transitions, Mon vs. Sun week boundaries, `YYYY-MM-DD` arithmetic, `fixed_days` & `weekly_target` streaks, 7-day consistency, and `auto`/`manual` goal & project progress |
 | `tests/architecture/domain-purity.test.ts` | Static guard for Core Invariant 3: every import in `src/lib/domain/*` (type-only included) is a domain file, `date-fns`, `@date-fns/tz` or `zod` |
 | `tests/architecture/server-only-boundary.test.ts` | Static import-graph guard: no `"use client"` file, `env.ts` or `supabase/client.ts` may reach a server-only module |
 | `eslint.config.mjs` | ESLint v9 flat config combining `eslint-config-next/core-web-vitals` and `typescript` |
@@ -44,7 +45,7 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
   - [backend/env-config.md](../backend/env-config.md) — env suites import `env.ts` / `server-env.ts`.
   - [backend/auth-proxy.md](../backend/auth-proxy.md) — route-policy and proxy suites import `routes.ts` and `proxy.ts` (including `config.matcher`).
   - [database/supabase-clients.md](../database/supabase-clients.md) — the proxy suites run `session.ts`; the boundary test names `client.ts`, `server.ts` and `session.ts` by path.
-  - [domain/dates-streaks-progress.md](../domain/dates-streaks-progress.md) — `tests/domain/*` import the three domain modules; the purity test scans `src/lib/domain/`.
+  - [domain/dates-streaks-progress.md](../domain/dates-streaks-progress.md) — `tests/domain/*` and `tests/unit/domain.test.ts` import the three domain modules; the purity test scans `src/lib/domain/`.
 - **Key external packages / services:**
   - `remark`, `remark-gfm`, `unist-util-visit` — used by the CRLF spike test.
   - `next/experimental/testing/server` — `unstable_doesMiddlewareMatch` for the proxy matcher (experimental API).
