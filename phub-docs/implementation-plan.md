@@ -1,0 +1,443 @@
+# ProductivityHub — Implementation Plan
+
+- **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
+- **Last Updated:** 2026-11-29 — Completed M0.0 (archived to implementation-history.md) and assigned M0.1 pre-coding setup to Gemini + User to conserve Claude tokens.
+- **Milestone branch:** `m0-foundation`
+- **Repository root:** `C:\Dev\projects\ProductivityHub`
+- **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
+
+---
+
+## §1 Classification Rules & Priorities
+
+- **Priority:**
+  - **P1:** Required for the working Phase 1 Desktop prototype.
+  - **P2:** Important for prototype polish and reliability.
+  - **P3:** Post-prototype / Phase 2+ enhancements.
+- **Difficulty:** `1 / 5` (trivial) to `5 / 5` (complex algorithm or multi-boundary integration).
+- **Risk:** `Low`, `Medium`, or `High` (always state why).
+- **Owner Split:**
+  - **Claude (or Claude + User):** All **High-risk** tasks, all tasks with **Difficulty ≥ 4/5**, data model/migrations, auth/RLS/security, core domain algorithms, document parsers/patcher/reconciler, AI provider/API routes, design docs, and any mixed high-risk task.
+  - **Gemini:** UI screens and components built from approved specs, unit test suites, and small fixes with **Difficulty ≤ 3/5** outside high-risk areas.
+  - Only the user moves a task across this split.
+- **Status Flow:** See [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) §2 (`PLANNED`, `IN_PROGRESS — <Agent>, branch <branch>`, `IMPLEMENTED_UNVERIFIED`, `COMPLETED`, `ON_HOLD`, `DEFERRED`, `DROPPED`, `NEEDS_INVESTIGATION`).
+- **Codebase Docs Gate (Permanent):** Every code-changing task must create/update affected module docs under `phub-docs/docs/codebase/` (bidirectional cross-references + [docs/codebase/INDEX.md](docs/codebase/INDEX.md) registry & dependency map) reflecting actual code only before moving to `IMPLEMENTED_UNVERIFIED` (see [docs/codebase/MAINTENANCE.md](docs/codebase/MAINTENANCE.md)).
+
+---
+
+## §2 Completed Work
+
+- **`M0.0`** — Codebase Documentation System structure (`INDEX.md`, `TEMPLATE.md`, `MAINTENANCE.md`) & permanent workflow gate (`COMPLETED`, 2026-11-29, User review).
+
+---
+
+## §3 Active Roadmap
+
+```mermaid
+flowchart TD
+    subgraph M0["M0: Setup, DB & Auth Foundation"]
+        M0_0["M0.0 Codebase Docs (Done)"]
+        M0_1["M0.1 Repo, Skills, DB Prep, Next.js & verify"]
+        M0_2["M0.2 Spike: AI SDK v6, unpdf & CRLF"]
+        M0_3["M0.3 9-Table Schema, RLS & Types"]
+        M0_4["M0.4 Supabase SSR & Auth Middleware"]
+        M0_5["M0.5 Auth Pages, Sidebar & Settings UI"]
+    end
+
+    subgraph M1["M1: Pure Domain Logic"]
+        M1_1["M1.1 Dates, Streaks & Goal Roll-Up"]
+        M1_2["M1.2 Domain Unit Tests"]
+    end
+
+    subgraph M2["M2: Core Life OS Desktop UI"]
+        M2_1["M2.1 Life Areas & Goals UI"]
+        M2_2["M2.2 Habits & Multi-Goal Check-In UI"]
+        M2_3["M2.3 Tasks & Projects Base UI"]
+    end
+
+    subgraph M3["M3: AI Document Engine"]
+        M3_1["M3.1 Design Doc: Hybrid Doc Sync"]
+        M3_2["M3.2 MD/TXT/PDF Parsers & Safe Patcher"]
+        M3_3["M3.3 3-Way Reconciliation Engine"]
+        M3_4["M3.4 AI SDK v6 Provider & Orchestrator"]
+        M3_5["M3.5 Document Pipeline Unit Tests"]
+    end
+
+    subgraph M4["M4: Doc Sync APIs & Review UX"]
+        M4_1["M4.1 Analyze, Apply & Export API Routes"]
+        M4_2["M4.2 Docs Panel & Diff Review Modal"]
+    end
+
+    subgraph M5["M5: Calendar, Dashboard & Release"]
+        M5_1["M5.1 Desktop Month Calendar"]
+        M5_2["M5.2 Dashboard Overview"]
+        M5_3["M5.3 RLS Audit & Live AI Smoke Tests"]
+        M5_4["M5.4 Vercel Deploy & Prototype Sign-Off"]
+    end
+
+    M0_0 --> M0_1
+    M0_1 --> M0_2
+    M0_1 --> M0_3
+    M0_3 --> M0_4
+    M0_4 --> M0_5
+
+    M0_1 --> M1_1
+    M1_1 --> M1_2
+
+    M0_5 --> M2_1
+    M1_1 --> M2_1
+    M2_1 --> M2_2
+    M2_1 --> M2_3
+
+    M0_2 --> M3_1
+    M0_3 --> M3_1
+    M3_1 --> M3_2
+    M3_2 --> M3_3
+    M3_3 --> M3_4
+    M3_4 --> M3_5
+
+    M0_4 --> M4_1
+    M3_4 --> M4_1
+    M2_3 --> M4_2
+    M4_1 --> M4_2
+
+    M1_1 --> M5_1
+    M2_2 --> M5_1
+    M2_3 --> M5_1
+    M2_1 --> M5_2
+    M2_2 --> M5_2
+    M2_3 --> M5_2
+    M4_2 --> M5_3
+    M5_1 --> M5_3
+    M5_2 --> M5_3
+    M5_3 --> M5_4
+```
+
+---
+
+### Milestone M0: Setup, Database & Auth Foundation
+
+#### Task M0.1: Repo Bootstrap, Skills/MCP & Supabase Account Prep, `.gitignore`, Next.js Scaffold & `verify` Pipeline
+- **Priority:** P1 · **Difficulty:** 2 / 5 · **Risk:** Low (foundational tooling, env/account prep, and `.gitignore` secret hygiene) · **Owner:** Gemini + User *(moved by user to conserve Claude tokens)* · **Dependencies:** M0.0
+- **Status:** `PLANNED`
+- **Skills:** `engineering:testing-strategy`
+- **Steps:**
+  - [ ] **User:** Confirm package manager (`npm`), initialize git repo with `master`, make initial commit of workflow docs, create the active milestone branch (plus `ProductivityHub-gemini` worktree when ready).
+  - [ ] **User + Gemini:** Set up/verify MCP servers & skills (Supabase MCP, GitHub MCP, optional free Context7/Playwright MCPs, Claude skills) and create/select the $0 Supabase Free project + Gemini API key in local `.env.local` (never committed).
+  - [ ] Create `.gitignore` covering `.env*`, secrets, build outputs (`.next/`, `dist/`, `coverage/`), keystores, and OS/IDE temp files.
+  - [ ] **User:** Approve dependency list before installation (`next`, `react`, `typescript`, `tailwindcss`, `shadcn/ui`, `lucide-react`, `zod`, `date-fns`, `@date-fns/tz`, `@supabase/supabase-js`, `@supabase/ssr`, `ai`, `@ai-sdk/google`, `@ai-sdk/openai`, `remark`, `remark-gfm`, `unist-util-visit`, `unpdf`, `vitest`).
+  - [ ] Initialize Next.js (App Router, strict TypeScript, Tailwind CSS), shadcn/ui, `vitest.config.ts`, and `.env.local.example` (defaulting `AI_DEFAULT_PROVIDER=gemini`).
+  - [ ] Wire `package.json` scripts: `typecheck` (`tsc --noEmit`), `lint`, `test` (`vitest run`), and single `verify` (`npm run typecheck && npm run lint && npm run test`).
+  - [ ] Add a minimal smoke Vitest test and optional free GitHub Actions CI workflow running `npm run verify`.
+  - [ ] Record exact installed versions in `phub-docs/context.md` §2 and create initial codebase doc entries for scaffolded tooling/tests in `phub-docs/docs/codebase/` + `INDEX.md`.
+- **Device check (user):** Run `npm run verify`, `npm run build`, and `npm run dev` on Windows PC; confirm the placeholder page loads in Chrome/Edge with zero console errors and `.env.local` / MCP connections are ready for Claude.
+- **Acceptance Criteria:** `npm run verify` and `npm run build` exit 0 cleanly; `.env.local` is ignored by git; Supabase Free project, MCPs/skills, and pinned package versions in `phub-docs/context.md` §2 are ready before Claude starts `M0.2`/`M0.3`.
+
+#### Task M0.2: Spike — Live AI SDK v6 Models, `unpdf` Bundling & Windows CRLF `remark` Offsets
+- **Priority:** P1 · **Difficulty:** 3 / 5 · **Risk:** Medium (unverified vendor model IDs, serverless PDF bundling quirks, Windows CRLF offset drift) · **Owner:** Claude · **Dependencies:** M0.1
+- **Status:** `NEEDS_INVESTIGATION`
+- **Skills:** `engineering:system-design`
+- **Steps:**
+  - [ ] **User:** Confirm active Gemini API key in `.env.local` (and whether OpenAI key is also available for testing).
+  - [ ] Verify exact live Gemini model ID (and optional OpenAI model ID) working with Vercel AI SDK v6 `generateText({ model, output: Output.object({ schema }) })`.
+  - [ ] Test `unpdf` text extraction inside a Next.js App Router Node runtime route (`npm run build` + local run) to confirm zero worker/ESM bundling errors.
+  - [ ] Test `remark` + `remark-gfm` checkbox AST character offsets on both LF (`\n`) and Windows CRLF (`\r\n`) Markdown fixtures.
+  - [ ] Document verified findings, pinned model ID defaults, and any pitfalls in `phub-docs/context.md` and `AGENTS.md` §6 (Known Pitfalls, via milestone branch).
+- **Device check (user):** Confirm the chosen free-tier Gemini model responds cleanly with structured JSON on your PC without billing errors.
+- **Acceptance Criteria:** Working model ID(s), `unpdf` Next.js compatibility, and CRLF offset handling are verified and recorded before M3 begins.
+
+#### Task M0.3: Initial 9-Table Schema, RLS Policies & Generated Types
+- **Priority:** P1 · **Difficulty:** 4 / 5 · **Risk:** High (data model foundation and multi-tenant RLS isolation across 9 tables) · **Owner:** Claude + User · **Dependencies:** M0.1
+- **Status:** `PLANNED`
+- **Skills:** `security-review`
+- **Steps:**
+  - [ ] Write `supabase/migrations/0001_initial_schema.sql` with all 9 tables (`user_settings`, `life_areas`, `goals`, `habits`, `habit_goals`, `habit_logs`, `projects`, `project_documents`, `tasks`), UUID PKs, `DATE` columns, constraints, indexes, and RLS policies (including cross-tenant `habit_goals` `with check`).
+  - [ ] **User:** Create/select the $0 Supabase Free project, copy `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` into `.env.local`, and approve applying `0001_initial_schema.sql`.
+  - [ ] Apply migration and generate `src/types/database.ts` via Supabase CLI (`supabase gen types typescript`).
+  - [ ] Verify via Supabase MCP / SQL inspection that RLS is enabled on all 9 tables and no `auth.users` triggers, Storage buckets, or custom RPCs were added.
+  - [ ] Create `phub-docs/docs/codebase/database/` module doc for the schema, RLS policies & generated types, and update `INDEX.md`.
+  - [ ] Commit migration and generated `src/types/database.ts` together (with user OK).
+- **Device check (user):** Inspect Supabase Dashboard Table Editor & Authentication → Policies to confirm all 9 tables exist with RLS enabled.
+- **Acceptance Criteria:** All 9 tables and RLS policies are active on Supabase Free; `src/types/database.ts` compiles cleanly under `npm run verify`.
+
+#### Task M0.4: Supabase SSR Clients, Auth Middleware & Route Protection
+- **Priority:** P1 · **Difficulty:** 4 / 5 · **Risk:** High (authentication boundary, session cookies, and JWT forwarding for RLS) · **Owner:** Claude · **Dependencies:** M0.3
+- **Status:** `PLANNED`
+- **Skills:** `security-review`
+- **Steps:**
+  - [ ] Implement typed `src/lib/supabase/client.ts` (browser) and `src/lib/supabase/server.ts` (Server Components / Route Handlers) using `@supabase/ssr` and `Database` types.
+  - [ ] Implement `src/middleware.ts` to refresh Supabase sessions and redirect unauthenticated users from `/(app)/*` to `/login` (and authenticated users away from `/login` & `/signup`).
+  - [ ] Add Zod-validated server env helper (`src/lib/env.ts`) separating public Supabase vars from server-only AI keys so client code can never import secrets.
+  - [ ] Add unit tests for `env.ts` validation and middleware route-matching helpers.
+  - [ ] Create/update `phub-docs/docs/codebase/database/` & `backend/` module docs, bidirectional cross-references, and `INDEX.md` dependency graph.
+  - [ ] Run `npm run verify` and `npm run build`.
+- **Device check (user):** Visit `http://localhost:3000/` logged out in Desktop browser and verify redirect to `/login`.
+- **Acceptance Criteria:** Unauthenticated access to protected routes redirects to `/login`; server-only env vars fail fast on server misuse and never appear in client bundles; `npm run verify` passes.
+
+#### Task M0.5: Auth Pages (`/login`, `/signup`), Desktop Sidebar Shell & `/settings` UI
+- **Priority:** P1 · **Difficulty:** 2 / 5 · **Risk:** Low (UI built on M0.4 auth & `user_settings` schema) · **Owner:** Gemini · **Dependencies:** M0.4
+- **Status:** `PLANNED`
+- **Skills:** `design:accessibility-review`
+- **Steps:**
+  - [ ] Build `/login` and `/signup` pages with Email/Password forms, Zod validation, and loading/error/offline states.
+  - [ ] Build Desktop persistent left `Sidebar.tsx` (`Dashboard`, `Goals`, `Habits`, `Tasks`, `Projects`, `Calendar`, `Settings`, plus Sign Out) and `src/app/(app)/layout.tsx` shell (`≥ 1024px`).
+  - [ ] Build `/settings` page with lazy upsert to `user_settings` (`timezone` IANA dropdown with browser default detection, `week_starts_on` Mon/Sun, `ai_provider` `gemini` | `openai`).
+  - [ ] Create/update `phub-docs/docs/codebase/frontend/` module doc (and dependent links in `database/` & `backend/`) + `INDEX.md`.
+  - [ ] Run `npm run verify`, `npm run build`, and `AGENTS.md` §5 accessibility/security/copy checklists.
+- **Device check (user):** Sign up, log out, log back in, navigate all sidebar links, and save Settings (reload page to confirm persistence).
+- **Acceptance Criteria:** Full email/password auth cycle and Settings save/reload work cleanly in Desktop browser with loading, error, and empty states.
+
+---
+
+### Milestone M1: Pure Domain Logic & Unit Tests
+
+#### Task M1.1: Local Date Helpers, Habit Streak Calculators & Goal/Project Roll-Ups
+- **Priority:** P1 · **Difficulty:** 4 / 5 · **Risk:** Medium (core date/DST/streak math where off-by-one bugs break user trust) · **Owner:** Claude · **Dependencies:** M0.1
+- **Status:** `PLANNED`
+- **Skills:** `engineering:system-design`
+- **Steps:**
+  - [ ] Implement `src/lib/domain/dates.ts` using `date-fns` + `@date-fns/tz`: `getTodayLocal(tz)`, `getWeekRange(dateStr, weekStartsOn)`, weekday helpers, and `YYYY-MM-DD` arithmetic with zero DB/React imports.
+  - [ ] Implement `src/lib/domain/habit-streaks.ts`: `fixed_days` streak (skip unscheduled days, mid-day grace when today isn't logged yet), `weekly_target` streak (current week `x/N` + consecutive completed past weeks respecting `weekStartsOn`), and 7-day consistency percentage.
+  - [ ] Implement `src/lib/domain/goal-progress.ts`: `auto` goal progress averaging direct non-archived tasks (`100` or `0`) and linked projects' completion percentages (0% fallback when empty), plus `manual` mode passthrough and project completion percentage helper.
+  - [ ] Create `phub-docs/docs/codebase/domain/` module doc for dates, streaks & goal progress, and update `INDEX.md`.
+  - [ ] Run `npm run verify`.
+- **Device check (user):** Review edge-case behavior rules (mid-day grace, Mon vs. Sun weeks, empty projects) against your expectations.
+- **Acceptance Criteria:** Pure TS modules export strictly typed functions with zero external DB/framework imports; `npm run verify` passes.
+
+#### Task M1.2: Domain Unit Tests (Dates, DST, Streaks & Goal Progress)
+- **Priority:** P1 · **Difficulty:** 2 / 5 · **Risk:** Low (pure Vitest unit tests) · **Owner:** Gemini · **Dependencies:** M1.1
+- **Status:** `PLANNED`
+- **Skills:** `engineering:testing-strategy`
+- **Steps:**
+  - [ ] Write `tests/unit/domain.test.ts` covering `dates.ts` across IANA timezones, spring-forward/fall-back DST dates, and Mon/Sun week boundaries.
+  - [ ] Add tests for `fixed_days` streaks (unscheduled day skipping, mid-day grace before today's check-in, broken streak, single-day streak).
+  - [ ] Add tests for `weekly_target` streaks (mid-week `2/3`, current week reaching target, consecutive past weeks, missed past week, Mon vs. Sun start).
+  - [ ] Add tests for `goal-progress.ts` (`auto` with direct tasks only, projects only, mixed tasks + projects, archived tasks excluded, empty 0% fallback, `manual` slider override).
+  - [ ] Create/update `phub-docs/docs/codebase/testing/` module doc + `INDEX.md`.
+  - [ ] Run `npm run verify` and report exact test counts.
+- **Device check (user):** None required beyond confirming test coverage summary (automated pure-logic task; user confirms `COMPLETED` on review).
+- **Acceptance Criteria:** All Vitest domain unit tests pass deterministically offline with zero skipped tests.
+
+---
+
+### Milestone M2: Core Life OS Desktop Screens (CRUD)
+
+#### Task M2.1: Life Areas & Goals (`/goals`) CRUD & Progress Bars
+- **Priority:** P1 · **Difficulty:** 3 / 5 · **Risk:** Low (standard RLS-backed CRUD UI) · **Owner:** Gemini · **Dependencies:** M0.5, M1.1
+- **Status:** `PLANNED`
+- **Skills:** `design:accessibility-review`
+- **Steps:**
+  - [ ] Build Life Areas CRUD modal/list (`src/components/life-areas/*`) with color picker, sort order, delete guard (handles `on delete restrict` cleanly when goals exist), and one-click *"Add Starter Areas"* button on empty state.
+  - [ ] Build Goals CRUD modal and grouped cards (`src/components/goals/*`, `src/app/(app)/goals/page.tsx`) with Life Area selector, target date (`DATE`), status (`active`, `paused`, `completed`), `auto` vs. `manual` progress slider, and live progress bar using `goal-progress.ts`.
+  - [ ] Add Zod input validation and loading, empty, error, and offline states.
+  - [ ] Update affected `phub-docs/docs/codebase/frontend/` module doc, bidirectional links, and `INDEX.md`.
+  - [ ] Run `npm run verify`, `npm run build`, and `AGENTS.md` §5 checklists.
+- **Device check (user):** On `/goals` in Desktop browser, click *"Add Starter Areas"*, create/edit/delete a Life Area and Goals, toggle `auto` vs. `manual` progress, and reload to verify persistence.
+- **Acceptance Criteria:** Full Life Areas & Goals CRUD works under RLS; deleting a Life Area that owns Goals shows a clear message; progress bars calculate accurately.
+
+#### Task M2.2: Habits (`/habits`) CRUD, Multi-Goal Linking & Daily Check-In
+- **Priority:** P1 · **Difficulty:** 3 / 5 · **Risk:** Medium (M:N `habit_goals` join writes and daily toggle persistence) · **Owner:** Gemini · **Dependencies:** M2.1
+- **Status:** `PLANNED`
+- **Skills:** `design:accessibility-review`, `security-review`
+- **Steps:**
+  - [ ] Build Habit create/edit modal (`src/components/habits/*`) supporting multi-select linking to 1+ Goals (`habit_goals`) and schedule toggle between `fixed_days` (checkboxes Sun–Sat) and `weekly_target` (1–7x/week) with Zod validation matching DB check constraints.
+  - [ ] Build `/habits` page (`src/app/(app)/habits/page.tsx`) showing linked goal badges, single-click today check-in toggle (`habit_logs` using `getTodayLocal(userTimezone)`), live streak badge, and weekly counter (`2/3`).
+  - [ ] Handle safe M:N `habit_goals` updates on edit (clean error recovery if insert/delete fails) and include loading, empty, error, and offline states.
+  - [ ] Update affected `phub-docs/docs/codebase/frontend/` module doc, bidirectional links, and `INDEX.md`.
+  - [ ] Run `npm run verify`, `npm run build`, and `AGENTS.md` §5 checklists (offer optional Claude review if `habit_goals` update logic needs a second check).
+- **Device check (user):** Create one `fixed_days` habit linked to 2 Goals and one `weekly_target` habit; toggle today's check-in on/off and confirm streaks and weekly progress update accurately after reload.
+- **Acceptance Criteria:** Habits link to multiple Goals; toggling check-ins writes local `DATE` rows to `habit_logs` with no duplicates and updates streaks immediately.
+
+#### Task M2.3: Tasks (`/tasks`) & Projects (`/projects`, `/projects/[id]` Base View)
+- **Priority:** P1 · **Difficulty:** 3 / 5 · **Risk:** Low (standard RLS-backed CRUD UI) · **Owner:** Gemini · **Dependencies:** M2.1
+- **Status:** `PLANNED`
+- **Skills:** `design:accessibility-review`
+- **Steps:**
+  - [ ] Build Tasks CRUD modal, filter bar (status, priority, goal, project), quick status toggle (sets/clears `completed_at`), and `/tasks` page (`src/components/tasks/*`, `src/app/(app)/tasks/page.tsx`).
+  - [ ] Build Projects CRUD modal and `/projects` list page (`src/components/projects/*`, `src/app/(app)/projects/page.tsx`) with optional Goal & Life Area links and completion progress bar.
+  - [ ] Build `/projects/[id]` base hub grouping project tasks by `milestone_label` (plus ungrouped section), inline quick-add task, completion bar, and placeholder slot for the M4 Document Sync Panel.
+  - [ ] Update affected `phub-docs/docs/codebase/frontend/` module doc, bidirectional links, and `INDEX.md`.
+  - [ ] Include Zod validation and loading, empty, error, and offline states; run `npm run verify` and `npm run build`.
+- **Device check (user):** Create standalone, goal-linked, and project tasks with `milestone_label`; complete tasks and verify Project and `auto` Goal progress bars update on reload.
+- **Acceptance Criteria:** Standalone, goal-linked, and project tasks CRUD cleanly; project tasks group by `milestone_label` and roll up into Goal `auto` progress.
+
+---
+
+### Milestone M3: Document Parsing, AI Extraction & 3-Way Reconciliation Engine
+
+#### Task M3.1: Design Doc — Hybrid Document Sync, 3-Way Reconciliation & Safety Guardrails
+- **Priority:** P1 · **Difficulty:** 4 / 5 · **Risk:** High (core algorithm, data integrity, and prompt-injection defense) · **Owner:** Claude + User · **Dependencies:** M0.2, M0.3
+- **Status:** `PLANNED`
+- **Skills:** `engineering:system-design`, `security-review`
+- **Steps:**
+  - [ ] Write concise design doc at `phub-docs/docs/design/document-sync-design.md` specifying:
+    - Exact `.md` AST checkbox extraction, CRLF/LF offset patching, and idempotent `<!-- productivityhub:sync-start --> ... <!-- productivityhub:sync-end -->` managed block rules.
+    - `.txt` line-scanner patterns and `.pdf` `unpdf` limits (≤ 10 MB, ≤ 50 pages, low-text scanned-PDF warning).
+    - Exact normalization, fingerprint formula, token-Jaccard + normalized-Levenshtein fuzzy threshold (≥ 0.80), and all 3-way status transition cases (`CREATE`, `COMPLETE`, `UPDATE`, No-op, `CONFLICT`, `MISSING_FROM_DOC`).
+    - Prompt-injection boundary (`<untrusted_document>`), `DocumentAnalysisSchema` contract, graceful degradation on AI errors, and `/api/documents/{analyze,apply,[id]/export}` request/response Zod schemas (for Gemini's M4.2 UI).
+  - [ ] Link the design doc from `phub-docs/implementation-plan.md` §4.
+  - [ ] **User: design approval** — Stop here and wait for the user's explicit approval before starting M3.2–M3.4.
+- **Device check (user):** Review and approve `phub-docs/docs/design/document-sync-design.md`.
+- **Acceptance Criteria:** Approved design doc unambiguously defines every sync state, edge case, API contract, and security guardrail.
+
+#### Task M3.2: Document Parsers (`remark`, TXT, `unpdf`) & Safe Markdown Patcher/Exporter
+- **Priority:** P1 · **Difficulty:** 4 / 5 · **Risk:** High (AST offset patching must never corrupt surrounding user prose; PDF safety caps) · **Owner:** Claude · **Dependencies:** M3.1
+- **Status:** `PLANNED`
+- **Skills:** `security-review`
+- **Steps:**
+  - [ ] Implement `src/lib/domain/markdown-parser.ts` (`remark` + `remark-gfm` + `unist-util-visit`) extracting explicit checkboxes with heading section, 1-indexed line, exact 0-indexed character offsets, and stable `deterministic_ref_id`.
+  - [ ] Implement `src/lib/domain/markdown-patcher.ts`: patch matched checkboxes in descending character-offset order preserving surrounding prose and CRLF/LF endings byte-for-byte; upsert non-checkbox tasks inside the idempotent `productivityhub:sync-start/end` block; export clean Markdown progress report for `.pdf`/`.txt`.
+  - [ ] Implement `src/lib/domain/text-pdf-parser.ts`: UTF-8 `.txt` pattern scanner (`[ ]`, `[x]`, `TODO:`, `DONE:`) and `unpdf` `.pdf` extractor enforcing ≤ 10 MB, ≤ 50 pages, and scanned/image-only low-text warning.
+  - [ ] Create `phub-docs/docs/codebase/domain/` module doc for parsers & patcher, and update `INDEX.md`.
+  - [ ] Run `npm run verify`.
+- **Device check (user):** None standalone (verified via unit tests in M3.5 and live file uploads in M4.2/M5.3).
+- **Acceptance Criteria:** All three modules strictly follow the approved M3.1 spec with zero DB imports; PDFs are strictly read-only; `npm run verify` passes.
+
+#### Task M3.3: 3-Way Reconciliation Engine (`reconciler.ts`)
+- **Priority:** P1 · **Difficulty:** 5 / 5 · **Risk:** High (deduplication accuracy, preserving user progress, and preventing silent task loss) · **Owner:** Claude · **Dependencies:** M3.2
+- **Status:** `PLANNED`
+- **Skills:** `engineering:system-design`
+- **Steps:**
+  - [ ] Define shared proposal/reconciliation types in `src/types/sync.ts`.
+  - [ ] Implement `src/lib/domain/reconciler.ts`: normalized SHA-256 fingerprint matching + lexical similarity (`0.6 * tokenJaccard + 0.4 * normalizedLevenshtein >= 0.80`) against existing project tasks.
+  - [ ] Implement exact 3-way status comparison (`last_synced_status` vs. live `tasks.status` vs. incoming status): `CREATE` (pre-checked if `confidence >= 0.75`), `COMPLETE` (pre-checked if `confidence >= 0.85`), app-ahead No-op, `CONFLICT` (unchecked by default), and `MISSING_FROM_DOC` (unchecked by default).
+  - [ ] Merge deterministic `remark` checkboxes with AI-extracted prose tasks without duplicates via `deterministic_ref_id` + fingerprint dedup.
+  - [ ] Create `phub-docs/docs/codebase/domain/` module doc for `reconciler.ts` + `src/types/sync.ts`, update bidirectional links, and update `INDEX.md`.
+  - [ ] Run `npm run verify`.
+- **Device check (user):** None standalone (verified via unit tests in M3.5 and live re-uploads in M4.2/M5.3).
+- **Acceptance Criteria:** Reconciler is pure TypeScript, never emits a silent delete, leaves conflicts and missing items unchecked by default, and passes `npm run verify`.
+
+#### Task M3.4: Vercel AI SDK v6 Provider Factory & Stage 1→3 Orchestrator
+- **Priority:** P1 · **Difficulty:** 4 / 5 · **Risk:** High (prompt-injection isolation, server-only secrets, and graceful AI failure handling) · **Owner:** Claude · **Dependencies:** M3.3
+- **Status:** `PLANNED`
+- **Skills:** `security-review`
+- **Steps:**
+  - [ ] Implement `src/lib/ai/schemas.ts` (`DocumentAnalysisSchema` with strict field caps and `evidence_quote`).
+  - [ ] Implement `src/lib/ai/provider.ts` using Vercel AI SDK v6 (`@ai-sdk/google`, `@ai-sdk/openai`), defaulting to `gemini` and switching cleanly via user setting/env config.
+  - [ ] Implement `src/lib/ai/analyze-document.ts` orchestrating SHA-256 hash check → Stage 1 deterministic parse → Stage 2 `generateText` + `Output.object()` with `<untrusted_document>` framing → Stage 3 `reconciler.ts`.
+  - [ ] Implement graceful degradation: if the AI call throws (429/500/missing key) on a `.md` upload, still return deterministic `remark` proposals with an `ai_warning` banner.
+  - [ ] Create `phub-docs/docs/codebase/integrations/` module doc for the AI provider & document orchestrator, update dependent links in `domain/`, and update `INDEX.md`.
+  - [ ] Run `npm run verify`.
+- **Device check (user):** None standalone (verified via mocked tests in M3.5 and live routes in M4.1/M4.2).
+- **Acceptance Criteria:** AI has zero DB write access; provider switches via config; `<untrusted_document>` guard and graceful `.md` fallback work; `npm run verify` passes.
+
+#### Task M3.5: Document Pipeline Unit Tests (Parsers, Patcher, Reconciler & Mocked AI)
+- **Priority:** P1 · **Difficulty:** 3 / 5 · **Risk:** Low (offline Vitest suite with mocked AI provider) · **Owner:** Gemini · **Dependencies:** M3.4
+- **Status:** `PLANNED`
+- **Skills:** `engineering:testing-strategy`
+- **Steps:**
+  - [ ] Add `tests/unit/parsers-patcher.test.ts`: checkbox extraction, LF and CRLF prose byte-preservation during offset patching, idempotent managed sync block re-exports, TXT scanning, and PDF > 10 MB / > 50 pages / scanned-PDF warnings.
+  - [ ] Add `tests/unit/reconciler.test.ts`: exact fingerprint match, reworded fuzzy match (≥ 0.80 vs. < 0.80), zero duplicates on re-sync, app-ahead preservation, `CONFLICT` & ambiguous flagging (unchecked), and `MISSING_FROM_DOC` safety (unchecked).
+  - [ ] Add `tests/unit/analyze-document.test.ts`: mocked Gemini & OpenAI providers, unchanged SHA-256 short-circuit (0 AI calls), and graceful `.md` degradation on simulated AI 429/500 error.
+  - [ ] Update `phub-docs/docs/codebase/testing/` module doc + `INDEX.md`.
+  - [ ] Run `npm run verify` and report exact test counts.
+- **Device check (user):** Confirm test suite coverage summary (pure offline unit tests).
+- **Acceptance Criteria:** All parser, patcher, reconciler, and mocked AI pipeline tests pass offline under `npm run verify`.
+
+---
+
+### Milestone M4: Document Sync API Routes & Desktop Review Workflow
+
+#### Task M4.1: Document Sync API Routes (`/api/documents/analyze`, `/apply`, `/[id]/export`)
+- **Priority:** P1 · **Difficulty:** 4 / 5 · **Risk:** High (auth enforcement, file upload limits, RLS-scoped writes, and export safety) · **Owner:** Claude · **Dependencies:** M0.4, M3.4
+- **Status:** `PLANNED`
+- **Skills:** `security-review`
+- **Steps:**
+  - [ ] Build `POST /api/documents/analyze` (`maxDuration` configured): verify auth + project ownership via RLS, validate `.md`/`.txt`/`.pdf` and ≤ 10 MB limit, short-circuit unchanged SHA-256 with 0 AI calls, run `analyze-document.ts`, return Diff Proposal JSON without mutating `tasks`.
+  - [ ] Build `POST /api/documents/apply`: Zod-validate user-approved proposals (`CREATE`, `UPDATE`, `COMPLETE`, conflict choices `keep_app`/`use_doc`, missing choices `keep_detached`/`archive`), write approved task changes + upsert `project_documents` snapshot under user JWT RLS.
+  - [ ] Build `GET /api/documents/[id]/export`: verify RLS ownership; return patched `.md` attachment for Markdown docs or Markdown Progress Summary for `.pdf`/`.txt`.
+  - [ ] Add unit/handler tests for auth rejection (401), oversized/invalid file rejection (400), and Zod payload validation; update `phub-docs/docs/codebase/backend/` (and dependent links in `integrations/` & `database/`) + `INDEX.md`; run `npm run verify` and `npm run build`.
+- **Device check (user):** Verify routes via M4.2 UI walkthrough (or quick local API check on Windows PC).
+- **Acceptance Criteria:** All three routes enforce auth, RLS, file limits, and strict Zod validation; `/analyze` never writes to `tasks`; `npm run verify` and `npm run build` pass.
+
+#### Task M4.2: Project Documents Panel & Diff Review Modal UI (`/projects/[id]`)
+- **Priority:** P1 · **Difficulty:** 3 / 5 · **Risk:** Medium (approval-safety UX defaults and AI privacy disclosure) · **Owner:** Gemini · **Dependencies:** M2.3, M4.1
+- **Status:** `PLANNED`
+- **Skills:** `design:accessibility-review`, `security-review`
+- **Steps:**
+  - [ ] Build `DocumentSyncPanel.tsx`: `.md`/`.txt`/`.pdf` dropzone (≤ 10 MB client check), clear first-upload AI privacy disclosure banner, synced documents list (last synced time, summary), Re-sync button, and *"Export Updated Markdown"* / *"Export Progress Summary (.md)"* buttons.
+  - [ ] Build `SyncReviewModal.tsx` strictly per M3.1 contract: grouped sections (`New`, `Completed / Updated`, `Conflicts`, `Missing from Doc`, `Ambiguities`), verbatim `evidence_quote` + `source_location`, **Conflicts & Missing unchecked by default**, explicit *Keep App* / *Use Doc* and *Keep Detached* / *Archive* toggles, inline title/priority edit, AI degradation warning banner, and *Apply Selected*.
+  - [ ] Wire into `src/app/(app)/projects/[id]/page.tsx` with loading, empty, error, and offline states.
+  - [ ] Create/update `phub-docs/docs/codebase/frontend/` module doc (and dependent links in `backend/`) + `INDEX.md`.
+  - [ ] Run `npm run verify`, `npm run build`, and `AGENTS.md` §5 checklists; mark `(review by Claude pending)` for approval-default safety check.
+- **Device check (user):** Upload a sample `.md` file on `/projects/[id]` in Desktop browser → review & apply → re-upload unchanged file (verify 0 AI call message) → complete a task in-app, edit/remove lines in `.md`, re-upload → resolve `CONFLICT` (*Keep App*) and `MISSING_FROM_DOC` (*Keep Detached*) → export patched `.md` and verify user prose is untouched. Repeat read-only export check with a sample `.pdf`.
+- **Acceptance Criteria:** Full upload → review → apply → unchanged skip → conflict/missing resolution → safe export cycle works end-to-end on Desktop without corrupting prose or silently deleting tasks.
+
+---
+
+### Milestone M5: Desktop Calendar, Dashboard & Prototype Verification
+
+#### Task M5.1: Desktop Month Calendar & Selected Day Panel (`/calendar`)
+- **Priority:** P1 · **Difficulty:** 3 / 5 · **Risk:** Low (UI built on M1.1 local date helpers and M2 CRUD) · **Owner:** Gemini · **Dependencies:** M1.1, M2.2, M2.3
+- **Status:** `PLANNED`
+- **Skills:** `design:accessibility-review`
+- **Steps:**
+  - [ ] Build custom lightweight `MonthGrid.tsx` (`date-fns` + Tailwind CSS, honoring `user_settings.week_starts_on`, prev/next/today controls, badges for due tasks and habit check-ins).
+  - [ ] Build right-hand `SelectedDayPanel.tsx` showing selected day's due tasks, clickable `fixed_days` habits for that date, `weekly_target` summary bar for that week, and quick-add task form prefilled with `due_date`.
+  - [ ] Wire `src/app/(app)/calendar/page.tsx` with loading, empty, error, and offline states; update `phub-docs/docs/codebase/frontend/` (and dependent links in `domain/` & `database/`) + `INDEX.md`; run `npm run verify` and `npm run build`.
+- **Device check (user):** Open `/calendar` in Desktop browser, switch months and Mon/Sun week start in Settings, check off a habit on today/past day, quick-add a task on a selected date, and verify persistence after reload.
+- **Acceptance Criteria:** Tasks and habits render on accurate local `YYYY-MM-DD` dates; check-offs and quick-added tasks persist immediately.
+
+#### Task M5.2: Dashboard Overview (`/`)
+- **Priority:** P1 · **Difficulty:** 2 / 5 · **Risk:** Low (read/quick-toggle overview using existing components/domain helpers) · **Owner:** Gemini · **Dependencies:** M2.1, M2.2, M2.3
+- **Status:** `PLANNED`
+- **Skills:** `design:accessibility-review`
+- **Steps:**
+  - [ ] Build `TodayPanel.tsx` (overdue + due-today tasks with quick complete + today's habits with quick check-in).
+  - [ ] Build `ProgressOverview.tsx` (Life Areas & Goals progress bars, 7-day habit consistency metric, and Active Projects progress cards).
+  - [ ] Wire `src/app/(app)/page.tsx` with helpful empty states (links/CTAs to create first Life Area, Goal, Habit, Project) plus loading, error, and offline states.
+  - [ ] Update `phub-docs/docs/codebase/frontend/` module doc, bidirectional links, and `INDEX.md`.
+  - [ ] Run `npm run verify` and `npm run build`.
+- **Device check (user):** Open `/` on Desktop both with empty data (new user) and populated data; toggle a habit and task from Today panel and confirm Goal/Project bars update.
+- **Acceptance Criteria:** Dashboard renders all 4 overview sections cleanly on Desktop (`≥ 1024px`) with fast refresh and accurate metrics.
+
+#### Task M5.3: Two-Account RLS Security Verification & Live AI Smoke Tests
+- **Priority:** P1 · **Difficulty:** 4 / 5 · **Risk:** High (multi-tenant isolation verification across all 9 tables + live AI/export safety) · **Owner:** Claude + User · **Dependencies:** M4.2, M5.1, M5.2
+- **Status:** `PLANNED`
+- **Skills:** `security-review`, `engineering:testing-strategy`
+- **Steps:**
+  - [ ] Prepare a repeatable two-account RLS verification script/checklist covering SELECT, INSERT, UPDATE, and DELETE isolation between User A and User B across all 9 tables (including cross-tenant `habit_goals` insert rejection).
+  - [ ] Run full `npm run verify` and `npm run build` and audit client bundles to confirm zero server-only secrets appear in `.next/static`.
+  - [ ] **User:** Run the two-account RLS test against your Supabase Free project and execute live `.md`, `.txt`, and `.pdf` upload → conflict → export walkthrough using Gemini (and OpenAI if configured).
+  - [ ] Log audit findings and pass/fail results in `phub-docs/docs/audit-history.md` and `phub-docs/report.md`.
+- **Device check (user):** Confirm User B cannot read or modify any of User A's rows across all 9 tables, and confirm live `.md`/`.txt`/`.pdf` sync passes all acceptance checks.
+- **Acceptance Criteria:** Zero RLS leaks, zero exposed server secrets, zero open High/Critical findings in `report.md`, and all prototype acceptance criteria verified.
+
+#### Task M5.4: Vercel Hobby Deployment & Desktop Prototype Sign-Off
+- **Priority:** P1 · **Difficulty:** 2 / 5 · **Risk:** Medium (hosted env configuration and serverless runtime behavior) · **Owner:** Claude + User · **Dependencies:** M5.3
+- **Status:** `PLANNED`
+- **Skills:** `security-review`
+- **Steps:**
+  - [ ] Verify Next.js production build settings (`maxDuration` for `/api/documents/analyze`, clean `.env.local.example`, Supabase redirect URLs checklist).
+  - [ ] **User:** Connect GitHub repo to **Vercel Hobby ($0)**, add env vars (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `AI_DEFAULT_PROVIDER=gemini`, `GEMINI_API_KEY`, `GEMINI_MODEL_ID`, optional OpenAI vars), and trigger deployment.
+  - [ ] **User:** Smoke-test the deployed Vercel URL in Desktop Chrome/Edge (login, CRUD, live `.md` & `.pdf` sync, calendar, dashboard).
+  - [ ] Update `phub-docs/context.md` §6 with live prototype status.
+- **Device check (user):** Full end-to-end smoke test on the deployed Vercel Hobby URL in Desktop browser.
+- **Acceptance Criteria:** Desktop prototype runs live on Vercel Hobby at $0 hosting cost with working Auth, RLS, Life OS CRUD, Calendar, Dashboard, and AI Document Sync.
+
+---
+
+### Deferred & Dropped Items (Tracked — Do Not Start in Phase 1)
+
+**`DEFERRED` (Phase 2+ — post-prototype backlog):**
+- **Android-Only Companion PWA (Chrome WebAPK + `< 768px` bottom-tab UI):** `DEFERRED` — waits until Desktop prototype is validated in daily use.
+- **Supabase Realtime live sync (Desktop ↔ Android):** `DEFERRED` — unnecessary complexity for Phase 1 single-browser prototype.
+- **FCM Web Push reminders, Capacitor Android wrapper & PowerSync offline SQLite:** `DEFERRED` — add only if Play Store presence, widgets, or offline Android logging is needed later.
+- **Scanned/image-only PDF multimodal fallback, persisted sync history/undo, AI semantic tie-breaker, dedicated `milestones` table & Tauri v2 local file watcher:** `DEFERRED` — keep Phase 1 sync pipeline lean and stateless.
+- **Conversational AI Assistant (`pgvector` / tool-calling) or MCP server endpoint:** `DEFERRED` — post-prototype expansion.
+- **Google OAuth, JSON workspace backup/export, BYOK encrypted keys, recurring tasks (`rrule-temporal`), two-way Google Calendar sync, subgoals/KPI metrics & 30-day charts:** `DEFERRED` — Phase 2 quality-of-life features.
+
+**`DROPPED` (Explicitly out of scope):**
+- **iOS, macOS native apps, Apple Watch & Safari PWA workarounds:** `DROPPED` — explicitly excluded by Desktop → Android-only platform strategy.
+- **Multi-user team workspaces, roles & SSO:** `DROPPED` — ProductivityHub is a personal solo Life OS.
+- **Direct mutation of binary `.pdf`/`.docx` files or silent auto-overwriting of local source files:** `DROPPED` — prohibited by Guardrail 2 for data safety.
+
+---
+
+## §4 Research, Design Proposals & Future Plans Index
+
+- **Codebase Documentation Index & Rules:** [docs/codebase/INDEX.md](docs/codebase/INDEX.md) · [TEMPLATE.md](docs/codebase/TEMPLATE.md) · [MAINTENANCE.md](docs/codebase/MAINTENANCE.md)
+- **Market & Technical Research:** [docs/research/RESEARCH.md](docs/research/RESEARCH.md)
+- **Original Pre-Workflow Spec (Archived Reference):** [docs/research/initial-implementation-plan.md](docs/research/initial-implementation-plan.md)
+- **Core Algorithm Design Doc (To Be Created in M3.1):** `phub-docs/docs/design/document-sync-design.md` *(planned)*
+- **Phase 2 Roadmap Summary:** Android-only Chrome WebAPK (`Today`, `Habits`, `Goals`, `Calendar` agenda) + ~40-line Supabase Realtime listener on the exact same 9-table Supabase PostgreSQL backend (see [initial-implementation-plan.md](docs/research/initial-implementation-plan.md) §9).

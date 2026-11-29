@@ -1,0 +1,45 @@
+# ProductivityHub — Findings & Device Verification Report
+
+- **Last Updated:** 2026-11-29 — Marked M0.0 verified after user confirmation of codebase documentation structure.
+
+---
+
+## §1 Findings
+
+**Statuses:** `OPEN` · `FIXED_UNVERIFIED` · `FIXED` · `CLOSED`
+**IDs:** `B-01`, `B-02`, … (link every row to its `§<n>` entry in [docs/audit-history.md](docs/audit-history.md)).
+
+| ID | Title | Severity | Status | Found in | Fixed in | History § |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| *(None yet)* | — | — | — | — | — | — |
+
+---
+
+## §2 Device Checks Per Task (User Verification)
+
+> Only the user's confirmation in Desktop Chrome/Edge on Windows (and later Android Chrome WebAPK in Phase 2) moves a task from `IMPLEMENTED_UNVERIFIED` to `COMPLETED`.
+
+| Task | Check Summary (Desktop Browser / Real-World) | Status | Verified On (Date & Device) |
+| :--- | :--- | :---: | :--- |
+| `M0.0` | Review `phub-docs/docs/codebase/{INDEX,TEMPLATE,MAINTENANCE}.md` structure and mandatory workflow rules. | `VERIFIED` | 2026-11-29 (Windows PC) |
+| `M0.1` | Run `npm run verify`, `npm run build`, and `npm run dev`; placeholder loads cleanly in Desktop browser; confirm Supabase Free + `.env.local` + MCPs/skills ready. | `PENDING` | — |
+| `M0.2` | Confirm chosen Gemini model returns structured JSON cleanly with user's API key. | `PENDING` | — |
+| `M0.3` | Inspect Supabase Dashboard: all 9 tables exist with RLS enabled and policies active. | `PENDING` | — |
+| `M0.4` | Logged-out visit to `/` redirects to `/login`. | `PENDING` | — |
+| `M0.5` | Sign up, log out, log in, navigate sidebar, save & reload `/settings`. | `PENDING` | — |
+| `M1.1` | Review habit streak & goal roll-up edge-case rules against expectations. | `PENDING` | — |
+| `M1.2` | Review automated domain unit test pass summary (no separate device step). | `PENDING` | — |
+| `M2.1` | `/goals`: *"Add Starter Areas"*, Life Area & Goal CRUD, `auto` vs. `manual` progress reload. | `PENDING` | — |
+| `M2.2` | `/habits`: create multi-goal `fixed_days` & `weekly_target` habits; toggle check-in & verify streaks on reload. | `PENDING` | — |
+| `M2.3` | `/tasks` & `/projects/[id]`: task/project CRUD, `milestone_label` grouping, Goal `auto` progress roll-up. | `PENDING` | — |
+| `M3.1` | Review and approve `phub-docs/docs/design/document-sync-design.md`. | `PENDING` | — |
+| `M3.2` | Covered by M3.5 unit tests & M4.2/M5.3 live file checks. | `PENDING` | — |
+| `M3.3` | Covered by M3.5 unit tests & M4.2/M5.3 live conflict checks. | `PENDING` | — |
+| `M3.4` | Covered by M3.5 mocked tests & M4.1/M4.2 live checks. | `PENDING` | — |
+| `M3.5` | Review automated parser/patcher/reconciler/mocked-AI test pass summary. | `PENDING` | — |
+| `M4.1` | Verified via M4.2 end-to-end browser workflow (or local API smoke test). | `PENDING` | — |
+| `M4.2` | Upload `.md` → review/apply → unchanged re-upload (0 AI calls) → conflict (*Keep App*) & missing (*Keep Detached*) → export patched `.md` (prose intact) + read-only `.pdf` report. | `PENDING` | — |
+| `M5.1` | `/calendar`: switch months & Mon/Sun week start, toggle habits, quick-add task, reload persistence. | `PENDING` | — |
+| `M5.2` | `/`: check empty & populated Dashboard, toggle Today task/habit, confirm metrics update. | `PENDING` | — |
+| `M5.3` | Two-account RLS isolation check across all 9 tables + live `.md`/`.txt`/`.pdf` sync smoke test. | `PENDING` | — |
+| `M5.4` | End-to-end smoke test on deployed Vercel Hobby URL in Desktop browser. | `PENDING` | — |
