@@ -1,8 +1,8 @@
 # Vitest, Lint & Verify Pipeline
 
 - **Category:** `testing`
-- **Last Updated:** 2026-11-29 — Added `M2.3` Tasks & Projects validation, `completed_at` toggle, milestone grouping, and goal roll-up unit tests (`tests/lib/validation/{tasks,projects}.test.ts`, `tests/lib/projects/project-helpers.test.ts`; 24 files / 287 tests).
-- **Verified Against:** `Task M2.3`
+- **Last Updated:** 2026-11-30 — Added `M3.2` parser/patcher/PDF tests (`tests/domain/{markdown-parser,markdown-patcher,text-pdf-parser}.test.ts`) and widened the domain purity allowlist (27 files / 341 tests).
+- **Verified Against:** `Task M3.2`
 
 ## Purpose
 
@@ -32,8 +32,9 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 | `tests/proxy.test.ts` | `src/proxy.ts` with a fake `@supabase/ssr` client: redirects, fail-closed cases, refreshed/cleared cookies on redirects, `getClaims`-only, matcher |
 | `tests/proxy.real-client.test.ts` | `src/proxy.ts` with the real `@supabase/ssr` client and `fetch` stubbed to fail: logged-out redirects need no network |
 | `tests/domain/{dates,habit-streaks,goal-progress}.test.ts` | M1.1 focused checks of the trickiest rules (DST `getTodayLocal`, mid-day grace, Mon/Sun weeks, consistency denominator, goal roll-up dedupe) |
+| `tests/domain/{markdown-parser,markdown-patcher,text-pdf-parser}.test.ts` | M3.2 focused checks: normalisation/fingerprints, checkbox offsets (LF/CRLF/BOM, `*`/`1.`/`1)`/nested/blockquote), managed block append/replace/idempotency/malformed/`ph:` hints, `applyEdits` guards, progress summary, `.txt` patterns, PDF limits (in-test minimal PDF builder, no fixtures) |
 | `tests/unit/domain.test.ts` | M1.2 exhaustive domain unit suite (44 tests): IANA/fractional timezones, spring-forward & fall-back DST transitions, Mon vs. Sun week boundaries, `YYYY-MM-DD` arithmetic, `fixed_days` & `weekly_target` streaks, 7-day consistency, and `auto`/`manual` goal & project progress |
-| `tests/architecture/domain-purity.test.ts` | Static guard for Core Invariant 3: every import in `src/lib/domain/*` (type-only included) is a domain file, `date-fns`, `@date-fns/tz` or `zod` |
+| `tests/architecture/domain-purity.test.ts` | Static guard for Core Invariant 3: every import in `src/lib/domain/*` (type-only included) is a domain file, `@/types/sync`, or an allowed package (`date-fns`, `@date-fns/tz`, `zod`, `remark`, `remark-gfm`, `unist-util-visit`, `mdast`, `unpdf`, `node:crypto`); `src/types/sync.ts` may import only `zod` |
 | `tests/architecture/server-only-boundary.test.ts` | Static import-graph guard: no `"use client"` file, `env.ts` or `supabase/client.ts` may reach a server-only module |
 | `eslint.config.mjs` | ESLint v9 flat config combining `eslint-config-next/core-web-vitals` and `typescript` |
 | `.github/workflows/ci.yml` | Free GitHub Actions CI workflow running `npm ci` and `npm run verify` on push/PR |
@@ -58,8 +59,10 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
   - [backend/auth-proxy.md](../backend/auth-proxy.md) — route-policy and proxy suites import `routes.ts` and `proxy.ts` (including `config.matcher`).
   - [database/supabase-clients.md](../database/supabase-clients.md) — the proxy suites run `session.ts`; the boundary test names `client.ts`, `server.ts` and `session.ts` by path.
   - [domain/dates-streaks-progress.md](../domain/dates-streaks-progress.md) — `tests/domain/*` and `tests/unit/domain.test.ts` import the three domain modules; the purity test scans `src/lib/domain/`.
+  - [domain/document-parsers-patcher.md](../domain/document-parsers-patcher.md) — `tests/domain/{markdown-parser,markdown-patcher,text-pdf-parser}.test.ts` import the parsers, patcher and `src/types/sync.ts`; the purity test also scans `src/types/sync.ts`.
 - **Key external packages / services:**
   - `remark`, `remark-gfm`, `unist-util-visit` — used by the CRLF spike test.
+  - `unpdf` — exercised for real (no mock) by `text-pdf-parser.test.ts` on generated PDFs.
   - `next/experimental/testing/server` — `unstable_doesMiddlewareMatch` for the proxy matcher (experimental API).
   - `vitest` — Unit test runner (`vi.mock`, `vi.stubEnv`, `vi.stubGlobal`).
   - `eslint`, `eslint-config-next` — Static linting for Next.js and TypeScript.

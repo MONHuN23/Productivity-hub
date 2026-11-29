@@ -33,8 +33,8 @@
 | `M2.1` | `/goals`: *"Add Starter Areas"*, Life Area & Goal CRUD, `auto` vs. `manual` progress reload. | `IMPLEMENTED_UNVERIFIED` (18 files / 227 passed, 0 failed, 0 skipped; `npm run build` OK on `gemini/m2.1-life-areas-goals`) | — |
 | `M2.2` | `/habits`: create multi-goal `fixed_days` & `weekly_target` habits; toggle check-in & verify streaks on reload. | `IMPLEMENTED_UNVERIFIED` (21 files / 258 passed, 0 failed, 0 skipped; `npm run build` OK on `gemini/m2.2-habits-checkin`) | — |
 | `M2.3` | `/tasks` & `/projects/[id]`: task/project CRUD, `milestone_label` grouping, Goal `auto` progress roll-up. | `IMPLEMENTED_UNVERIFIED` (24 files / 287 passed, 0 failed, 0 skipped; `npm run build` OK on `gemini/m2.3-tasks-projects`) | — |
-| `M3.1` | Review and approve `phub-docs/docs/design/document-sync-design.md`. | `PENDING` | — |
-| `M3.2` | Covered by M3.5 unit tests & M4.2/M5.3 live file checks. | `PENDING` | — |
+| `M3.1` | Review and approve `phub-docs/docs/design/document-sync-design.md` (decide the open trade-offs in its §12). | `VERIFIED` | 2026-11-30 (user approval in chat) |
+| `M3.2` | Covered by M3.5 unit tests & M4.2/M5.3 live file checks. | `IMPLEMENTED_UNVERIFIED` (27 files / 341 passed, 0 failed; 49 new parser/patcher/PDF tests; `npm run build` OK; no live file check possible until M4.2) | — |
 | `M3.3` | Covered by M3.5 unit tests & M4.2/M5.3 live conflict checks. | `PENDING` | — |
 | `M3.4` | Covered by M3.5 mocked tests & M4.1/M4.2 live checks. | `PENDING` | — |
 | `M3.5` | Review automated parser/patcher/reconciler/mocked-AI test pass summary. | `PENDING` | — |

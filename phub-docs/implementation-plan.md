@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-11-29 — M2.3 `IMPLEMENTED_UNVERIFIED` on branch `gemini/m2.3-tasks-projects` (`npm run verify`: 24 files / 287 passed, 0 failed; `npm run build` OK).
+- **Last Updated:** 2026-11-30 — M3.2 `IMPLEMENTED_UNVERIFIED`: `.md`/`.txt`/`.pdf` parsers, safe Markdown patcher and progress summary added (27 files / 341 tests passed).
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -31,6 +31,7 @@
 - **`M0.1`** — Repo bootstrap (`m0/foundation`), `.gitignore`, Next.js 16 + Tailwind v4 + shadcn/ui + Vitest + ESLint + CI scaffold, initial codebase docs, and local Supabase Free / `.env.local` / MCP prep (`COMPLETED`, 2026-11-29, Windows PC Desktop browser verified).
 - **`M0.4`** — Typed Supabase SSR clients (`client.ts`, `server.ts`, `session.ts`), Next.js 16 auth Proxy (`src/proxy.ts`), route policy, and public/server env split (`COMPLETED`, 2026-11-29, Windows PC Desktop browser verified).
 - **`M0.5`** — Auth pages (`/login`, `/signup`, `/auth/callback`), persistent Desktop left sidebar & `(app)` shell, warm neutral light/dark theme, and `/settings` lazy upsert to `user_settings` (`COMPLETED`, 2026-11-29, Windows PC Desktop browser verified).
+- **`M3.1`** — Hybrid document-sync design doc `docs/design/document-sync-design.md` (parsing, 3-way reconciliation, AI contract, API Zod schemas, guardrails) (`COMPLETED`, 2026-11-30, user approved all §12 defaults).
 
 ---
 
@@ -268,31 +269,16 @@ flowchart TD
 
 ### Milestone M3: Document Parsing, AI Extraction & 3-Way Reconciliation Engine
 
-#### Task M3.1: Design Doc — Hybrid Document Sync, 3-Way Reconciliation & Safety Guardrails
-- **Priority:** P1 · **Difficulty:** 4 / 5 · **Risk:** High (core algorithm, data integrity, and prompt-injection defense) · **Owner:** Claude + User · **Dependencies:** M0.2, M0.3
-- **Status:** `PLANNED`
-- **Skills:** `engineering:system-design`, `security-review`
-- **Steps:**
-  - [ ] Write concise design doc at `phub-docs/docs/design/document-sync-design.md` specifying:
-    - Exact `.md` AST checkbox extraction, CRLF/LF offset patching, and idempotent `<!-- productivityhub:sync-start --> ... <!-- productivityhub:sync-end -->` managed block rules.
-    - `.txt` line-scanner patterns and `.pdf` `unpdf` limits (≤ 10 MB, ≤ 50 pages, low-text scanned-PDF warning).
-    - Exact normalization, fingerprint formula, token-Jaccard + normalized-Levenshtein fuzzy threshold (≥ 0.80), and all 3-way status transition cases (`CREATE`, `COMPLETE`, `UPDATE`, No-op, `CONFLICT`, `MISSING_FROM_DOC`).
-    - Prompt-injection boundary (`<untrusted_document>`), `DocumentAnalysisSchema` contract, graceful degradation on AI errors, and `/api/documents/{analyze,apply,[id]/export}` request/response Zod schemas (for Gemini's M4.2 UI).
-  - [ ] Link the design doc from `phub-docs/implementation-plan.md` §4.
-  - [ ] **User: design approval** — Stop here and wait for the user's explicit approval before starting M3.2–M3.4.
-- **Device check (user):** Review and approve `phub-docs/docs/design/document-sync-design.md`.
-- **Acceptance Criteria:** Approved design doc unambiguously defines every sync state, edge case, API contract, and security guardrail.
-
 #### Task M3.2: Document Parsers (`remark`, TXT, `unpdf`) & Safe Markdown Patcher/Exporter
 - **Priority:** P1 · **Difficulty:** 4 / 5 · **Risk:** High (AST offset patching must never corrupt surrounding user prose; PDF safety caps) · **Owner:** Claude · **Dependencies:** M3.1
-- **Status:** `PLANNED`
+- **Status:** `IMPLEMENTED_UNVERIFIED` — `npm run verify`: 27 files / 341 passed, 0 failed (49 new tests in `tests/domain/{markdown-parser,markdown-patcher,text-pdf-parser}.test.ts`); `npm run build` OK.
 - **Skills:** `security-review`
 - **Steps:**
-  - [ ] Implement `src/lib/domain/markdown-parser.ts` (`remark` + `remark-gfm` + `unist-util-visit`) extracting explicit checkboxes with heading section, 1-indexed line, exact 0-indexed character offsets, and stable `deterministic_ref_id`.
-  - [ ] Implement `src/lib/domain/markdown-patcher.ts`: patch matched checkboxes in descending character-offset order preserving surrounding prose and CRLF/LF endings byte-for-byte; upsert non-checkbox tasks inside the idempotent `productivityhub:sync-start/end` block; export clean Markdown progress report for `.pdf`/`.txt`.
-  - [ ] Implement `src/lib/domain/text-pdf-parser.ts`: UTF-8 `.txt` pattern scanner (`[ ]`, `[x]`, `TODO:`, `DONE:`) and `unpdf` `.pdf` extractor enforcing ≤ 10 MB, ≤ 50 pages, and scanned/image-only low-text warning.
-  - [ ] Create `phub-docs/docs/codebase/domain/` module doc for parsers & patcher, and update `INDEX.md`.
-  - [ ] Run `npm run verify`.
+  - [x] Implement `src/lib/domain/markdown-parser.ts` (`remark` + `remark-gfm` + `unist-util-visit`) extracting explicit checkboxes with heading section, 1-indexed line, exact 0-indexed character offsets, and stable `deterministic_ref_id`.
+  - [x] Implement `src/lib/domain/markdown-patcher.ts`: patch matched checkboxes in descending character-offset order preserving surrounding prose and CRLF/LF endings byte-for-byte; upsert non-checkbox tasks inside the idempotent `productivityhub:sync-start/end` block; export clean Markdown progress report for `.pdf`/`.txt`.
+  - [x] Implement `src/lib/domain/text-pdf-parser.ts`: UTF-8 `.txt` pattern scanner (`[ ]`, `[x]`, `TODO:`, `DONE:`) and `unpdf` `.pdf` extractor enforcing ≤ 10 MB, ≤ 50 pages, and scanned/image-only low-text warning.
+  - [x] Create `phub-docs/docs/codebase/domain/` module doc for parsers & patcher, and update `INDEX.md`.
+  - [x] Run `npm run verify`.
 - **Device check (user):** None standalone (verified via unit tests in M3.5 and live file uploads in M4.2/M5.3).
 - **Acceptance Criteria:** All three modules strictly follow the approved M3.1 spec with zero DB imports; PDFs are strictly read-only; `npm run verify` passes.
 
@@ -447,5 +433,5 @@ flowchart TD
 - **Codebase Documentation Index & Rules:** [docs/codebase/INDEX.md](docs/codebase/INDEX.md) · [TEMPLATE.md](docs/codebase/TEMPLATE.md) · [MAINTENANCE.md](docs/codebase/MAINTENANCE.md)
 - **Market & Technical Research:** [docs/research/RESEARCH.md](docs/research/RESEARCH.md)
 - **Original Pre-Workflow Spec (Archived Reference):** [docs/research/initial-implementation-plan.md](docs/research/initial-implementation-plan.md)
-- **Core Algorithm Design Doc (To Be Created in M3.1):** `phub-docs/docs/design/document-sync-design.md` *(planned)*
+- **Core Algorithm Design Doc (M3.1, approved 2026-11-30):** [docs/design/document-sync-design.md](docs/design/document-sync-design.md)
 - **Phase 2 Roadmap Summary:** Android-only Chrome WebAPK (`Today`, `Habits`, `Goals`, `Calendar` agenda) + ~40-line Supabase Realtime listener on the exact same 9-table Supabase PostgreSQL backend (see [initial-implementation-plan.md](docs/research/initial-implementation-plan.md) §9).
