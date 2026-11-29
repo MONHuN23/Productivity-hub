@@ -1,8 +1,8 @@
 # Vitest, Lint & Verify Pipeline
 
 - **Category:** `testing`
-- **Last Updated:** 2026-11-29 — Added `M2.2` Habits validation, M:N sync recovery, and streak/weekly metrics unit tests (`tests/lib/validation/habits.test.ts`, `tests/lib/habits/{sync-helpers,habit-metrics}.test.ts`; 21 files / 258 tests).
-- **Verified Against:** `Task M2.2`
+- **Last Updated:** 2026-11-29 — Added `M2.3` Tasks & Projects validation, `completed_at` toggle, milestone grouping, and goal roll-up unit tests (`tests/lib/validation/{tasks,projects}.test.ts`, `tests/lib/projects/project-helpers.test.ts`; 24 files / 287 tests).
+- **Verified Against:** `Task M2.3`
 
 ## Purpose
 
@@ -26,6 +26,9 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 | `tests/lib/validation/habits.test.ts` | Habits Zod schemas (`habitSchema`, `habitLogToggleSchema`), DB schedule CHECK boundaries, `isDuplicateKeyError()`, and `mapHabitError()` |
 | `tests/lib/habits/sync-helpers.test.ts` | `diffHabitGoalLinks()` and `syncHabitGoalLinks()` insert-first ordering and partial-failure reconciliation |
 | `tests/lib/habits/habit-metrics.test.ts` | `computeHabitMetrics()`, `formatHabitSchedule()`, `normalizeHabitRecord()`, and UTC-safe `formatLongLocalDate()` across `week_starts_on` `0` and `1` |
+| `tests/lib/validation/tasks.test.ts` | Tasks Zod schemas (`taskSchema`, `quickProjectTaskSchema`), DB CHECK limits, `resolveTaskCompletedAt()`, `buildQuickToggleUpdate()`, and `mapTaskError()` |
+| `tests/lib/validation/projects.test.ts` | Projects Zod schema (`projectSchema`), `isValidUuid()`, `normalizeProjectStatus()`, and `mapProjectError()` |
+| `tests/lib/projects/project-helpers.test.ts` | `groupTasksByMilestone()`, `extractMilestoneLabels()`, `computeProjectCompletionStats()`, `buildProjectCompletionMap()`, Goal `auto` roll-up consistency, `filterTasks()`, and sorting |
 | `tests/proxy.test.ts` | `src/proxy.ts` with a fake `@supabase/ssr` client: redirects, fail-closed cases, refreshed/cleared cookies on redirects, `getClaims`-only, matcher |
 | `tests/proxy.real-client.test.ts` | `src/proxy.ts` with the real `@supabase/ssr` client and `fetch` stubbed to fail: logged-out redirects need no network |
 | `tests/domain/{dates,habit-streaks,goal-progress}.test.ts` | M1.1 focused checks of the trickiest rules (DST `getTodayLocal`, mid-day grace, Mon/Sun weeks, consistency denominator, goal roll-up dedupe) |
@@ -50,6 +53,7 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
   - [frontend/auth-and-settings.md](../frontend/auth-and-settings.md) — validation suites import `src/lib/validation/{auth,settings}.ts`; boundary test checks `LoginForm.tsx`, `SignupForm.tsx`, and `SettingsForm.tsx`.
   - [frontend/goals-and-life-areas.md](../frontend/goals-and-life-areas.md) — validation and progress suites import `src/lib/validation/{life-areas,goals}.ts` and `src/lib/goals/progress-summary.ts`; boundary test checks all 7 `"use client"` components (`GoalsWorkspace`, `GoalCard`, `GoalModal`, `DeleteGoalDialog`, `LifeAreaModal`, `DeleteLifeAreaDialog`, `ModalDialog`).
   - [frontend/habits.md](../frontend/habits.md) — validation, sync-helper, and metrics suites import `src/lib/validation/habits.ts` and `src/lib/habits/{sync-helpers,habit-metrics}.ts`; boundary test checks all 4 `"use client"` components (`HabitsWorkspace`, `HabitCard`, `HabitModal`, `DeleteHabitDialog`).
+  - [frontend/tasks-and-projects.md](../frontend/tasks-and-projects.md) — validation and project-helper suites import `src/lib/validation/{tasks,projects}.ts` and `src/lib/projects/project-helpers.ts`; boundary test checks all 9 `"use client"` components (`TasksWorkspace`, `TaskRow`, `TaskModal`, `DeleteTaskDialog`, `ProjectsWorkspace`, `ProjectCard`, `ProjectModal`, `DeleteProjectDialog`, `ProjectDetailWorkspace`).
   - [backend/env-config.md](../backend/env-config.md) — env suites import `env.ts` / `server-env.ts`.
   - [backend/auth-proxy.md](../backend/auth-proxy.md) — route-policy and proxy suites import `routes.ts` and `proxy.ts` (including `config.matcher`).
   - [database/supabase-clients.md](../database/supabase-clients.md) — the proxy suites run `session.ts`; the boundary test names `client.ts`, `server.ts` and `session.ts` by path.

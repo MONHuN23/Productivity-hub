@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-11-29 — M2.2 `IMPLEMENTED_UNVERIFIED` on branch `gemini/m2.2-habits-checkin` (`npm run verify`: 21 files / 258 passed, 0 failed; `npm run build` OK).
+- **Last Updated:** 2026-11-29 — M2.3 `IMPLEMENTED_UNVERIFIED` on branch `gemini/m2.3-tasks-projects` (`npm run verify`: 24 files / 287 passed, 0 failed; `npm run build` OK).
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -253,14 +253,14 @@ flowchart TD
 
 #### Task M2.3: Tasks (`/tasks`) & Projects (`/projects`, `/projects/[id]` Base View)
 - **Priority:** P1 · **Difficulty:** 3 / 5 · **Risk:** Low (standard RLS-backed CRUD UI) · **Owner:** Gemini · **Dependencies:** M2.1
-- **Status:** `PLANNED`
+- **Status:** `IMPLEMENTED_UNVERIFIED`
 - **Skills:** `design:accessibility-review`
 - **Steps:**
-  - [ ] Build Tasks CRUD modal, filter bar (status, priority, goal, project), quick status toggle (sets/clears `completed_at`), and `/tasks` page (`src/components/tasks/*`, `src/app/(app)/tasks/page.tsx`).
-  - [ ] Build Projects CRUD modal and `/projects` list page (`src/components/projects/*`, `src/app/(app)/projects/page.tsx`) with optional Goal & Life Area links and completion progress bar.
-  - [ ] Build `/projects/[id]` base hub grouping project tasks by `milestone_label` (plus ungrouped section), inline quick-add task, completion bar, and placeholder slot for the M4 Document Sync Panel.
-  - [ ] Update affected `phub-docs/docs/codebase/frontend/` module doc, bidirectional links, and `INDEX.md`.
-  - [ ] Include Zod validation and loading, empty, error, and offline states; run `npm run verify` and `npm run build`.
+  - [x] Build Tasks CRUD modal, filter bar (status, priority, goal, project), quick status toggle (sets/clears `completed_at`), and `/tasks` page (`src/components/tasks/*`, `src/app/(app)/tasks/page.tsx`).
+  - [x] Build Projects CRUD modal and `/projects` list page (`src/components/projects/*`, `src/app/(app)/projects/page.tsx`) with optional Goal & Life Area links and completion progress bar.
+  - [x] Build `/projects/[id]` base hub grouping project tasks by `milestone_label` (plus ungrouped section), inline quick-add task, completion bar, and placeholder slot for the M4 Document Sync Panel.
+  - [x] Update affected `phub-docs/docs/codebase/frontend/` module doc, bidirectional links, and `INDEX.md`.
+  - [x] Include Zod validation and loading, empty, error, and offline states; run `npm run verify` and `npm run build`.
 - **Device check (user):** Create standalone, goal-linked, and project tasks with `milestone_label`; complete tasks and verify Project and `auto` Goal progress bars update on reload.
 - **Acceptance Criteria:** Standalone, goal-linked, and project tasks CRUD cleanly; project tasks group by `milestone_label` and roll up into Goal `auto` progress.
 
