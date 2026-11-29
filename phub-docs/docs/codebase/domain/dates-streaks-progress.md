@@ -1,8 +1,8 @@
 # Dates, Habit Streaks & Goal Progress
 
 - **Category:** `domain`
-- **Last Updated:** 2026-11-29 — Created for the M1.1 date helpers, habit streak/consistency calculators and goal/project roll-ups.
-- **Verified Against:** `Task M1.1`
+- **Last Updated:** 2026-11-29 — Updated cross-references for `M1.2` exhaustive domain unit suite (`tests/unit/domain.test.ts`).
+- **Verified Against:** `Task M1.2`
 
 ## Purpose
 
@@ -36,7 +36,7 @@ Pure TypeScript logic for calendar dates, habit streaks and progress percentages
 
 ## Dependent Modules (What Uses This Module)
 
-- [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/domain/*` focused tests and the `tests/architecture/domain-purity.test.ts` import guard.
+- [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/domain/*` focused tests, `tests/unit/domain.test.ts` exhaustive suite (44 tests), and the `tests/architecture/domain-purity.test.ts` import guard.
 
 *(No app code calls it yet; M2 screens will.)*
 
@@ -56,4 +56,4 @@ Pure TypeScript logic for calendar dates, habit streaks and progress percentages
   - Goal `manual`: `manualProgress`, clamped to 0–100; null → 0.
   - Percentages are rounded once at the end (goal averages use unrounded project values).
 - **Caller duties:** pass only non-archived habits; pass the goal's own tasks (`goal_id`) and its projects (`goal_id`) each with their tasks; compute `today` once per request with `getTodayLocal(user_settings.timezone)`.
-- The exhaustive suite (DST matrix, Mon/Sun weeks, streak matrix, goal cases) is owned by `M1.2`.
+- The exhaustive suite (IANA/fractional zones, DST transitions, Mon/Sun weeks, streak matrix, 7-day consistency, goal/project cases) lives in `tests/unit/domain.test.ts` (`M1.2`).

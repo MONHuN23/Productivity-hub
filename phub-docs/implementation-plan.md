@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-11-29 — M0.5 merged into `m0/foundation` alongside M1.1 `IMPLEMENTED_UNVERIFIED` (merged `npm run verify`: 14 files / 153 passed, 0 failed).
+- **Last Updated:** 2026-11-29 — M1.2 `IMPLEMENTED_UNVERIFIED` on branch `gemini/m1.2-domain-unit-tests` (`npm run verify`: 15 files / 197 passed, 0 failed; 44 new tests in `tests/unit/domain.test.ts`).
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -209,15 +209,15 @@ flowchart TD
 
 #### Task M1.2: Domain Unit Tests (Dates, DST, Streaks & Goal Progress)
 - **Priority:** P1 · **Difficulty:** 2 / 5 · **Risk:** Low (pure Vitest unit tests) · **Owner:** Gemini · **Dependencies:** M1.1
-- **Status:** `PLANNED`
+- **Status:** `IMPLEMENTED_UNVERIFIED` — Gemini, branch `gemini/m1.2-domain-unit-tests` (`npm run verify`: 15 files / 197 passed, 0 failed, 0 skipped; 44 new tests in `tests/unit/domain.test.ts`).
 - **Skills:** `engineering:testing-strategy`
 - **Steps:**
-  - [ ] Write `tests/unit/domain.test.ts` covering `dates.ts` across IANA timezones, spring-forward/fall-back DST dates, and Mon/Sun week boundaries.
-  - [ ] Add tests for `fixed_days` streaks (unscheduled day skipping, mid-day grace before today's check-in, broken streak, single-day streak).
-  - [ ] Add tests for `weekly_target` streaks (mid-week `2/3`, current week reaching target, consecutive past weeks, missed past week, Mon vs. Sun start).
-  - [ ] Add tests for `goal-progress.ts` (`auto` with direct tasks only, projects only, mixed tasks + projects, archived tasks excluded, empty 0% fallback, `manual` slider override).
-  - [ ] Create/update `phub-docs/docs/codebase/testing/` module doc + `INDEX.md`.
-  - [ ] Run `npm run verify` and report exact test counts.
+  - [x] Write `tests/unit/domain.test.ts` covering `dates.ts` across IANA timezones, spring-forward/fall-back DST dates, and Mon/Sun week boundaries.
+  - [x] Add tests for `fixed_days` streaks (unscheduled day skipping, mid-day grace before today's check-in, broken streak, single-day streak).
+  - [x] Add tests for `weekly_target` streaks (mid-week `2/3`, current week reaching target, consecutive past weeks, missed past week, Mon vs. Sun start).
+  - [x] Add tests for `goal-progress.ts` (`auto` with direct tasks only, projects only, mixed tasks + projects, archived tasks excluded, empty 0% fallback, `manual` slider override).
+  - [x] Create/update `phub-docs/docs/codebase/testing/` module doc + `INDEX.md`.
+  - [x] Run `npm run verify` and report exact test counts.
 - **Device check (user):** None required beyond confirming test coverage summary (automated pure-logic task; user confirms `COMPLETED` on review).
 - **Acceptance Criteria:** All Vitest domain unit tests pass deterministically offline with zero skipped tests.
 

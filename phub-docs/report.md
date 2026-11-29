@@ -1,6 +1,6 @@
 # ProductivityHub — Findings & Device Verification Report
 
-- **Last Updated:** 2026-11-29 — M0.4 and M0.5 verified; M0.5 merged; M1.1 rules review is open for the user.
+- **Last Updated:** 2026-11-29 — M1.2 implemented (`tests/unit/domain.test.ts`, 44 tests; 15 files / 197 passed) on branch `gemini/m1.2-domain-unit-tests`; M1.1 rules review and M1.2 test summary review are open for the user.
 
 ---
 
@@ -29,7 +29,7 @@
 | `M0.4` | Logged-out visit to `http://localhost:3000/` redirects to `/login` (verified alongside M0.5 login/auth flow on Desktop browser). | `VERIFIED` | 2026-11-29 (Windows PC) |
 | `M0.5` | Sign up, log out, log in, navigate sidebar, save & reload `/settings`. | `VERIFIED` | 2026-11-29 (Windows PC) |
 | `M1.1` | Review habit streak & goal roll-up edge-case rules against expectations (the rules list in `docs/codebase/domain/dates-streaks-progress.md`). | `IMPLEMENTED_UNVERIFIED` (rules confirmed in chat 2026-11-29; focused tests pass; user to review the written rules) | — |
-| `M1.2` | Review automated domain unit test pass summary (no separate device step). | `PENDING` | — |
+| `M1.2` | Review automated domain unit test pass summary (no separate device step). | `IMPLEMENTED_UNVERIFIED` (15 files / 197 passed, 0 failed, 0 skipped; 44 new tests in `tests/unit/domain.test.ts` on `gemini/m1.2-domain-unit-tests`) | — |
 | `M2.1` | `/goals`: *"Add Starter Areas"*, Life Area & Goal CRUD, `auto` vs. `manual` progress reload. | `PENDING` | — |
 | `M2.2` | `/habits`: create multi-goal `fixed_days` & `weekly_target` habits; toggle check-in & verify streaks on reload. | `PENDING` | — |
 | `M2.3` | `/tasks` & `/projects/[id]`: task/project CRUD, `milestone_label` grouping, Goal `auto` progress roll-up. | `PENDING` | — |

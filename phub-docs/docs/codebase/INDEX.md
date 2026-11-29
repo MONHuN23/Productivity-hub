@@ -1,7 +1,7 @@
 # ProductivityHub — Codebase Documentation Index
 
-- **Last Updated:** 2026-11-29 — Merged `M0.5` (auth pages, sidebar shell, `/settings`) alongside `domain/dates-streaks-progress.md` for `M1.1`.
-- **Codebase State:** `M1.1` pure domain logic (dates, streaks, progress) plus `M0.5` auth pages, Desktop sidebar shell and `/settings` UI on top of the `M0.4` auth proxy/clients, `M0.3` schema and `M0.1` scaffold (`8` active module docs). Module docs are created only when real source code for that module is implemented.
+- **Last Updated:** 2026-11-29 — Added `M1.2` exhaustive domain unit suite (`tests/unit/domain.test.ts`) and updated `testing/vitest-pipeline.md` & `domain/dates-streaks-progress.md` cross-references.
+- **Codebase State:** `M1.1` pure domain logic + `M1.2` exhaustive domain unit tests (`tests/unit/domain.test.ts`) plus `M0.5` auth pages, Desktop sidebar shell and `/settings` UI on top of the `M0.4` auth proxy/clients, `M0.3` schema and `M0.1` scaffold (`8` active module docs). Module docs are created only when real source code for that module is implemented.
 - **Template & Rules:** [TEMPLATE.md](TEMPLATE.md) · [MAINTENANCE.md](MAINTENANCE.md)
 
 ---
@@ -41,10 +41,10 @@ Future module docs will be placed under `phub-docs/docs/codebase/<category>/<mod
 | Environment Config (Public vs Server-Only) | `backend` | [backend/env-config.md](backend/env-config.md) | `src/lib/env.ts`, `src/lib/server-env.ts`, `.env.local.example` | 2026-11-29 (`M0.4`) |
 | App Shell, Theme & Desktop Sidebar | `frontend` | [frontend/app-shell.md](frontend/app-shell.md) | `src/app/{layout,globals.css}`, `src/app/(app)/{layout,page}.tsx`, `src/app/(app)/{goals,habits,tasks,projects,calendar}/page.tsx`, `src/components/layout/{Sidebar,SectionPlaceholder}.tsx`, `src/lib/utils.ts`, `components.json`, `next.config.ts`, `postcss.config.mjs` | 2026-11-29 (`M0.5`) |
 | Auth Pages, Callback & User Settings UI | `frontend` | [frontend/auth-and-settings.md](frontend/auth-and-settings.md) | `src/app/(auth)/{layout.tsx,login/page.tsx,signup/page.tsx}`, `src/app/auth/callback/route.ts`, `src/app/(app)/settings/{page,loading}.tsx`, `src/components/auth/{LoginForm,SignupForm}.tsx`, `src/components/settings/SettingsForm.tsx`, `src/lib/validation/{auth,settings}.ts` | 2026-11-29 (`M0.5`) |
-| Dates, Habit Streaks & Goal Progress | `domain` | [domain/dates-streaks-progress.md](domain/dates-streaks-progress.md) | `src/lib/domain/{dates,habit-streaks,goal-progress}.ts` | 2026-11-29 (`M1.1`) |
+| Dates, Habit Streaks & Goal Progress | `domain` | [domain/dates-streaks-progress.md](domain/dates-streaks-progress.md) | `src/lib/domain/{dates,habit-streaks,goal-progress}.ts` | 2026-11-29 (`M1.2`) |
 | Database Schema, RLS & Generated Types | `database` | [database/schema-and-rls.md](database/schema-and-rls.md) | `supabase/migrations/20261129205651_initial_schema.sql`, `src/types/database.ts` | 2026-11-29 (`M0.5`) |
 | Supabase SSR Clients & Session Refresh | `database` | [database/supabase-clients.md](database/supabase-clients.md) | `src/lib/supabase/{client,server,session}.ts` | 2026-11-29 (`M0.5`) |
-| Vitest, Lint & Verify Pipeline | `testing` | [testing/vitest-pipeline.md](testing/vitest-pipeline.md) | `vitest.config.mts`, `tests/**` (smoke, spikes, `lib/` (incl. `validation/`), `domain/`, `proxy*.test.ts`, `architecture/`), `eslint.config.mjs`, `.github/workflows/ci.yml`, `package.json` | 2026-11-29 (`M1.1`) |
+| Vitest, Lint & Verify Pipeline | `testing` | [testing/vitest-pipeline.md](testing/vitest-pipeline.md) | `vitest.config.mts`, `tests/**` (smoke, spikes, `lib/` (incl. `validation/`), `domain/`, `unit/domain.test.ts`, `proxy*.test.ts`, `architecture/`), `eslint.config.mjs`, `.github/workflows/ci.yml`, `package.json` | 2026-11-29 (`M1.2`) |
 
 ---
 
