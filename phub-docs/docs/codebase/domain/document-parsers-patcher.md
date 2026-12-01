@@ -1,7 +1,7 @@
 # Document Parsers & Safe Markdown Patcher
 
 - **Category:** `domain`
-- **Last Updated:** 2026-12-01 — Added the `M3.3` reconciler as a dependent (it reuses `normalizeTitle` / `fingerprint`; `matchItems` now produces the `matches` that `exportMarkdown` takes).
+- **Last Updated:** 2026-12-01 — Added the `M3.4` AI orchestrator as a dependent (Stage 0 hash and Stage 1 parsers).
 - **Verified Against:** `Task M3.2`
 
 ## Purpose
@@ -40,6 +40,7 @@ Stage 1 of the document pipeline and the export side of sync, as defined by the 
 ## Dependent Modules (What Uses This Module)
 
 - [domain/reconciler.md](reconciler.md) — `reconciler.ts` imports `normalizeTitle`, `fingerprint`, `toDisplayTitle`, `truncateCodePoints` and the code-point caps; its `matchItems` accepts `ParsedItem` / `SyncTask` directly.
+- [integrations/ai-document-analysis.md](../integrations/ai-document-analysis.md) — `analyze-document.ts` calls `contentHash`, `parseMarkdown`, `decodeUtf8`, `parseText` and `extractPdf`, and rethrows `DocumentParseError`.
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/domain/{markdown-parser,markdown-patcher,text-pdf-parser}.test.ts` and the domain purity guard (which also scans `src/types/sync.ts`).
 
 ## Important Implementation Details & Invariants

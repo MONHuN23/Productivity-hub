@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-12-01 — M3.3 `IMPLEMENTED_UNVERIFIED`: 3-way reconciliation engine (`reconciler.ts`) and proposal types added (28 files / 406 tests passed).
+- **Last Updated:** 2026-12-01 — M3.4 `IMPLEMENTED_UNVERIFIED`: server-only AI provider factory and Stage 0→3 document-analysis orchestrator added (30 files / 445 tests passed).
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -298,15 +298,15 @@ flowchart TD
 
 #### Task M3.4: Vercel AI SDK v6 Provider Factory & Stage 1→3 Orchestrator
 - **Priority:** P1 · **Difficulty:** 4 / 5 · **Risk:** High (prompt-injection isolation, server-only secrets, and graceful AI failure handling) · **Owner:** Claude · **Dependencies:** M3.3
-- **Status:** `PLANNED`
+- **Status:** `IMPLEMENTED_UNVERIFIED` — `npm run verify`: 30 files / 445 passed, 0 failed (39 new offline tests); security review History §3: no findings; live AI check owned by the user in M4.1/M4.2
 - **Skills:** `security-review`
 - **Steps:**
-  - [ ] Implement `src/lib/ai/schemas.ts` (`DocumentAnalysisSchema` with strict field caps and `evidence_quote`).
-  - [ ] Implement `src/lib/ai/provider.ts` using Vercel AI SDK v6 (`@ai-sdk/google`, `@ai-sdk/openai`), defaulting to `gemini` and switching cleanly via user setting/env config.
-  - [ ] Implement `src/lib/ai/analyze-document.ts` orchestrating SHA-256 hash check → Stage 1 deterministic parse → Stage 2 `generateText` + `Output.object()` with `<untrusted_document>` framing → Stage 3 `reconciler.ts`.
-  - [ ] Implement graceful degradation: if the AI call throws (429/500/missing key) on a `.md` upload, still return deterministic `remark` proposals with an `ai_warning` banner.
-  - [ ] Create `phub-docs/docs/codebase/integrations/` module doc for the AI provider & document orchestrator, update dependent links in `domain/`, and update `INDEX.md`.
-  - [ ] Run `npm run verify`.
+  - [x] Implement `src/lib/ai/schemas.ts` (`DocumentAnalysisSchema` with strict field caps and `evidence_quote`).
+  - [x] Implement `src/lib/ai/provider.ts` using Vercel AI SDK v6 (`@ai-sdk/google`, `@ai-sdk/openai`), defaulting to `gemini` and switching cleanly via user setting/env config.
+  - [x] Implement `src/lib/ai/analyze-document.ts` orchestrating SHA-256 hash check → Stage 1 deterministic parse → Stage 2 `generateText` + `Output.object()` with `<untrusted_document>` framing → Stage 3 `reconciler.ts`.
+  - [x] Implement graceful degradation: if the AI call throws (429/500/missing key) on a `.md` upload, still return deterministic `remark` proposals with an `ai_warning` banner.
+  - [x] Create `phub-docs/docs/codebase/integrations/` module doc for the AI provider & document orchestrator, update dependent links in `domain/`, and update `INDEX.md`.
+  - [x] Run `npm run verify`.
 - **Device check (user):** None standalone (verified via mocked tests in M3.5 and live routes in M4.1/M4.2).
 - **Acceptance Criteria:** AI has zero DB write access; provider switches via config; `<untrusted_document>` guard and graceful `.md` fallback work; `npm run verify` passes.
 

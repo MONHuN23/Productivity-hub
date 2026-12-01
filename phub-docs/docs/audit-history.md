@@ -59,3 +59,23 @@
 - **Cookie attributes.** These are the `@supabase/ssr` defaults (`SameSite=Lax`, not `HttpOnly` so the browser client can read them), by library design.
 
 **Not done:** no live sign-in test (no users exist yet). The logged-out redirect is verified offline in `tests/proxy.real-client.test.ts` with the real client and `fetch` disabled. The user owns the browser check.
+
+## §3 M3.4 AI provider and document-analysis orchestrator security review (2026-12-01, Claude)
+
+**Scope:** the uncommitted M3.4 files `src/lib/ai/{schemas,provider,analyze-document}.ts`, checked against design doc §7 and the §9 checklist. The `security-review` skill ran a finder pass. It reported nothing, so no false-positive pass was needed. No live AI call was made, and `.env.local` was not opened.
+
+**Result: no findings.**
+
+**Checked and ruled out:**
+- **Secrets.** Keys come only from `getServerEnv()` and go straight to `createGoogleGenerativeAI` / `createOpenAI`. `AiProviderUnavailableError` has fixed messages. `createLanguageModel` replaces the `EnvValidationError` with `env_invalid`. `classifyAiError` reads only the error type, `statusCode` and `name`, never `message`, response bodies or `requestBodyValues` (which hold the prompt). The result carries a reason enum only. Nothing logs.
+- **Server-only boundary.** `src/lib/ai/` is in `SERVER_ONLY` in the boundary test, and `provider.ts` imports `server-env.ts`, which throws in a browser. No `NEXT_PUBLIC_*` names are used.
+- **Provider selection.** `user_settings.ai_provider` is allow-listed (`gemini` | `openai`), so a user cannot pick an arbitrary model or endpoint. A missing key fails safe.
+- **Prompt boundary.** `<untrusted_document>` tags are neutralised in any letter case. `timezone` is limited to IANA characters and `today` must be an ISO date before either enters the prompt. The filename is never sent. No tools are given to the model.
+- **AI cannot write or skip review.** There is no DB client. Output is checked against the strict Zod schema twice. Confidence below 0.50 is dropped, and so is any task whose evidence quote is not in the sent text. AI items only become proposals. `CONFLICT`, `MISSING_FROM_DOC` and `AMBIGUOUS` are never pre-selected. `MISSING_FROM_DOC` is suppressed when the AI is degraded or the text is truncated or low.
+
+**Notes for M4.1 (not vulnerabilities today):**
+- The route must check auth and project ownership itself, and load `tasks` / `existing` with the user-JWT client (RLS). The orchestrator trusts what it is given.
+- The route should return only `AiUnavailableError.message`, `aiWarning` and `aiFailure`, and never serialise raw SDK errors.
+- `summary` and AI titles are plain text and must never go through `dangerouslySetInnerHTML` (M4.2).
+
+**Not done:** no live Gemini or OpenAI call. `OPENAI_MODEL_ID` (`gpt-5.4-mini`) and the Gemini `responseJsonSchema` handling of the strict schema are not yet verified live. The user owns that check in M4.1 / M4.2.

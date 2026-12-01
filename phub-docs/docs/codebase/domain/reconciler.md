@@ -1,7 +1,7 @@
 # 3-Way Reconciliation Engine
 
 - **Category:** `domain`
-- **Last Updated:** 2026-12-01 — Created for `M3.3`: `reconciler.ts` (similarity, `mergeItems`, `matchItems`, `reconcile`) and the proposal / reconciliation types in `src/types/sync.ts`.
+- **Last Updated:** 2026-12-01 — Added the `M3.4` AI orchestrator as the first dependent (`mergeItems` + `reconcile` with suppression flags).
 - **Verified Against:** `Task M3.3`
 
 ## Purpose
@@ -32,6 +32,7 @@ Stage 3 of the document pipeline, as defined by the approved contract [document-
 
 ## Dependent Modules (What Uses This Module)
 
+- [integrations/ai-document-analysis.md](../integrations/ai-document-analysis.md) — `analyze-document.ts` maps post-validated AI tasks to `AiItemInput`, then calls `mergeItems` and `reconcile` with `MissingSuppression` (`aiDegraded`, `aiTruncated`, `lowText`).
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/domain/reconciler.test.ts` (64 tests) and the domain purity guard (`tests/architecture/domain-purity.test.ts` now expects `reconciler.ts`).
 
 ## Important Implementation Details & Invariants

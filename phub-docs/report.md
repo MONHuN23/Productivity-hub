@@ -36,7 +36,7 @@
 | `M3.1` | Review and approve `phub-docs/docs/design/document-sync-design.md` (decide the open trade-offs in its §12). | `VERIFIED` | 2026-11-30 (user approval in chat) |
 | `M3.2` | Covered by M3.5 unit tests & M4.2/M5.3 live file checks. | `IMPLEMENTED_UNVERIFIED` (27 files / 341 passed, 0 failed; 49 new parser/patcher/PDF tests; `npm run build` OK; no live file check possible until M4.2) | — |
 | `M3.3` | Covered by M3.5 unit tests & M4.2/M5.3 live conflict checks. | `IMPLEMENTED_UNVERIFIED` (28 files / 406 passed, 0 failed; 64 new reconciler tests + 1 purity case; no live check possible until M4.2) | — |
-| `M3.4` | Covered by M3.5 mocked tests & M4.1/M4.2 live checks. | `PENDING` | — |
+| `M3.4` | Covered by M3.5 mocked tests & M4.1/M4.2 live checks. | `IMPLEMENTED_UNVERIFIED` (30 files / 445 passed, 0 failed; 39 new offline tests with a mocked model; security review History §3: no findings; no live AI check possible until M4.1) | — |
 | `M3.5` | Review automated parser/patcher/reconciler/mocked-AI test pass summary. | `PENDING` | — |
 | `M4.1` | Verified via M4.2 end-to-end browser workflow (or local API smoke test). | `PENDING` | — |
 | `M4.2` | Upload `.md` → review/apply → unchanged re-upload (0 AI calls) → conflict (*Keep App*) & missing (*Keep Detached*) → export patched `.md` (prose intact) + read-only `.pdf` report. | `PENDING` | — |

@@ -51,6 +51,7 @@
 | `remark` / `remark-gfm` / `unist-util-visit` / `unpdf` | Latest stable | `remark 15.0.1` / `remark-gfm 4.0.1` / `unist-util-visit 5.2.0` / `unpdf 2.2.3` |
 | `date-fns` / `@date-fns/tz` / `vitest` | Latest stable | `date-fns 4.4.0` / `@date-fns/tz 1.5.0` / `vitest 5.1.2` |
 | Default Gemini model (`GEMINI_MODEL_ID`) | Verified live model ID | `gemini-3.5-flash-lite` (verified 2026-11-29, free tier, structured output OK; alternates that also passed: `gemini-3.1-flash-lite`, `gemini-3.7-flash`, `gemini-3.8-flash`, `gemini-flash-latest`) |
+| Optional OpenAI model (`OPENAI_MODEL_ID` constant in `src/lib/ai/provider.ts`) | Opt-in paid toggle | `gpt-5.4-mini` (chosen in M3.4, **not verified live**; sent with `strictJsonSchema: false` because OpenAI strict mode rejects `maxLength` / `format`, and Zod re-validates the output) |
 
 ---
 

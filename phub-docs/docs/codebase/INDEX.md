@@ -1,7 +1,7 @@
 # ProductivityHub — Codebase Documentation Index
 
-- **Last Updated:** 2026-12-01 — Added the `M3.3` 3-way reconciliation engine (`domain/reconciler.md`) and updated cross-references & dependency map (`13` active module docs).
-- **Codebase State:** `M3.3` 3-way reconciliation engine on top of `M3.2` document parsers & safe Markdown patcher (no app caller for either yet) on top of `M2.3` Tasks (`/tasks`) & Projects (`/projects`, `/projects/[id]` milestone hub) on top of `M2.2` Habits (`/habits`), `M2.1` Life Areas & Goals (`/goals`), `M1.1`/`M1.2` pure domain logic & unit tests, `M0.5` auth/shell/settings, `M0.4` auth proxy/clients, `M0.3` schema, and `M0.1` scaffold (`13` active module docs). Module docs are created only when real source code for that module is implemented.
+- **Last Updated:** 2026-12-01 — Added the `M3.4` AI provider & document-analysis orchestrator (`integrations/ai-document-analysis.md`) and updated cross-references & dependency map (`14` active module docs).
+- **Codebase State:** `M3.4` server-only AI provider & Stage 0→3 document-analysis orchestrator on top of `M3.3` 3-way reconciliation engine and `M3.2` document parsers & safe Markdown patcher (no app caller for any of them yet) on top of `M2.3` Tasks (`/tasks`) & Projects (`/projects`, `/projects/[id]` milestone hub) on top of `M2.2` Habits (`/habits`), `M2.1` Life Areas & Goals (`/goals`), `M1.1`/`M1.2` pure domain logic & unit tests, `M0.5` auth/shell/settings, `M0.4` auth proxy/clients, `M0.3` schema, and `M0.1` scaffold (`14` active module docs). Module docs are created only when real source code for that module is implemented.
 - **Template & Rules:** [TEMPLATE.md](TEMPLATE.md) · [MAINTENANCE.md](MAINTENANCE.md)
 
 ---
@@ -26,7 +26,7 @@ Future module docs will be placed under `phub-docs/docs/codebase/<category>/<mod
 | `backend/` | Next.js API routes, the auth Proxy (formerly Middleware), and server-side request/env guards (`src/proxy.ts`, `src/lib/auth/*`, `src/lib/env.ts`, `src/lib/server-env.ts`, `src/app/api/*`) | 2 active docs (`auth-proxy.md`, `env-config.md`) |
 | `domain/` | Pure TypeScript domain & document-sync logic with zero DB/UI imports (`src/lib/domain/*`, `src/types/sync.ts`) | 3 active docs (`dates-streaks-progress.md`, `document-parsers-patcher.md`, `reconciler.md`) |
 | `database/` | SQL migrations, RLS policies, generated types, and Supabase client wrappers (`supabase/migrations/*`, `src/types/database.ts`, `src/lib/supabase/*`) | 2 active docs (`schema-and-rls.md`, `supabase-clients.md`) |
-| `integrations/` | Server-only AI providers (Vercel AI SDK v6 — Gemini/OpenAI) and document parsing adapters (`src/lib/ai/*`) | *No code yet* |
+| `integrations/` | Server-only AI providers (Vercel AI SDK `ai@7` — Gemini/OpenAI) and the document-analysis orchestrator (`src/lib/ai/*`) | 1 active doc (`ai-document-analysis.md`) |
 | `testing/` | Vitest unit test suites, mocks, fixtures, and RLS/smoke verification scripts (`tests/*`, `vitest.config.mts`) | 1 active doc (`vitest-pipeline.md`) |
 
 ---
@@ -38,18 +38,19 @@ Future module docs will be placed under `phub-docs/docs/codebase/<category>/<mod
 | Module | Category | Doc | Actual Source Path(s) | Last Verified |
 | :--- | :--- | :--- | :--- | :--- |
 | Auth Proxy & Route Policy | `backend` | [backend/auth-proxy.md](backend/auth-proxy.md) | `src/proxy.ts`, `src/lib/auth/routes.ts` | 2026-11-29 (`M2.3`) |
-| Environment Config (Public vs Server-Only) | `backend` | [backend/env-config.md](backend/env-config.md) | `src/lib/env.ts`, `src/lib/server-env.ts`, `.env.local.example` | 2026-11-29 (`M0.4`) |
+| Environment Config (Public vs Server-Only) | `backend` | [backend/env-config.md](backend/env-config.md) | `src/lib/env.ts`, `src/lib/server-env.ts`, `.env.local.example` | 2026-12-01 (`M3.4`) |
 | App Shell, Theme & Desktop Sidebar | `frontend` | [frontend/app-shell.md](frontend/app-shell.md) | `src/app/{layout,globals.css}`, `src/app/(app)/{layout,page}.tsx`, `src/app/(app)/calendar/page.tsx`, `src/components/layout/{Sidebar,SectionPlaceholder}.tsx`, `src/lib/utils.ts`, `components.json`, `next.config.ts`, `postcss.config.mjs` | 2026-11-29 (`M2.3`) |
 | Auth Pages, Callback & User Settings UI | `frontend` | [frontend/auth-and-settings.md](frontend/auth-and-settings.md) | `src/app/(auth)/{layout.tsx,login/page.tsx,signup/page.tsx}`, `src/app/auth/callback/route.ts`, `src/app/(app)/settings/{page,loading}.tsx`, `src/components/auth/{LoginForm,SignupForm}.tsx`, `src/components/settings/SettingsForm.tsx`, `src/lib/validation/{auth,settings}.ts` | 2026-11-29 (`M0.5`) |
 | Life Areas & Goals UI (`/goals`) | `frontend` | [frontend/goals-and-life-areas.md](frontend/goals-and-life-areas.md) | `src/app/(app)/goals/{page,loading}.tsx`, `src/components/goals/{GoalsWorkspace,GoalCard,GoalModal,DeleteGoalDialog}.tsx`, `src/components/life-areas/{LifeAreaModal,DeleteLifeAreaDialog}.tsx`, `src/components/ui/ModalDialog.tsx`, `src/lib/validation/{life-areas,goals}.ts`, `src/lib/goals/progress-summary.ts` | 2026-11-29 (`M2.3`) |
 | Habits UI & Daily Check-In (`/habits`) | `frontend` | [frontend/habits.md](frontend/habits.md) | `src/app/(app)/habits/{page,loading}.tsx`, `src/components/habits/{HabitsWorkspace,HabitCard,HabitModal,DeleteHabitDialog}.tsx`, `src/lib/validation/habits.ts`, `src/lib/habits/{sync-helpers,habit-metrics}.ts` | 2026-11-29 (`M2.2`) |
 | Tasks & Projects UI (`/tasks`, `/projects`, `/projects/[id]`) | `frontend` | [frontend/tasks-and-projects.md](frontend/tasks-and-projects.md) | `src/app/(app)/tasks/{page,loading}.tsx`, `src/app/(app)/projects/{page,loading}.tsx`, `src/app/(app)/projects/[id]/{page,loading}.tsx`, `src/components/tasks/{TasksWorkspace,TaskRow,TaskModal,DeleteTaskDialog}.tsx`, `src/components/projects/{ProjectsWorkspace,ProjectCard,ProjectModal,DeleteProjectDialog,ProjectDetailWorkspace,ProjectDocumentsPlaceholder}.tsx`, `src/lib/validation/{tasks,projects}.ts`, `src/lib/projects/project-helpers.ts` | 2026-11-29 (`M2.3`) |
 | Dates, Habit Streaks & Goal Progress | `domain` | [domain/dates-streaks-progress.md](domain/dates-streaks-progress.md) | `src/lib/domain/{dates,habit-streaks,goal-progress}.ts` | 2026-11-30 (`M3.2`) |
-| Document Parsers & Safe Markdown Patcher | `domain` | [domain/document-parsers-patcher.md](domain/document-parsers-patcher.md) | `src/lib/domain/{markdown-parser,markdown-patcher,text-pdf-parser}.ts`, `src/types/sync.ts` | 2026-12-01 (`M3.3`) |
-| 3-Way Reconciliation Engine | `domain` | [domain/reconciler.md](domain/reconciler.md) | `src/lib/domain/reconciler.ts`, `src/types/sync.ts` (reconciliation types) | 2026-12-01 (`M3.3`) |
+| Document Parsers & Safe Markdown Patcher | `domain` | [domain/document-parsers-patcher.md](domain/document-parsers-patcher.md) | `src/lib/domain/{markdown-parser,markdown-patcher,text-pdf-parser}.ts`, `src/types/sync.ts` | 2026-12-01 (`M3.4`) |
+| 3-Way Reconciliation Engine | `domain` | [domain/reconciler.md](domain/reconciler.md) | `src/lib/domain/reconciler.ts`, `src/types/sync.ts` (reconciliation types) | 2026-12-01 (`M3.4`) |
+| AI Provider & Document Analysis Orchestrator | `integrations` | [integrations/ai-document-analysis.md](integrations/ai-document-analysis.md) | `src/lib/ai/{schemas,provider,analyze-document}.ts` | 2026-12-01 (`M3.4`) |
 | Database Schema, RLS & Generated Types | `database` | [database/schema-and-rls.md](database/schema-and-rls.md) | `supabase/migrations/20261129205651_initial_schema.sql`, `src/types/database.ts` | 2026-11-29 (`M2.3`) |
 | Supabase SSR Clients & Session Refresh | `database` | [database/supabase-clients.md](database/supabase-clients.md) | `src/lib/supabase/{client,server,session}.ts` | 2026-11-29 (`M2.3`) |
-| Vitest, Lint & Verify Pipeline | `testing` | [testing/vitest-pipeline.md](testing/vitest-pipeline.md) | `vitest.config.mts`, `tests/**` (smoke, spikes, `lib/` (incl. `validation/`, `goals/`, `habits/`, `projects/`), `domain/`, `unit/domain.test.ts`, `proxy*.test.ts`, `architecture/`), `eslint.config.mjs`, `.github/workflows/ci.yml`, `package.json` | 2026-12-01 (`M3.3`) |
+| Vitest, Lint & Verify Pipeline | `testing` | [testing/vitest-pipeline.md](testing/vitest-pipeline.md) | `vitest.config.mts`, `tests/**` (smoke, spikes, `lib/` (incl. `validation/`, `goals/`, `habits/`, `projects/`), `domain/`, `unit/domain.test.ts`, `proxy*.test.ts`, `architecture/`, `lib/ai/`, `helpers/`), `eslint.config.mjs`, `.github/workflows/ci.yml`, `package.json` | 2026-12-01 (`M3.4`) |
 
 ---
 
@@ -99,6 +100,10 @@ flowchart LR
     testing_vitest --> domain_parsers
     domain_reconciler["domain/reconciler"] --> domain_parsers
     testing_vitest --> domain_reconciler
+    integrations_ai["integrations/ai-document-analysis"] --> domain_reconciler
+    integrations_ai --> domain_parsers
+    integrations_ai --> backend_env
+    testing_vitest --> integrations_ai
 ```
 
-Request path: `src/proxy.ts` → `updateSession()` → `getPublicEnv()` + `Database`, then into `(auth)` / `(app)` routes using `createServerSupabaseClient()` and browser forms/workspaces using `createBrowserSupabaseClient()`. `getServerEnv()` (`backend/env-config`) has no app caller until `src/lib/ai/*` (M3). `domain/dates-streaks-progress` is called by `frontend/goals-and-life-areas` (`/goals`), `frontend/habits` (`/habits`), and `frontend/tasks-and-projects` (`/tasks`, `/projects`, `/projects/[id]`). `domain/document-parsers-patcher` is used by `domain/reconciler`; neither has an app caller yet (M3.4 adds the AI orchestrator, M4.1 the document routes).
+Request path: `src/proxy.ts` → `updateSession()` → `getPublicEnv()` + `Database`, then into `(auth)` / `(app)` routes using `createServerSupabaseClient()` and browser forms/workspaces using `createBrowserSupabaseClient()`. `getServerEnv()` (`backend/env-config`) is called only by `integrations/ai-document-analysis` (`src/lib/ai/provider.ts`). `domain/dates-streaks-progress` is called by `frontend/goals-and-life-areas` (`/goals`), `frontend/habits` (`/habits`), and `frontend/tasks-and-projects` (`/tasks`, `/projects`, `/projects/[id]`). `domain/document-parsers-patcher` is used by `domain/reconciler`, and both are used by `integrations/ai-document-analysis`; none of the three has an app caller yet (M4.1 adds the document routes).

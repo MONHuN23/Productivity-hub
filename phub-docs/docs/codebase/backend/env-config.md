@@ -1,8 +1,8 @@
 # Environment Config (Public vs Server-Only)
 
 - **Category:** `backend`
-- **Last Updated:** 2026-11-29 — Zod-validated public env (`env.ts`) and server-only AI env (`server-env.ts`) added in `M0.4`.
-- **Verified Against:** `Task M0.4`
+- **Last Updated:** 2026-12-01 — `getServerEnv()` gained its first caller, the `M3.4` AI model factory.
+- **Verified Against:** `Task M3.4`
 
 ## Purpose
 
@@ -31,9 +31,10 @@ Validates environment variables with Zod and keeps the two trust levels in separ
 ## Dependent Modules (What Uses This Module)
 
 - [database/supabase-clients.md](../database/supabase-clients.md) — all three Supabase factories call `getPublicEnv()`.
+- [integrations/ai-document-analysis.md](../integrations/ai-document-analysis.md) — `createLanguageModel()` in `src/lib/ai/provider.ts` calls `getServerEnv()` and turns its error into `AiProviderUnavailableError('env_invalid')`, so env details never reach callers.
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/lib/env.test.ts` and `tests/lib/server-env.test.ts`; the boundary test treats `env.ts` as a browser module and `server-env.ts` as server-only.
 
-`getServerEnv()` has no caller yet; `src/lib/ai/*` (M3) will be the first.
+`getServerEnv()` is called only from `src/lib/ai/provider.ts`.
 
 ## Important Implementation Details & Invariants
 

@@ -1,8 +1,8 @@
 # Vitest, Lint & Verify Pipeline
 
 - **Category:** `testing`
-- **Last Updated:** 2026-12-01 — Added `M3.3` reconciler tests (`tests/domain/reconciler.test.ts`, 64 tests) and made the purity guard expect `reconciler.ts` (28 files / 406 tests).
-- **Verified Against:** `Task M3.2`
+- **Last Updated:** 2026-12-01 — Added `M3.4` offline AI tests (`tests/lib/ai/*`, 39 tests, mocked model) and the shared `tests/helpers/pdf.ts` builder (30 files / 445 tests).
+- **Verified Against:** `Task M3.4`
 
 ## Purpose
 
@@ -33,6 +33,9 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 | `tests/proxy.real-client.test.ts` | `src/proxy.ts` with the real `@supabase/ssr` client and `fetch` stubbed to fail: logged-out redirects need no network |
 | `tests/domain/{dates,habit-streaks,goal-progress}.test.ts` | M1.1 focused checks of the trickiest rules (DST `getTodayLocal`, mid-day grace, Mon/Sun weeks, consistency denominator, goal roll-up dedupe) |
 | `tests/domain/{markdown-parser,markdown-patcher,text-pdf-parser}.test.ts` | M3.2 focused checks: normalisation/fingerprints, checkbox offsets (LF/CRLF/BOM, `*`/`1.`/`1)`/nested/blockquote), managed block append/replace/idempotency/malformed/`ph:` hints, `applyEdits` guards, progress summary, `.txt` patterns, PDF limits (in-test minimal PDF builder, no fixtures) |
+| `tests/lib/ai/schemas-provider.test.ts` | M3.4: §7.2 schema caps (title/evidence/section/location lengths, confidence range, real dates, 100-task cap), provider allow-list and Gemini/OpenAI switch, missing key / invalid env errors carry no key or env text |
+| `tests/lib/ai/analyze-document.test.ts` | M3.4 orchestrator with `MockLanguageModelV4` (`ai/test`, no network, no keys): tag neutralisation and single wrapper, call shape (one call, no tools, temperature 0, JSON output), timezone injection rejected, low-confidence and unverified-quote drops + stats, merge/dedup, unchanged short-circuit = 0 calls (plus `force` / unsynced re-runs), 429/500 degradation on `.md` with one SDK retry and T7 suppressed, missing key on `.txt`, schema-invalid and non-JSON output, PDF + AI failure → `ai_unavailable`, PDF happy path, truncation at a line boundary + `ai_truncated` |
+| `tests/helpers/pdf.ts` | Shared minimal-PDF builder (`buildPdf`) used by the PDF parser and AI tests; not a test file |
 | `tests/domain/reconciler.test.ts` | M3.3 checks: §3.3 similarity (0.80 inclusive boundary, just above/below, lossless prefilter sweep, code-point Levenshtein), §3.4 pool/hint/exact/fuzzy/greedy/ambiguity, AI-vs-deterministic and AI-vs-AI dedup (whole-token evidence containment), every §6 row T0–T8 plus the 8 worked checks, `MISSING_FROM_DOC` suppression, safety invariants (no delete, risky kinds unchecked, every linked task accounted for, immutability, zero duplicates on re-sync), import purity |
 | `tests/unit/domain.test.ts` | M1.2 exhaustive domain unit suite (44 tests): IANA/fractional timezones, spring-forward & fall-back DST transitions, Mon vs. Sun week boundaries, `YYYY-MM-DD` arithmetic, `fixed_days` & `weekly_target` streaks, 7-day consistency, and `auto`/`manual` goal & project progress |
 | `tests/architecture/domain-purity.test.ts` | Static guard for Core Invariant 3: every import in `src/lib/domain/*` (type-only included) is a domain file, `@/types/sync`, or an allowed package (`date-fns`, `@date-fns/tz`, `zod`, `remark`, `remark-gfm`, `unist-util-visit`, `mdast`, `unpdf`, `node:crypto`); `src/types/sync.ts` may import only `zod` |
@@ -62,9 +65,11 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
   - [domain/dates-streaks-progress.md](../domain/dates-streaks-progress.md) — `tests/domain/*` and `tests/unit/domain.test.ts` import the three domain modules; the purity test scans `src/lib/domain/`.
   - [domain/document-parsers-patcher.md](../domain/document-parsers-patcher.md) — `tests/domain/{markdown-parser,markdown-patcher,text-pdf-parser}.test.ts` import the parsers, patcher and `src/types/sync.ts`; the purity test also scans `src/types/sync.ts`.
   - [domain/reconciler.md](../domain/reconciler.md) — `tests/domain/reconciler.test.ts` imports `reconciler.ts`, the parser and the sync types; the purity test expects `reconciler.ts`.
+  - [integrations/ai-document-analysis.md](../integrations/ai-document-analysis.md) — `tests/lib/ai/*` import `src/lib/ai/{schemas,provider,analyze-document}.ts`; the boundary test covers the `lib/ai/` folder.
 - **Key external packages / services:**
   - `remark`, `remark-gfm`, `unist-util-visit` — used by the CRLF spike test.
-  - `unpdf` — exercised for real (no mock) by `text-pdf-parser.test.ts` on generated PDFs.
+  - `unpdf` — exercised for real (no mock) by `text-pdf-parser.test.ts` and `analyze-document.test.ts` on generated PDFs.
+  - `ai/test` — `MockLanguageModelV4` stands in for Gemini/OpenAI; the real `generateText` runs against it offline.
   - `next/experimental/testing/server` — `unstable_doesMiddlewareMatch` for the proxy matcher (experimental API).
   - `vitest` — Unit test runner (`vi.mock`, `vi.stubEnv`, `vi.stubGlobal`).
   - `eslint`, `eslint-config-next` — Static linting for Next.js and TypeScript.
