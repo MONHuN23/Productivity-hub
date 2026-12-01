@@ -121,3 +121,17 @@
 **Nice:** the AI disclosure ack is per browser, not per user; fine for a solo prototype.
 
 **Not done:** no browser or live AI check (the user owns the M4.2 walkthrough).
+
+## §6 M5.3 two-account RLS & client-bundle secret verification (2026-12-01, Claude)
+
+**Scope:** `m0/foundation` at `f95dfaa` (M5.2 merge already in place; nothing to merge). New repeatable scripts `scripts/rls-two-account-check.mjs` (`npm run rls:check`) and `scripts/audit-client-bundle.mjs` (`npm run audit:bundle`), plus the user checklist `phub-docs/docs/verification/m5.3-security-and-live-ai-checklist.md` with non-private fixtures. Hosted checks were **read-only** (SQL `SELECT` on catalog views + security advisor via the Supabase MCP on project `Productivity-hub`); no hosted writes, migrations or env changes. `.env.local` was read for variable names only, and its values were never printed.
+
+**Results (automated, Claude):**
+- `npm run verify`: 39 files / 655 passed, 0 failed. `npm run build`: OK (14 routes).
+- **Client bundle:** PASS. 49 client-reachable files (34 in `.next/static`, plus prerendered `.html`/`.rsc`/`.body`) hold no `GEMINI_API_KEY` value, no server-only variable name, and no `sb_secret_` / `AIza…` / `sk-…` / service-role JWT token. Only the two allowed `NEXT_PUBLIC_*` names exist. Positive control: the public Supabase URL is inlined (1 file). Negative control: running with a planted `GEMINI_API_KEY` equal to an inlined string correctly FAILS (exit 1, value not printed).
+- **Hosted RLS/grant drift:** none. All 9 tables have RLS enabled with exactly 4 policies each, `to authenticated`, `(select auth.uid()) = user_id` in `USING` / `WITH CHECK` as in the migration. `anon` has no table privileges; `authenticated` has exactly `SELECT, INSERT, UPDATE, DELETE`. Schema `public` exposes only the 9 tables plus the invoker trigger function `set_updated_at` (returns `trigger`, so it can't be called via PostgREST RPC).
+- **Security advisor:** 1 WARN, *Leaked Password Protection Disabled* (Supabase Auth, external). Not an RLS issue. Supabase documents HaveIBeenPwned checking as a paid-plan feature, so on Free it's likely unavailable; logged as `B-03` (`low`) for the user to confirm in Dashboard → Authentication.
+
+**Design of the two-account check (for review):** ~230 checks. Owner positive controls run first. Then, per direction (B→A, A→B): SELECT by key and select-all; INSERT with forged victim `user_id` using the victim's own parents (only RLS can stop it, expects `42501`, and the victim confirms no row); 10 cross-tenant link inserts with the attacker's own `user_id` (only the composite FK can stop them, expects `23503`; includes `habit_goals` in both link directions); UPDATE of victim rows (0 rows, field unchanged from the victim's side); moving own rows to the victim's `user_id` (`42501`); 7 re-links to victim parents (`23503`); DELETE of victim rows (0 rows, still present). Last, anon SELECT/INSERT on all 9 tables (`42501`). A missing error code (network failure) counts as FAIL.
+
+**Pending (user):** `npm run rls:check` against the hosted project with two throwaway accounts, app-level cross-tenant spot check, and the live `.md` / `.txt` / `.pdf` Gemini walkthrough (checklist §2–§5). OpenAI: N/A (not configured). Results get appended here as a new section once reported, since past sections are never rewritten.

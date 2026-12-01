@@ -1,8 +1,8 @@
 # Environment Config (Public vs Server-Only)
 
 - **Category:** `backend`
-- **Last Updated:** 2026-12-01 — `getServerEnv()` gained its first caller, the `M3.4` AI model factory.
-- **Verified Against:** `Task M3.4`
+- **Last Updated:** 2026-12-01 — Added `testing/security-verification-scripts.md` (`M5.3` client-bundle secret audit, no code change here).
+- **Verified Against:** `Task M5.3`
 
 ## Purpose
 
@@ -33,6 +33,7 @@ Validates environment variables with Zod and keeps the two trust levels in separ
 - [database/supabase-clients.md](../database/supabase-clients.md) — all three Supabase factories call `getPublicEnv()`.
 - [integrations/ai-document-analysis.md](../integrations/ai-document-analysis.md) — `createLanguageModel()` in `src/lib/ai/provider.ts` calls `getServerEnv()` and turns its error into `AiProviderUnavailableError('env_invalid')`, so env details never reach callers.
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/lib/env.test.ts` and `tests/lib/server-env.test.ts`; the boundary test treats `env.ts` as a browser module and `server-env.ts` as server-only.
+- [testing/security-verification-scripts.md](../testing/security-verification-scripts.md) — `npm run audit:bundle` checks the built client output for server-only values/names (guard 1 below, verified on real build output); `npm run rls:check` refuses any non-`sb_publishable_` key.
 
 `getServerEnv()` is called only from `src/lib/ai/provider.ts`.
 

@@ -1,0 +1,8 @@
+# Website refresh notes
+
+[x] Collect logo files from the design team
+DONE: Write the new homepage copy
+DONE: Audit the current page speed
+TODO: Compress the hero images
+
+Meeting note: someone should also check the contact form spam filter.

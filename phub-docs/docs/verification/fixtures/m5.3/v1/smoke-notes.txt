@@ -1,0 +1,8 @@
+# Website refresh notes
+
+[ ] Collect logo files from the design team
+TODO: Write the new homepage copy
+DONE: Audit the current page speed
+- [ ] Update the footer links
+
+Meeting note: someone should also check the contact form spam filter.

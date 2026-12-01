@@ -1,7 +1,7 @@
 # ProductivityHub — Codebase Documentation Index
 
-- **Last Updated:** 2026-12-01 — Added `frontend/dashboard.md` for the `M5.2` Dashboard Overview (`/`) (`TodayPanel`, `ProgressOverview`, `DashboardWorkspace`, `dashboard-helpers.ts`) and updated dependent links (`18` active module docs).
-- **Codebase State:** `M5.2` Dashboard Overview (`/`) (39 files / 655 tests), `M5.1` desktop `/calendar` (month grid, selected-day panel), and `M4.2` Project Documents Panel & Diff Review Modal UI on `/projects/[id]` (calling the `M4.1` document sync API routes `/api/documents/analyze`, `/apply`, `/[id]/export`) on top of `M3.5` offline document-pipeline unit test suites, `M3.4` server-only AI provider & Stage 0→3 document-analysis orchestrator, `M3.3` 3-way reconciliation engine, `M3.2` document parsers & safe Markdown patcher, `M2.3` Tasks (`/tasks`) & Projects (`/projects`, `/projects/[id]` milestone hub), `M2.2` Habits (`/habits`), `M2.1` Life Areas & Goals (`/goals`), `M1.1`/`M1.2` pure domain logic & unit tests, `M0.5` auth/shell/settings, `M0.4` auth proxy/clients, `M0.3` schema, and `M0.1` scaffold (`18` active module docs). Module docs are created only when real source code for that module is implemented.
+- **Last Updated:** 2026-12-01 — Added `testing/security-verification-scripts.md` for the `M5.3` two-account RLS check and client-bundle secret audit scripts (`19` active module docs).
+- **Codebase State:** `M5.3` security verification scripts (`scripts/rls-two-account-check.mjs`, `scripts/audit-client-bundle.mjs`), `M5.2` Dashboard Overview (`/`) (39 files / 655 tests), `M5.1` desktop `/calendar` (month grid, selected-day panel), and `M4.2` Project Documents Panel & Diff Review Modal UI on `/projects/[id]` (calling the `M4.1` document sync API routes `/api/documents/analyze`, `/apply`, `/[id]/export`) on top of `M3.5` offline document-pipeline unit test suites, `M3.4` server-only AI provider & Stage 0→3 document-analysis orchestrator, `M3.3` 3-way reconciliation engine, `M3.2` document parsers & safe Markdown patcher, `M2.3` Tasks (`/tasks`) & Projects (`/projects`, `/projects/[id]` milestone hub), `M2.2` Habits (`/habits`), `M2.1` Life Areas & Goals (`/goals`), `M1.1`/`M1.2` pure domain logic & unit tests, `M0.5` auth/shell/settings, `M0.4` auth proxy/clients, `M0.3` schema, and `M0.1` scaffold (`19` active module docs). Module docs are created only when real source code for that module is implemented.
 - **Template & Rules:** [TEMPLATE.md](TEMPLATE.md) · [MAINTENANCE.md](MAINTENANCE.md)
 
 ---
@@ -27,7 +27,7 @@ Future module docs will be placed under `phub-docs/docs/codebase/<category>/<mod
 | `domain/` | Pure TypeScript domain & document-sync logic with zero DB/UI imports (`src/lib/domain/*`, `src/types/sync.ts`) | 3 active docs (`dates-streaks-progress.md`, `document-parsers-patcher.md`, `reconciler.md`) |
 | `database/` | SQL migrations, RLS policies, generated types, and Supabase client wrappers (`supabase/migrations/*`, `src/types/database.ts`, `src/lib/supabase/*`) | 2 active docs (`schema-and-rls.md`, `supabase-clients.md`) |
 | `integrations/` | Server-only AI providers (Vercel AI SDK `ai@7` — Gemini/OpenAI) and the document-analysis orchestrator (`src/lib/ai/*`) | 1 active doc (`ai-document-analysis.md`) |
-| `testing/` | Vitest unit test suites, mocks, fixtures, and RLS/smoke verification scripts (`tests/*`, `vitest.config.mts`) | 1 active doc (`vitest-pipeline.md`) |
+| `testing/` | Vitest unit test suites, mocks, fixtures, and RLS/smoke verification scripts (`tests/*`, `vitest.config.mts`, `scripts/*`) | 2 active docs (`vitest-pipeline.md`, `security-verification-scripts.md`) |
 
 ---
 
@@ -54,6 +54,7 @@ Future module docs will be placed under `phub-docs/docs/codebase/<category>/<mod
 | AI Provider & Document Analysis Orchestrator | `integrations` | [integrations/ai-document-analysis.md](integrations/ai-document-analysis.md) | `src/lib/ai/{schemas,provider,analyze-document}.ts` | 2026-12-01 (`M3.4`) |
 | Database Schema, RLS & Generated Types | `database` | [database/schema-and-rls.md](database/schema-and-rls.md) | `supabase/migrations/20261129205651_initial_schema.sql`, `src/types/database.ts` | 2026-11-29 (`M2.3`) |
 | Supabase SSR Clients & Session Refresh | `database` | [database/supabase-clients.md](database/supabase-clients.md) | `src/lib/supabase/{client,server,session}.ts` | 2026-11-29 (`M2.3`) |
+| Security Verification Scripts (RLS & Client Bundle) | `testing` | [testing/security-verification-scripts.md](testing/security-verification-scripts.md) | `scripts/{rls-two-account-check,audit-client-bundle}.mjs`, `package.json` (`rls:check`, `audit:bundle`), `phub-docs/docs/verification/fixtures/m5.3/` | 2026-12-01 (`M5.3`) |
 | Vitest, Lint & Verify Pipeline | `testing` | [testing/vitest-pipeline.md](testing/vitest-pipeline.md) | `vitest.config.mts`, `tests/**` (smoke, spikes, `lib/` (incl. `validation/`, `goals/`, `habits/`, `projects/`, `calendar/`, `dashboard/`, `documents/`), `domain/`, `unit/{domain,parsers-patcher,reconciler,analyze-document,document-routes}.test.ts`, `proxy*.test.ts`, `architecture/`, `lib/ai/`, `helpers/` (incl. `fake-supabase.ts`)), `eslint.config.mjs`, `.github/workflows/ci.yml`, `package.json` | 2026-12-01 (`M5.2`) |
 
 ---
@@ -141,6 +142,8 @@ flowchart LR
     frontend_doc_sync --> database_schema
     testing_vitest --> backend_docs
     testing_vitest --> frontend_doc_sync
+    testing_security["testing/security-verification-scripts"] --> database_schema
+    testing_security --> backend_env
 ```
 
 Request path: `src/proxy.ts` → `updateSession()` → `getPublicEnv()` + `Database`, then into `(auth)` / `(app)` routes using `createServerSupabaseClient()` and browser forms/workspaces using `createBrowserSupabaseClient()`. `getServerEnv()` (`backend/env-config`) is called only by `integrations/ai-document-analysis` (`src/lib/ai/provider.ts`). `domain/dates-streaks-progress` is called by `frontend/goals-and-life-areas` (`/goals`), `frontend/habits` (`/habits`), `frontend/tasks-and-projects` (`/tasks`, `/projects`, `/projects/[id]`), `frontend/calendar` (`/calendar`, which also reuses `frontend/habits` and `frontend/tasks-and-projects` helpers and `TaskModal`), `frontend/dashboard` (`/`, reusing `frontend/goals-and-life-areas`, `frontend/habits`, and `frontend/tasks-and-projects` helpers), and `frontend/document-sync-ui`. `domain/document-parsers-patcher` is used by `domain/reconciler`, and both are used by `integrations/ai-document-analysis`; their app caller is `backend/document-sync-api` (`src/app/api/documents/*` → `src/lib/documents/*-handler.ts` with `createServerSupabaseClient()`; `/analyze` → `analyzeDocument`, `/export` → `matchItems` + `exportMarkdown` / `buildProgressSummary`, `/apply` is the only writer), called by `frontend/document-sync-ui` (`DocumentSyncPanel` and `SyncReviewModal` on `/projects/[id]`, importing only browser-safe schemas from `src/lib/documents/schemas.ts`).

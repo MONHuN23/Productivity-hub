@@ -48,7 +48,7 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 | `tests/architecture/server-only-boundary.test.ts` | Static import-graph guard: no `"use client"` file, `env.ts` or `supabase/client.ts` may reach a server-only module (incl. the M4.1 document handlers and `lib/documents/data.ts`) |
 | `eslint.config.mjs` | ESLint v9 flat config combining `eslint-config-next/core-web-vitals` and `typescript` |
 | `.github/workflows/ci.yml` | Free GitHub Actions CI workflow running `npm ci` and `npm run verify` on push/PR |
-| `package.json` | Defines `typecheck`, `lint`, `test`, and composite `verify` npm scripts |
+| `package.json` | Defines `typecheck`, `lint`, `test`, and composite `verify` npm scripts (the network-using `rls:check` / `audit:bundle` scripts are documented in [security-verification-scripts.md](security-verification-scripts.md) and are not part of `verify`) |
 
 ## Entry Points
 

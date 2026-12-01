@@ -1,7 +1,7 @@
 # Database Schema, RLS & Generated Types
 
 - **Category:** `database`
-- **Last Updated:** 2026-12-01 — Added `frontend/dashboard.md` (`M5.2`) to dependent modules (schema unchanged since `M0.3`).
+- **Last Updated:** 2026-12-01 — Added `testing/security-verification-scripts.md` (`M5.3` two-account RLS check) to dependent modules; hosted policies and grants re-checked read-only, no drift (schema unchanged since `M0.3`).
 - **Verified Against:** `Task M0.4`
 
 ## Purpose
@@ -38,6 +38,7 @@ Owns the PostgreSQL schema of Phase 1: the 9 tables, their constraints and index
 - [frontend/dashboard.md](../frontend/dashboard.md) — `/` reads `user_settings`, `life_areas`, `goals`, `projects`, `tasks`, `habits`, `habit_goals`, and `habit_logs`, and writes `tasks` and `habit_logs`, under RLS.
 - [frontend/tasks-and-projects.md](../frontend/tasks-and-projects.md) — `/tasks`, `/projects`, and `/projects/[id]` read/write `tasks` and `projects` and read `user_settings`, `goals`, and `life_areas` under RLS.
 - [frontend/document-sync-ui.md](../frontend/document-sync-ui.md) — `DocumentSyncPanel` reads `project_documents` under RLS (all writes go through `/api/documents/apply`).
+- [testing/security-verification-scripts.md](../testing/security-verification-scripts.md) — `npm run rls:check` asserts the RLS, grant and composite-FK contract on the hosted project with two test accounts (`42501` / `23503` expected codes).
 
 ## Important Implementation Details & Invariants
 

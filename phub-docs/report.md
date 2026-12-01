@@ -1,6 +1,6 @@
 # ProductivityHub — Findings & Device Verification Report
 
-- **Last Updated:** 2026-12-01 — Merged M4.2 (Gemini) with M5.1: merged `m0/foundation` `npm run verify` 38 files / 645 passed, 0 failed, `npm run build` OK; M4.2 approval-default review logged in audit-history §5.
+- **Last Updated:** 2026-12-01 — M5.3 automated part done (bundle audit PASS, no hosted RLS/grant drift, `B-03` logged); two-account RLS run and live AI walkthrough pending with the user.
 
 ---
 
@@ -13,6 +13,7 @@
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | B-01 | `.env.local.example` (committed in `34e3558`, not pushed) held the real project URL and publishable key instead of placeholders | `low` (publishable key is public by design) | `FIXED_UNVERIFIED` (placeholders in the template) | M0.3 review | M0.3 commit | §1 |
 | B-02 | Open redirect: `sanitizeNextPath` checked the raw `?next=` value but returned the dot-normalized one, so `/.//evil.example` became `//evil.example`, and a signed-in visit to `/login?next=…` sent a 307 off-site | `medium` | `FIXED_UNVERIFIED` (normalized path re-checked, same-origin guard in `src/proxy.ts`, 8 regression tests) | M0.4 security review | M0.4 commit | §2 |
+| B-03 | Supabase security advisor: *Leaked Password Protection Disabled* (Auth does not check new passwords against HaveIBeenPwned). Not an RLS issue; documented by Supabase as a paid-plan feature | `low` | `OPEN` (user: enable it if the Free project offers the toggle, otherwise accept it as a known $0 limitation → `CLOSED`) | M5.3 advisor check | — | §6 |
 
 ---
 
@@ -42,5 +43,5 @@
 | `M4.2` | Upload `.md` → review/apply → unchanged re-upload (0 AI calls) → conflict (*Keep App*) & missing (*Keep Detached*) → export patched `.md` (prose intact) + read-only `.pdf` report. | `IMPLEMENTED_UNVERIFIED` (37 files / 624 passed, 0 failed; 26 new payload/helper unit tests + 2 server-only boundary checks; `npm run build` OK; `AGENTS.md` §5 checklists completed; approval-default safety check: reviewed by Claude, History §5 (no High/Critical; 2 Should items fixed: lock apply after uncertain outcome, in-flight ref guard); no Desktop browser or live AI check yet) | — |
 | `M5.1` | `/calendar`: switch months & Mon/Sun week start, toggle habits, quick-add task, reload persistence. | `IMPLEMENTED_UNVERIFIED` (36 files / 617 passed, 0 failed; `npm run build` OK; no browser check yet) | — |
 | `M5.2` | `/`: check empty & populated Dashboard, toggle Today task/habit, confirm metrics update. | `IMPLEMENTED_UNVERIFIED` (39 files / 655 passed, 0 failed; 7 new dashboard helper unit tests + 3 server-only boundary checks; `npm run build` OK; `AGENTS.md` §5 checklists completed on `gemini/m5.2-dashboard-overview`; no Desktop browser check yet) | — |
-| `M5.3` | Two-account RLS isolation check across all 9 tables + live `.md`/`.txt`/`.pdf` sync smoke test. | `PENDING` | — |
+| `M5.3` | Two-account RLS isolation check across all 9 tables + live `.md`/`.txt`/`.pdf` sync smoke test ([checklist](docs/verification/m5.3-security-and-live-ai-checklist.md) §2–§5). | `PENDING` (Claude part done: `npm run verify` 39 files / 655 passed, `npm run build` OK, `npm run audit:bundle` PASS (49 files, positive + negative control), hosted RLS/grants read-only drift check: none, History §6. User still to run: `npm run rls:check`, app-level cross-tenant spot check, live Gemini walkthrough; OpenAI N/A) | — |
 | `M5.4` | End-to-end smoke test on deployed Vercel Hobby URL in Desktop browser. | `PENDING` | — |

@@ -9,7 +9,9 @@
     "typecheck": "tsc --noEmit --incremental false",
     "lint": "eslint .",
     "test": "vitest run",
-    "verify": "npm run typecheck && npm run lint && npm run test"
+    "verify": "npm run typecheck && npm run lint && npm run test",
+    "audit:bundle": "node --env-file=.env.local scripts/audit-client-bundle.mjs",
+    "rls:check": "node --env-file=.env.local --env-file-if-exists=.env.rls.local scripts/rls-two-account-check.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.128",
