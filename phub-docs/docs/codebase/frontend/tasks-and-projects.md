@@ -1,12 +1,12 @@
 # Tasks & Projects UI (`/tasks`, `/projects`, `/projects/[id]`)
 
 - **Category:** `frontend`
-- **Last Updated:** 2026-12-01 — `TaskModal` gained an optional `defaultDueDate` prop for `/calendar` (`M5.1`); earlier: implemented `/tasks` CRUD & filters, `/projects` list with live completion progress, and `/projects/[id]` milestone-grouped project hub with quick-add task and M4 Document Sync placeholder slot in `M2.3`.
-- **Verified Against:** `Task M2.3`
+- **Last Updated:** 2026-12-01 — Replaced `ProjectDocumentsPlaceholder` with `DocumentSyncPanel` (`frontend/document-sync-ui.md`) on `/projects/[id]`, passed `timezone` from `ProjectDetailPage`, and added client task refresh after document sync apply in `M4.2` (and `TaskModal` gained an optional `defaultDueDate` prop for `/calendar` in `M5.1`).
+- **Verified Against:** `Task M4.2`
 
 ## Purpose
 
-Owns the `/tasks`, `/projects`, and `/projects/[id]` Desktop workspaces backed by `public.tasks` and `public.projects` under RLS. Supports standalone, goal-linked, and project-linked task CRUD with single-click completion toggles (`completed_at` management), multi-filter views, project completion progress bars (`getProjectCompletion`), milestone-grouped task management with inline quick-add, and the reserved M4 Document Sync panel slot.
+Owns the `/tasks`, `/projects`, and `/projects/[id]` Desktop workspaces backed by `public.tasks` and `public.projects` under RLS. Supports standalone, goal-linked, and project-linked task CRUD with single-click completion toggles (`completed_at` management), multi-filter views, project completion progress bars (`getProjectCompletion`), milestone-grouped task management with inline quick-add, and hosting the M4.2 Document Sync panel on `/projects/[id]`.
 
 ## Actual File Locations
 
@@ -24,10 +24,9 @@ Owns the `/tasks`, `/projects`, and `/projects/[id]` Desktop workspaces backed b
 | `src/components/projects/ProjectCard.tsx` | Project card linking to `/projects/[id]` with status, life area, goal, target date, and accessible completion progress bar |
 | `src/components/projects/ProjectModal.tsx` | Accessible Create/Edit Project dialog reusing `ModalDialog` with Zod validation and optional goal/life-area links |
 | `src/components/projects/DeleteProjectDialog.tsx` | Confirmation dialog (*Delete Project*) explaining `tasks.project_id` set-null unlink and `project_documents` cascade delete |
-| `src/app/(app)/projects/[id]/page.tsx` | Dynamic Server Component validating `id` UUID, loading the project, its tasks, goals, projects, and life areas, or rendering a safe not-found state |
+| `src/app/(app)/projects/[id]/page.tsx` | Dynamic Server Component validating `id` UUID, loading the project, its tasks, goals, projects, life areas, and `timezone`, or rendering a safe not-found state |
 | `src/app/(app)/projects/[id]/loading.tsx` | Skeleton loading state for `/projects/[id]` |
-| `src/components/projects/ProjectDetailWorkspace.tsx` | Client hub displaying project completion bar, inline quick-add task bar, milestone-grouped task sections (+ `Ungrouped`), and M4 slot |
-| `src/components/projects/ProjectDocumentsPlaceholder.tsx` | Reserved M4 Document Sync panel slot explaining upcoming `.md`/`.txt`/`.pdf` sync without fake interactive controls |
+| `src/components/projects/ProjectDetailWorkspace.tsx` | Client hub displaying project completion bar, inline quick-add task bar, milestone-grouped task sections (+ `Ungrouped`), and `DocumentSyncPanel` |
 | `src/lib/validation/tasks.ts` | Zod `taskSchema` & `quickProjectTaskSchema`, status/priority normalizers, `resolveTaskCompletedAt()`, `buildQuickToggleUpdate()`, and `mapTaskError()` |
 | `src/lib/validation/projects.ts` | Zod `projectSchema`, `isValidUuid()`, `optionalUuidSchema`, `normalizeProjectStatus()`, and `mapProjectError()` |
 | `src/lib/projects/project-helpers.ts` | Pure row normalizers, `sortTasks()`, `sortProjects()`, `filterTasks()`, `computeProjectCompletionStats()`, `buildProjectCompletionMap()`, `groupTasksByMilestone()`, and `extractMilestoneLabels()` |
@@ -46,6 +45,7 @@ Owns the `/tasks`, `/projects`, and `/projects/[id]` Desktop workspaces backed b
 - **Internal modules:**
   - [frontend/app-shell.md](app-shell.md) — Renders inside `AppShellLayout` and uses `cn()` and shared theme tokens.
   - [frontend/goals-and-life-areas.md](goals-and-life-areas.md) — Reuses `ModalDialog`, `formatLocalDateDisplay()`, `normalizeGoalStatus()`, `normalizeHexColor()`, and `isLikelyNetworkFailure()` / `MappedCrudError`.
+  - [frontend/document-sync-ui.md](document-sync-ui.md) — `ProjectDetailWorkspace` mounts `DocumentSyncPanel` in the right column of `/projects/[id]` and refreshes project tasks when a sync apply succeeds or partially applies.
   - [backend/auth-proxy.md](../backend/auth-proxy.md) — All three Server Component pages import `LOGIN_PATH` from `src/lib/auth/routes.ts`.
   - [database/supabase-clients.md](../database/supabase-clients.md) — Server pages call `createServerSupabaseClient()`; workspaces and dialogs call `createBrowserSupabaseClient()`.
   - [database/schema-and-rls.md](../database/schema-and-rls.md) — Reads/writes `tasks` and `projects` and reads `user_settings`, `goals`, and `life_areas` under RLS.

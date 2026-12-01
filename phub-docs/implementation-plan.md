@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-12-01 — M5.1 `IMPLEMENTED_UNVERIFIED`: `/calendar` month grid, selected-day panel and pure calendar helpers (`npm run verify` 36 files / 617 passed, 0 failed; `npm run build` OK).
+- **Last Updated:** 2026-12-01 — Merged M4.2 (Gemini) with M5.1: merged `m0/foundation` `npm run verify` 38 files / 645 passed, 0 failed, `npm run build` OK; M4.2 approval-default review logged in audit-history §5.
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -341,14 +341,14 @@ flowchart TD
 
 #### Task M4.2: Project Documents Panel & Diff Review Modal UI (`/projects/[id]`)
 - **Priority:** P1 · **Difficulty:** 3 / 5 · **Risk:** Medium (approval-safety UX defaults and AI privacy disclosure) · **Owner:** Gemini · **Dependencies:** M2.3, M4.1
-- **Status:** `PLANNED`
+- **Status:** `IMPLEMENTED_UNVERIFIED` (`npm run verify` = 37 files / 624 passed, 0 failed; `npm run build` OK; `AGENTS.md` §5 checklists completed; approval-default safety check: Claude review done, no High/Critical findings, 2 Should items for apply retry hardening in audit-history §5; Desktop browser & live AI walkthrough pending user)
 - **Skills:** `design:accessibility-review`, `security-review`
 - **Steps:**
-  - [ ] Build `DocumentSyncPanel.tsx`: `.md`/`.txt`/`.pdf` dropzone (≤ 10 MB client check), clear first-upload AI privacy disclosure banner, synced documents list (last synced time, summary), Re-sync button, and *"Export Updated Markdown"* / *"Export Progress Summary (.md)"* buttons.
-  - [ ] Build `SyncReviewModal.tsx` strictly per M3.1 contract: grouped sections (`New`, `Completed / Updated`, `Conflicts`, `Missing from Doc`, `Ambiguities`), verbatim `evidence_quote` + `source_location`, **Conflicts & Missing unchecked by default**, explicit *Keep App* / *Use Doc* and *Keep Detached* / *Archive* toggles, inline title/priority edit, AI degradation warning banner, and *Apply Selected*.
-  - [ ] Wire into `src/app/(app)/projects/[id]/page.tsx` with loading, empty, error, and offline states.
-  - [ ] Create/update `phub-docs/docs/codebase/frontend/` module doc (and dependent links in `backend/`) + `INDEX.md`.
-  - [ ] Run `npm run verify`, `npm run build`, and `AGENTS.md` §5 checklists; mark `(review by Claude pending)` for approval-default safety check.
+  - [x] Build `DocumentSyncPanel.tsx`: `.md`/`.txt`/`.pdf` dropzone (≤ 10 MB client check), clear first-upload AI privacy disclosure banner, synced documents list (last synced time, summary), Re-sync button, and *"Export Updated Markdown"* / *"Export Progress Summary (.md)"* buttons.
+  - [x] Build `SyncReviewModal.tsx` strictly per M3.1 contract: grouped sections (`New`, `Completed / Updated`, `Conflicts`, `Missing from Doc`, `Ambiguities`), verbatim `evidence_quote` + `source_location`, **Conflicts & Missing unchecked by default**, explicit *Keep App* / *Use Doc* and *Keep Detached* / *Archive* toggles, inline title/priority edit, AI degradation warning banner, and *Apply Selected*.
+  - [x] Wire into `src/app/(app)/projects/[id]/page.tsx` with loading, empty, error, and offline states.
+  - [x] Create/update `phub-docs/docs/codebase/frontend/` module doc (and dependent links in `backend/`) + `INDEX.md`.
+  - [x] Run `npm run verify`, `npm run build`, and `AGENTS.md` §5 checklists; mark `(Claude review: audit-history §5)` for approval-default safety check.
 - **Device check (user):** Upload a sample `.md` file on `/projects/[id]` in Desktop browser → review & apply → re-upload unchanged file (verify 0 AI call message) → complete a task in-app, edit/remove lines in `.md`, re-upload → resolve `CONFLICT` (*Keep App*) and `MISSING_FROM_DOC` (*Keep Detached*) → export patched `.md` and verify user prose is untouched. Repeat read-only export check with a sample `.pdf`.
 - **Acceptance Criteria:** Full upload → review → apply → unchanged skip → conflict/missing resolution → safe export cycle works end-to-end on Desktop without corrupting prose or silently deleting tasks.
 

@@ -42,6 +42,7 @@ Creates typed (`Database`) Supabase clients that carry the user's session in coo
 - [frontend/habits.md](../frontend/habits.md) — `src/app/(app)/habits/page.tsx` calls `createServerSupabaseClient()`; `HabitsWorkspace`, `HabitModal`, and `DeleteHabitDialog` call `createBrowserSupabaseClient()`.
 - [frontend/calendar.md](../frontend/calendar.md) — `src/app/(app)/calendar/page.tsx` calls `createServerSupabaseClient()`; `CalendarWorkspace` calls `createBrowserSupabaseClient()`.
 - [frontend/tasks-and-projects.md](../frontend/tasks-and-projects.md) — `src/app/(app)/{tasks,projects,projects/[id]}/page.tsx` call `createServerSupabaseClient()`; `TasksWorkspace`, `TaskModal`, `DeleteTaskDialog`, `ProjectDetailWorkspace`, `ProjectModal`, and `DeleteProjectDialog` call `createBrowserSupabaseClient()`.
+- [frontend/document-sync-ui.md](../frontend/document-sync-ui.md) — `DocumentSyncPanel` calls `createBrowserSupabaseClient()` to read `project_documents` under RLS.
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — the proxy tests run `session.ts` (one file with a fake `@supabase/ssr`, one with the real one). The boundary test names `client.ts` as a browser module and `server.ts` / `session.ts` as server-only.
 
 ## Important Implementation Details & Invariants

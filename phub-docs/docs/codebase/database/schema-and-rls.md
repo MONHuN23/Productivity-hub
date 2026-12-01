@@ -36,6 +36,7 @@ Owns the PostgreSQL schema of Phase 1: the 9 tables, their constraints and index
 - [frontend/habits.md](../frontend/habits.md) — `/habits` reads/writes `habits`, `habit_goals`, and `habit_logs` and reads `user_settings`, `goals`, and `life_areas` under RLS.
 - [frontend/calendar.md](../frontend/calendar.md) — `/calendar` reads `tasks`, `habits`, `habit_logs`, `goals`, `projects`, and `user_settings`, and writes `tasks` and `habit_logs`, under RLS.
 - [frontend/tasks-and-projects.md](../frontend/tasks-and-projects.md) — `/tasks`, `/projects`, and `/projects/[id]` read/write `tasks` and `projects` and read `user_settings`, `goals`, and `life_areas` under RLS.
+- [frontend/document-sync-ui.md](../frontend/document-sync-ui.md) — `DocumentSyncPanel` reads `project_documents` under RLS (all writes go through `/api/documents/apply`).
 
 ## Important Implementation Details & Invariants
 

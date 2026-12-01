@@ -99,3 +99,23 @@
 - After `ok:false` the M4.2 UI must re-run `/analyze` rather than resend the same payload, or CREATEs that already succeeded would be inserted again.
 
 **Not done:** no live route call (no hosted writes were made), no live Gemini/OpenAI call. The user owns the M4.2 walkthrough or a local API check.
+
+## §5 M4.2 approval-default safety & security review (2026-12-01, Claude)
+
+**Scope:** `src/components/projects/{DocumentSyncPanel,SyncReviewModal}.tsx` and `src/lib/documents/{build-apply-payload,client-helpers}.ts` (Gemini branch `gemini/m4.2-document-sync-ui`, commit `f3b20de`), reviewed after merging into `m0/foundation`.
+
+**Result: no High/Critical findings. Two "Should" hardening items (no code changed).**
+
+**Checked and ruled out:**
+- **Approval defaults.** `createInitialReviewSelections` forces `selected: false` for `CONFLICT`, `MISSING_FROM_DOC` and `AMBIGUOUS` whatever `default_selected` says. Defaults are `keep_app` / `keep_detached`, and they are rebuilt the same way after every re-analysis. Safety-critical sections hide *Select all*. `buildApplyPayload` skips unchecked items, rejects `use_doc` on archived tasks, and re-validates with `ApplyPayloadSchema`.
+- **AI disclosure gate.** *Analyze Document* is disabled and `handleAnalyzeSelectedFile` returns early until the notice is acknowledged; the server also requires `ai_disclosure_ack`. The ack is kept in `localStorage` (wrapped in try/catch).
+- **Plain-text rendering.** No `dangerouslySetInnerHTML`, `innerHTML` or raw `href` from document data. Filenames, summaries, titles and quotes are React text nodes. Download names are stripped of control characters and `/` `\`, and downloads use a blob URL. Error copy is fixed per `ErrorCode`, so no raw server strings reach the UI.
+- **No resend after `ok:false` / `409`.** `handleApply` returns early when `isApplyLocked` (`staleProposal || partialFailure !== null || busy`). After either outcome only *Re-analyze Document* is offered, which runs `/analyze` and resets the review state. This matches the M4.1 note in §4.
+
+**Should (not blocking):**
+1. A network error, non-JSON/5xx response or unparseable apply response leaves *Apply Selected* enabled with the same payload. If `/apply` failed part-way (no snapshot stored), a retry could insert the `CREATE` rows a second time. Lock apply after any outcome other than a clean validation failure (offline pre-check, field errors) until the document is re-analyzed.
+2. `handleApply` is guarded by React state only; a very fast double click in one frame could send two requests. Add a `useRef` in-flight guard.
+
+**Nice:** the AI disclosure ack is per browser, not per user; fine for a solo prototype.
+
+**Not done:** no browser or live AI check (the user owns the M4.2 walkthrough).
