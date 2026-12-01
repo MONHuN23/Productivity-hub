@@ -1,7 +1,7 @@
 # Vitest, Lint & Verify Pipeline
 
 - **Category:** `testing`
-- **Last Updated:** 2026-12-01 — Added `M4.1` document route handler tests (`tests/unit/document-routes.test.ts`, `tests/lib/documents/schemas-http.test.ts`, 71 new tests), the `fake-supabase` helper and the new server-only boundary entries (35 files / 596 tests).
+- **Last Updated:** 2026-12-01 — Added `M5.1` calendar helper tests (36 files / 617 tests); earlier: added `M4.1` document route handler tests (`tests/unit/document-routes.test.ts`, `tests/lib/documents/schemas-http.test.ts`, 71 new tests), the `fake-supabase` helper and the new server-only boundary entries (35 files / 596 tests).
 - **Verified Against:** `Task M4.1`
 
 ## Purpose
@@ -61,7 +61,8 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
   - [frontend/auth-and-settings.md](../frontend/auth-and-settings.md) — validation suites import `src/lib/validation/{auth,settings}.ts`; boundary test checks `LoginForm.tsx`, `SignupForm.tsx`, and `SettingsForm.tsx`.
   - [frontend/goals-and-life-areas.md](../frontend/goals-and-life-areas.md) — validation and progress suites import `src/lib/validation/{life-areas,goals}.ts` and `src/lib/goals/progress-summary.ts`; boundary test checks all 7 `"use client"` components (`GoalsWorkspace`, `GoalCard`, `GoalModal`, `DeleteGoalDialog`, `LifeAreaModal`, `DeleteLifeAreaDialog`, `ModalDialog`).
   - [frontend/habits.md](../frontend/habits.md) — validation, sync-helper, and metrics suites import `src/lib/validation/habits.ts` and `src/lib/habits/{sync-helpers,habit-metrics}.ts`; boundary test checks all 4 `"use client"` components (`HabitsWorkspace`, `HabitCard`, `HabitModal`, `DeleteHabitDialog`).
-  - [frontend/tasks-and-projects.md](../frontend/tasks-and-projects.md) — validation and project-helper suites import `src/lib/validation/{tasks,projects}.ts` and `src/lib/projects/project-helpers.ts`; boundary test checks all 9 `"use client"` components (`TasksWorkspace`, `TaskRow`, `TaskModal`, `DeleteTaskDialog`, `ProjectsWorkspace`, `ProjectCard`, `ProjectModal`, `DeleteProjectDialog`, `ProjectDetailWorkspace`).
+  - [frontend/calendar.md](../frontend/calendar.md) — `tests/lib/calendar/calendar-helpers.test.ts` (18 tests) covers month matrix (Mon/Sun, 4/6-week months, DST months), grouping, habit start date and weekly progress; boundary test covers `CalendarWorkspace`, `MonthGrid`, `SelectedDayPanel`.
+- [frontend/tasks-and-projects.md](../frontend/tasks-and-projects.md) — validation and project-helper suites import `src/lib/validation/{tasks,projects}.ts` and `src/lib/projects/project-helpers.ts`; boundary test checks all 9 `"use client"` components (`TasksWorkspace`, `TaskRow`, `TaskModal`, `DeleteTaskDialog`, `ProjectsWorkspace`, `ProjectCard`, `ProjectModal`, `DeleteProjectDialog`, `ProjectDetailWorkspace`).
   - [backend/env-config.md](../backend/env-config.md) — env suites import `env.ts` / `server-env.ts`.
   - [backend/auth-proxy.md](../backend/auth-proxy.md) — route-policy and proxy suites import `routes.ts` and `proxy.ts` (including `config.matcher`).
   - [database/supabase-clients.md](../database/supabase-clients.md) — the proxy suites run `session.ts`; the boundary test names `client.ts`, `server.ts` and `session.ts` by path.

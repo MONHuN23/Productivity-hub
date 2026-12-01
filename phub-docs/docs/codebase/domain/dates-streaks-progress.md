@@ -1,7 +1,7 @@
 # Dates, Habit Streaks & Goal Progress
 
 - **Category:** `domain`
-- **Last Updated:** 2026-12-01 — Added `backend/document-sync-api.md` (`M4.1`) as a dependent caller of `getTodayLocal` / `isValidTimeZone`.
+- **Last Updated:** 2026-12-01 — Added `frontend/calendar.md` (`M5.1`) as a dependent caller (module code unchanged).
 - **Verified Against:** `Task M1.2`
 
 ## Purpose
@@ -37,6 +37,7 @@ Pure TypeScript logic for calendar dates, habit streaks and progress percentages
 ## Dependent Modules (What Uses This Module)
 
 - [backend/document-sync-api.md](../backend/document-sync-api.md) — `/analyze` calls `getTodayLocal` for the prompt date; `loadUserSettings` uses `isValidTimeZone` to fall back to `UTC`.
+- [frontend/calendar.md](../frontend/calendar.md) — `/calendar` (`calendar-helpers.ts`, `MonthGrid.tsx`, `CalendarWorkspace.tsx`, `page.tsx`) calls `addDays`, `compareDates`, `eachDayOfRange`, `getTodayLocal`, `getWeekday`, `getWeekRange`, `getWeekStart`, `getOrderedWeekdays`, `isLocalDate`, and `isValidTimeZone`.
 - [frontend/goals-and-life-areas.md](../frontend/goals-and-life-areas.md) — `/goals` (`page.tsx`, `GoalCard.tsx`, `src/lib/validation/goals.ts`, `src/lib/goals/progress-summary.ts`) calls `getTodayLocal`, `isValidTimeZone`, `isLocalDate`, `subtractDays`, `compareDates`, `getGoalProgress`, and `getSevenDayConsistency`.
 - [frontend/habits.md](../frontend/habits.md) — `/habits` (`page.tsx`, `HabitModal.tsx`, `src/lib/validation/habits.ts`, `src/lib/habits/habit-metrics.ts`) calls `getTodayLocal`, `isValidTimeZone`, `isLocalDate`, `compareDates`, `getOrderedWeekdays`, `getWeekday`, `getWeekRange`, `getHabitStreak`, and `getSevenDayConsistency`.
 - [frontend/tasks-and-projects.md](../frontend/tasks-and-projects.md) — `/tasks`, `/projects`, and `/projects/[id]` (`page.tsx`, `TaskRow.tsx`, `ProjectCard.tsx`, `ProjectDetailWorkspace.tsx`, `src/lib/validation/{tasks,projects}.ts`, `src/lib/projects/project-helpers.ts`) call `getTodayLocal`, `isValidTimeZone`, `isLocalDate`, `compareDates`, and `getProjectCompletion`.

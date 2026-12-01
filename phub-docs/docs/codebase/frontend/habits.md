@@ -45,6 +45,7 @@ Owns the `/habits` Desktop workspace for building and tracking daily and weekly-
 
 ## Dependent Modules (What Uses This Module)
 
+- [frontend/calendar.md](calendar.md) — `/calendar` reuses `HabitRecord`/`HabitLogRecord`, `normalizeHabitRecord`, `formatHabitSchedule`, `formatLongLocalDate`, `habitLogToggleSchema`, `isDuplicateKeyError`, and `mapHabitError` for date-based check-ins.
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/lib/validation/habits.test.ts`, `tests/lib/habits/sync-helpers.test.ts`, and `tests/lib/habits/habit-metrics.test.ts` test validation, M:N sync recovery, and streak/weekly metrics; `tests/architecture/server-only-boundary.test.ts` verifies all 4 `"use client"` components cannot reach server-only modules.
 
 ## Important Implementation Details & Invariants

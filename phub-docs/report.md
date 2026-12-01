@@ -1,6 +1,6 @@
 # ProductivityHub — Findings & Device Verification Report
 
-- **Last Updated:** 2026-12-01 — M4.1 `IMPLEMENTED_UNVERIFIED` (35 files / 596 passed, 0 failed; 71 new document route tests; `npm run build` OK; security review History §4: no findings); M3.5 merged into `m0/foundation`.
+- **Last Updated:** 2026-12-01 — M5.1 `IMPLEMENTED_UNVERIFIED` (36 files / 617 passed, 0 failed; 18 new calendar helper tests; `npm run build` OK); M4.1 still `IMPLEMENTED_UNVERIFIED`.
 
 ---
 
@@ -40,7 +40,7 @@
 | `M3.5` | Review automated parser/patcher/reconciler/mocked-AI test pass summary. | `IMPLEMENTED_UNVERIFIED` (33 files / 525 passed, 0 failed, 0 skipped; 80 new offline tests across `tests/unit/{parsers-patcher,reconciler,analyze-document}.test.ts` on `gemini/m3.5-document-pipeline-tests`) | — |
 | `M4.1` | Verified via M4.2 end-to-end browser workflow (or local API smoke test). | `IMPLEMENTED_UNVERIFIED` (35 files / 596 passed, 0 failed; 71 new offline route/contract tests; `npm run build` OK; security review History §4: no findings; no live route or AI check yet) | — |
 | `M4.2` | Upload `.md` → review/apply → unchanged re-upload (0 AI calls) → conflict (*Keep App*) & missing (*Keep Detached*) → export patched `.md` (prose intact) + read-only `.pdf` report. | `PENDING` | — |
-| `M5.1` | `/calendar`: switch months & Mon/Sun week start, toggle habits, quick-add task, reload persistence. | `PENDING` | — |
+| `M5.1` | `/calendar`: switch months & Mon/Sun week start, toggle habits, quick-add task, reload persistence. | `IMPLEMENTED_UNVERIFIED` (36 files / 617 passed, 0 failed; `npm run build` OK; no browser check yet) | — |
 | `M5.2` | `/`: check empty & populated Dashboard, toggle Today task/habit, confirm metrics update. | `PENDING` | — |
 | `M5.3` | Two-account RLS isolation check across all 9 tables + live `.md`/`.txt`/`.pdf` sync smoke test. | `PENDING` | — |
 | `M5.4` | End-to-end smoke test on deployed Vercel Hobby URL in Desktop browser. | `PENDING` | — |

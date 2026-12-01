@@ -1,7 +1,7 @@
 # App Shell, Theme & Desktop Sidebar
 
 - **Category:** `frontend`
-- **Last Updated:** 2026-12-01 — `next.config.ts` now raises `experimental.proxyClientMaxBodySize` to 24 MiB for the `M4.1` document upload routes.
+- **Last Updated:** 2026-12-01 — `/calendar` is no longer a placeholder (`M5.1`); `SectionPlaceholder` now serves only `/` until `M5.2`.
 - **Verified Against:** `Task M2.3`
 
 ## Purpose
@@ -18,7 +18,6 @@ Owns the root Next.js App Router shell, global warm-neutral Tailwind CSS v4 them
 | `src/components/layout/Sidebar.tsx` | Persistent left navigation (`Dashboard`, `Goals`, `Habits`, `Tasks`, `Projects`, `Calendar`, `Settings`), active-route indicator, signed-in email, and Sign Out action |
 | `src/components/layout/SectionPlaceholder.tsx` | Shared calm empty-state placeholder for upcoming Life OS routes |
 | `src/app/(app)/page.tsx` | Dashboard placeholder at `/` (full Dashboard lands in `M5.2`) |
-| `src/app/(app)/calendar/page.tsx` | Clean placeholder route preventing 404s on sidebar navigation until `M5.1` |
 | `src/lib/utils.ts` | Shared `cn()` helper combining `clsx` and `tailwind-merge` |
 | `components.json` | shadcn/ui CLI configuration (`new-york` style, `lucide` icons, `@/*` aliases) |
 | `next.config.ts` | Next.js configuration (`reactStrictMode: true`, `agentRules: false`, `experimental.proxyClientMaxBodySize` = 24 MiB so the proxy never truncates `/api/documents/*` uploads; see [backend/document-sync-api.md](../backend/document-sync-api.md)) |
@@ -47,6 +46,7 @@ Owns the root Next.js App Router shell, global warm-neutral Tailwind CSS v4 them
 - [frontend/auth-and-settings.md](auth-and-settings.md) — Auth and Settings pages render inside `RootLayout` / `AppShellLayout` and use `cn()` and shared theme tokens.
 - [frontend/goals-and-life-areas.md](goals-and-life-areas.md) — `/goals` renders inside `AppShellLayout` and uses `cn()` and shared theme tokens.
 - [frontend/habits.md](habits.md) — `/habits` renders inside `AppShellLayout` and uses `cn()` and shared theme tokens.
+- [frontend/calendar.md](calendar.md) — `/calendar` renders inside `AppShellLayout` and uses `cn()` and shared theme tokens.
 - [frontend/tasks-and-projects.md](tasks-and-projects.md) — `/tasks`, `/projects`, and `/projects/[id]` render inside `AppShellLayout` and use `cn()` and shared theme tokens.
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/smoke.test.ts` imports and verifies `cn()`, and `tests/architecture/server-only-boundary.test.ts` verifies `Sidebar.tsx` cannot reach server-only modules.
 

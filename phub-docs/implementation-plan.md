@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-12-01 — M4.1 `IMPLEMENTED_UNVERIFIED`: added the `/api/documents/{analyze,apply,[id]/export}` Route Handlers (`src/lib/documents/*`, 71 new offline tests; `npm run verify` 35 files / 596 passed, 0 failed; `npm run build` OK; security review History §4: no findings) after merging M3.5 into `m0/foundation`.
+- **Last Updated:** 2026-12-01 — M5.1 `IMPLEMENTED_UNVERIFIED`: `/calendar` month grid, selected-day panel and pure calendar helpers (`npm run verify` 36 files / 617 passed, 0 failed; `npm run build` OK).
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -357,13 +357,13 @@ flowchart TD
 ### Milestone M5: Desktop Calendar, Dashboard & Prototype Verification
 
 #### Task M5.1: Desktop Month Calendar & Selected Day Panel (`/calendar`)
-- **Priority:** P1 · **Difficulty:** 3 / 5 · **Risk:** Low (UI built on M1.1 local date helpers and M2 CRUD) · **Owner:** Gemini · **Dependencies:** M1.1, M2.2, M2.3
-- **Status:** `PLANNED`
+- **Priority:** P1 · **Difficulty:** 3 / 5 · **Risk:** Low (UI built on M1.1 local date helpers and M2 CRUD) · **Owner:** Claude (reassigned from Gemini by the user, 2026-12-01) · **Dependencies:** M1.1, M2.2, M2.3
+- **Status:** `IMPLEMENTED_UNVERIFIED` (`npm run verify`: 36 files / 617 passed, 0 failed; `npm run build` OK; `design:accessibility-review` applied; browser device check pending)
 - **Skills:** `design:accessibility-review`
 - **Steps:**
-  - [ ] Build custom lightweight `MonthGrid.tsx` (`date-fns` + Tailwind CSS, honoring `user_settings.week_starts_on`, prev/next/today controls, badges for due tasks and habit check-ins).
-  - [ ] Build right-hand `SelectedDayPanel.tsx` showing selected day's due tasks, clickable `fixed_days` habits for that date, `weekly_target` summary bar for that week, and quick-add task form prefilled with `due_date`.
-  - [ ] Wire `src/app/(app)/calendar/page.tsx` with loading, empty, error, and offline states; update `phub-docs/docs/codebase/frontend/` (and dependent links in `domain/` & `database/`) + `INDEX.md`; run `npm run verify` and `npm run build`.
+  - [x] Build custom lightweight `MonthGrid.tsx` (`date-fns` + Tailwind CSS, honoring `user_settings.week_starts_on`, prev/next/today controls, badges for due tasks and habit check-ins).
+  - [x] Build right-hand `SelectedDayPanel.tsx` showing selected day's due tasks, clickable `fixed_days` habits for that date, `weekly_target` summary bar for that week, and quick-add task form prefilled with `due_date`.
+  - [x] Wire `src/app/(app)/calendar/page.tsx` with loading, empty, error, and offline states; update `phub-docs/docs/codebase/frontend/` (and dependent links in `domain/` & `database/`) + `INDEX.md`; run `npm run verify` and `npm run build`.
 - **Device check (user):** Open `/calendar` in Desktop browser, switch months and Mon/Sun week start in Settings, check off a habit on today/past day, quick-add a task on a selected date, and verify persistence after reload.
 - **Acceptance Criteria:** Tasks and habits render on accurate local `YYYY-MM-DD` dates; check-offs and quick-added tasks persist immediately.
 

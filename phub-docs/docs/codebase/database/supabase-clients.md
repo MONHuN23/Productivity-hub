@@ -1,7 +1,7 @@
 # Supabase SSR Clients & Session Refresh
 
 - **Category:** `database`
-- **Last Updated:** 2026-12-01 — Added `backend/document-sync-api.md` (`M4.1`) to dependent modules (clients unchanged since `M0.4`).
+- **Last Updated:** 2026-12-01 — Added `frontend/calendar.md` (`M5.1`) to dependent modules (clients unchanged since `M0.4`).
 - **Verified Against:** `Task M0.4`
 
 ## Purpose
@@ -40,6 +40,7 @@ Creates typed (`Database`) Supabase clients that carry the user's session in coo
 - [frontend/auth-and-settings.md](../frontend/auth-and-settings.md) — `LoginForm`, `SignupForm`, and `SettingsForm` call `createBrowserSupabaseClient()`; `/settings` and `/auth/callback` call `createServerSupabaseClient()`.
 - [frontend/goals-and-life-areas.md](../frontend/goals-and-life-areas.md) — `src/app/(app)/goals/page.tsx` calls `createServerSupabaseClient()`; `GoalsWorkspace`, `LifeAreaModal`, `DeleteLifeAreaDialog`, `GoalModal`, and `DeleteGoalDialog` call `createBrowserSupabaseClient()`.
 - [frontend/habits.md](../frontend/habits.md) — `src/app/(app)/habits/page.tsx` calls `createServerSupabaseClient()`; `HabitsWorkspace`, `HabitModal`, and `DeleteHabitDialog` call `createBrowserSupabaseClient()`.
+- [frontend/calendar.md](../frontend/calendar.md) — `src/app/(app)/calendar/page.tsx` calls `createServerSupabaseClient()`; `CalendarWorkspace` calls `createBrowserSupabaseClient()`.
 - [frontend/tasks-and-projects.md](../frontend/tasks-and-projects.md) — `src/app/(app)/{tasks,projects,projects/[id]}/page.tsx` call `createServerSupabaseClient()`; `TasksWorkspace`, `TaskModal`, `DeleteTaskDialog`, `ProjectDetailWorkspace`, `ProjectModal`, and `DeleteProjectDialog` call `createBrowserSupabaseClient()`.
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — the proxy tests run `session.ts` (one file with a fake `@supabase/ssr`, one with the real one). The boundary test names `client.ts` as a browser module and `server.ts` / `session.ts` as server-only.
 

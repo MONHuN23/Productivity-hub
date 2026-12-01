@@ -32,6 +32,7 @@ interface TaskModalProps {
   readonly defaultProjectId?: string | null;
   readonly defaultGoalId?: string | null;
   readonly defaultMilestoneLabel?: string | null;
+  readonly defaultDueDate?: string | null;
   readonly milestoneSuggestions?: readonly string[];
   readonly onSaved: (task: TaskRecord, mode: "create" | "edit") => void;
   readonly onRequestDelete?: (task: TaskRecord) => void;
@@ -84,6 +85,7 @@ export function TaskModal({
   defaultProjectId = null,
   defaultGoalId = null,
   defaultMilestoneLabel = null,
+  defaultDueDate = null,
   milestoneSuggestions = [],
   onSaved,
   onRequestDelete,
@@ -100,7 +102,9 @@ export function TaskModal({
     mode === "edit" && initialTask ? initialTask.priority : "medium",
   );
   const [dueDate, setDueDate] = useState(() =>
-    mode === "edit" && initialTask ? (initialTask.due_date ?? "") : "",
+    mode === "edit" && initialTask
+      ? (initialTask.due_date ?? "")
+      : (defaultDueDate ?? ""),
   );
   const [goalId, setGoalId] = useState(() => {
     if (mode === "edit" && initialTask) return initialTask.goal_id ?? "";
