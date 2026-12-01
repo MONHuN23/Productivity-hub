@@ -1,7 +1,7 @@
 # ProductivityHub — Codebase Documentation Index
 
-- **Last Updated:** 2026-11-30 — Added `M3.2` document parsers & Markdown patcher (`domain/document-parsers-patcher.md`, `src/types/sync.ts`) and updated cross-references & dependency map (`12` active module docs).
-- **Codebase State:** `M3.2` document parsers & safe Markdown patcher (no `src/` caller yet) on top of `M2.3` Tasks (`/tasks`) & Projects (`/projects`, `/projects/[id]` milestone hub) on top of `M2.2` Habits (`/habits`), `M2.1` Life Areas & Goals (`/goals`), `M1.1`/`M1.2` pure domain logic & unit tests, `M0.5` auth/shell/settings, `M0.4` auth proxy/clients, `M0.3` schema, and `M0.1` scaffold (`12` active module docs). Module docs are created only when real source code for that module is implemented.
+- **Last Updated:** 2026-12-01 — Added the `M3.3` 3-way reconciliation engine (`domain/reconciler.md`) and updated cross-references & dependency map (`13` active module docs).
+- **Codebase State:** `M3.3` 3-way reconciliation engine on top of `M3.2` document parsers & safe Markdown patcher (no app caller for either yet) on top of `M2.3` Tasks (`/tasks`) & Projects (`/projects`, `/projects/[id]` milestone hub) on top of `M2.2` Habits (`/habits`), `M2.1` Life Areas & Goals (`/goals`), `M1.1`/`M1.2` pure domain logic & unit tests, `M0.5` auth/shell/settings, `M0.4` auth proxy/clients, `M0.3` schema, and `M0.1` scaffold (`13` active module docs). Module docs are created only when real source code for that module is implemented.
 - **Template & Rules:** [TEMPLATE.md](TEMPLATE.md) · [MAINTENANCE.md](MAINTENANCE.md)
 
 ---
@@ -24,7 +24,7 @@ Future module docs will be placed under `phub-docs/docs/codebase/<category>/<mod
 | :--- | :--- | :--- |
 | `frontend/` | Desktop UI shell, App Router pages, and feature components (`src/app/(auth)/*`, `src/app/(app)/*`, `src/components/*`, `src/lib/validation/*`, `src/lib/goals/*`, `src/lib/habits/*`, `src/lib/projects/*`) | 5 active docs (`app-shell.md`, `auth-and-settings.md`, `goals-and-life-areas.md`, `habits.md`, `tasks-and-projects.md`) |
 | `backend/` | Next.js API routes, the auth Proxy (formerly Middleware), and server-side request/env guards (`src/proxy.ts`, `src/lib/auth/*`, `src/lib/env.ts`, `src/lib/server-env.ts`, `src/app/api/*`) | 2 active docs (`auth-proxy.md`, `env-config.md`) |
-| `domain/` | Pure TypeScript domain & document-sync logic with zero DB/UI imports (`src/lib/domain/*`, `src/types/sync.ts`) | 2 active docs (`dates-streaks-progress.md`, `document-parsers-patcher.md`) |
+| `domain/` | Pure TypeScript domain & document-sync logic with zero DB/UI imports (`src/lib/domain/*`, `src/types/sync.ts`) | 3 active docs (`dates-streaks-progress.md`, `document-parsers-patcher.md`, `reconciler.md`) |
 | `database/` | SQL migrations, RLS policies, generated types, and Supabase client wrappers (`supabase/migrations/*`, `src/types/database.ts`, `src/lib/supabase/*`) | 2 active docs (`schema-and-rls.md`, `supabase-clients.md`) |
 | `integrations/` | Server-only AI providers (Vercel AI SDK v6 — Gemini/OpenAI) and document parsing adapters (`src/lib/ai/*`) | *No code yet* |
 | `testing/` | Vitest unit test suites, mocks, fixtures, and RLS/smoke verification scripts (`tests/*`, `vitest.config.mts`) | 1 active doc (`vitest-pipeline.md`) |
@@ -45,10 +45,11 @@ Future module docs will be placed under `phub-docs/docs/codebase/<category>/<mod
 | Habits UI & Daily Check-In (`/habits`) | `frontend` | [frontend/habits.md](frontend/habits.md) | `src/app/(app)/habits/{page,loading}.tsx`, `src/components/habits/{HabitsWorkspace,HabitCard,HabitModal,DeleteHabitDialog}.tsx`, `src/lib/validation/habits.ts`, `src/lib/habits/{sync-helpers,habit-metrics}.ts` | 2026-11-29 (`M2.2`) |
 | Tasks & Projects UI (`/tasks`, `/projects`, `/projects/[id]`) | `frontend` | [frontend/tasks-and-projects.md](frontend/tasks-and-projects.md) | `src/app/(app)/tasks/{page,loading}.tsx`, `src/app/(app)/projects/{page,loading}.tsx`, `src/app/(app)/projects/[id]/{page,loading}.tsx`, `src/components/tasks/{TasksWorkspace,TaskRow,TaskModal,DeleteTaskDialog}.tsx`, `src/components/projects/{ProjectsWorkspace,ProjectCard,ProjectModal,DeleteProjectDialog,ProjectDetailWorkspace,ProjectDocumentsPlaceholder}.tsx`, `src/lib/validation/{tasks,projects}.ts`, `src/lib/projects/project-helpers.ts` | 2026-11-29 (`M2.3`) |
 | Dates, Habit Streaks & Goal Progress | `domain` | [domain/dates-streaks-progress.md](domain/dates-streaks-progress.md) | `src/lib/domain/{dates,habit-streaks,goal-progress}.ts` | 2026-11-30 (`M3.2`) |
-| Document Parsers & Safe Markdown Patcher | `domain` | [domain/document-parsers-patcher.md](domain/document-parsers-patcher.md) | `src/lib/domain/{markdown-parser,markdown-patcher,text-pdf-parser}.ts`, `src/types/sync.ts` | 2026-11-30 (`M3.2`) |
+| Document Parsers & Safe Markdown Patcher | `domain` | [domain/document-parsers-patcher.md](domain/document-parsers-patcher.md) | `src/lib/domain/{markdown-parser,markdown-patcher,text-pdf-parser}.ts`, `src/types/sync.ts` | 2026-12-01 (`M3.3`) |
+| 3-Way Reconciliation Engine | `domain` | [domain/reconciler.md](domain/reconciler.md) | `src/lib/domain/reconciler.ts`, `src/types/sync.ts` (reconciliation types) | 2026-12-01 (`M3.3`) |
 | Database Schema, RLS & Generated Types | `database` | [database/schema-and-rls.md](database/schema-and-rls.md) | `supabase/migrations/20261129205651_initial_schema.sql`, `src/types/database.ts` | 2026-11-29 (`M2.3`) |
 | Supabase SSR Clients & Session Refresh | `database` | [database/supabase-clients.md](database/supabase-clients.md) | `src/lib/supabase/{client,server,session}.ts` | 2026-11-29 (`M2.3`) |
-| Vitest, Lint & Verify Pipeline | `testing` | [testing/vitest-pipeline.md](testing/vitest-pipeline.md) | `vitest.config.mts`, `tests/**` (smoke, spikes, `lib/` (incl. `validation/`, `goals/`, `habits/`, `projects/`), `domain/`, `unit/domain.test.ts`, `proxy*.test.ts`, `architecture/`), `eslint.config.mjs`, `.github/workflows/ci.yml`, `package.json` | 2026-11-30 (`M3.2`) |
+| Vitest, Lint & Verify Pipeline | `testing` | [testing/vitest-pipeline.md](testing/vitest-pipeline.md) | `vitest.config.mts`, `tests/**` (smoke, spikes, `lib/` (incl. `validation/`, `goals/`, `habits/`, `projects/`), `domain/`, `unit/domain.test.ts`, `proxy*.test.ts`, `architecture/`), `eslint.config.mjs`, `.github/workflows/ci.yml`, `package.json` | 2026-12-01 (`M3.3`) |
 
 ---
 
@@ -96,6 +97,8 @@ flowchart LR
     testing_vitest --> domain_core
     domain_parsers["domain/document-parsers-patcher"] --> domain_core
     testing_vitest --> domain_parsers
+    domain_reconciler["domain/reconciler"] --> domain_parsers
+    testing_vitest --> domain_reconciler
 ```
 
-Request path: `src/proxy.ts` → `updateSession()` → `getPublicEnv()` + `Database`, then into `(auth)` / `(app)` routes using `createServerSupabaseClient()` and browser forms/workspaces using `createBrowserSupabaseClient()`. `getServerEnv()` (`backend/env-config`) has no app caller until `src/lib/ai/*` (M3). `domain/dates-streaks-progress` is called by `frontend/goals-and-life-areas` (`/goals`), `frontend/habits` (`/habits`), and `frontend/tasks-and-projects` (`/tasks`, `/projects`, `/projects/[id]`). `domain/document-parsers-patcher` has no app caller yet (M3.3–M4.1 will add the reconciler, AI orchestrator and document routes).
+Request path: `src/proxy.ts` → `updateSession()` → `getPublicEnv()` + `Database`, then into `(auth)` / `(app)` routes using `createServerSupabaseClient()` and browser forms/workspaces using `createBrowserSupabaseClient()`. `getServerEnv()` (`backend/env-config`) has no app caller until `src/lib/ai/*` (M3). `domain/dates-streaks-progress` is called by `frontend/goals-and-life-areas` (`/goals`), `frontend/habits` (`/habits`), and `frontend/tasks-and-projects` (`/tasks`, `/projects`, `/projects/[id]`). `domain/document-parsers-patcher` is used by `domain/reconciler`; neither has an app caller yet (M3.4 adds the AI orchestrator, M4.1 the document routes).

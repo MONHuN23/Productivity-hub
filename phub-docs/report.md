@@ -35,7 +35,7 @@
 | `M2.3` | `/tasks` & `/projects/[id]`: task/project CRUD, `milestone_label` grouping, Goal `auto` progress roll-up. | `IMPLEMENTED_UNVERIFIED` (24 files / 287 passed, 0 failed, 0 skipped; `npm run build` OK on `gemini/m2.3-tasks-projects`) | — |
 | `M3.1` | Review and approve `phub-docs/docs/design/document-sync-design.md` (decide the open trade-offs in its §12). | `VERIFIED` | 2026-11-30 (user approval in chat) |
 | `M3.2` | Covered by M3.5 unit tests & M4.2/M5.3 live file checks. | `IMPLEMENTED_UNVERIFIED` (27 files / 341 passed, 0 failed; 49 new parser/patcher/PDF tests; `npm run build` OK; no live file check possible until M4.2) | — |
-| `M3.3` | Covered by M3.5 unit tests & M4.2/M5.3 live conflict checks. | `PENDING` | — |
+| `M3.3` | Covered by M3.5 unit tests & M4.2/M5.3 live conflict checks. | `IMPLEMENTED_UNVERIFIED` (28 files / 406 passed, 0 failed; 64 new reconciler tests + 1 purity case; no live check possible until M4.2) | — |
 | `M3.4` | Covered by M3.5 mocked tests & M4.1/M4.2 live checks. | `PENDING` | — |
 | `M3.5` | Review automated parser/patcher/reconciler/mocked-AI test pass summary. | `PENDING` | — |
 | `M4.1` | Verified via M4.2 end-to-end browser workflow (or local API smoke test). | `PENDING` | — |

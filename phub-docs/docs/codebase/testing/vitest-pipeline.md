@@ -1,7 +1,7 @@
 # Vitest, Lint & Verify Pipeline
 
 - **Category:** `testing`
-- **Last Updated:** 2026-11-30 — Added `M3.2` parser/patcher/PDF tests (`tests/domain/{markdown-parser,markdown-patcher,text-pdf-parser}.test.ts`) and widened the domain purity allowlist (27 files / 341 tests).
+- **Last Updated:** 2026-12-01 — Added `M3.3` reconciler tests (`tests/domain/reconciler.test.ts`, 64 tests) and made the purity guard expect `reconciler.ts` (28 files / 406 tests).
 - **Verified Against:** `Task M3.2`
 
 ## Purpose
@@ -33,6 +33,7 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 | `tests/proxy.real-client.test.ts` | `src/proxy.ts` with the real `@supabase/ssr` client and `fetch` stubbed to fail: logged-out redirects need no network |
 | `tests/domain/{dates,habit-streaks,goal-progress}.test.ts` | M1.1 focused checks of the trickiest rules (DST `getTodayLocal`, mid-day grace, Mon/Sun weeks, consistency denominator, goal roll-up dedupe) |
 | `tests/domain/{markdown-parser,markdown-patcher,text-pdf-parser}.test.ts` | M3.2 focused checks: normalisation/fingerprints, checkbox offsets (LF/CRLF/BOM, `*`/`1.`/`1)`/nested/blockquote), managed block append/replace/idempotency/malformed/`ph:` hints, `applyEdits` guards, progress summary, `.txt` patterns, PDF limits (in-test minimal PDF builder, no fixtures) |
+| `tests/domain/reconciler.test.ts` | M3.3 checks: §3.3 similarity (0.80 inclusive boundary, just above/below, lossless prefilter sweep, code-point Levenshtein), §3.4 pool/hint/exact/fuzzy/greedy/ambiguity, AI-vs-deterministic and AI-vs-AI dedup (whole-token evidence containment), every §6 row T0–T8 plus the 8 worked checks, `MISSING_FROM_DOC` suppression, safety invariants (no delete, risky kinds unchecked, every linked task accounted for, immutability, zero duplicates on re-sync), import purity |
 | `tests/unit/domain.test.ts` | M1.2 exhaustive domain unit suite (44 tests): IANA/fractional timezones, spring-forward & fall-back DST transitions, Mon vs. Sun week boundaries, `YYYY-MM-DD` arithmetic, `fixed_days` & `weekly_target` streaks, 7-day consistency, and `auto`/`manual` goal & project progress |
 | `tests/architecture/domain-purity.test.ts` | Static guard for Core Invariant 3: every import in `src/lib/domain/*` (type-only included) is a domain file, `@/types/sync`, or an allowed package (`date-fns`, `@date-fns/tz`, `zod`, `remark`, `remark-gfm`, `unist-util-visit`, `mdast`, `unpdf`, `node:crypto`); `src/types/sync.ts` may import only `zod` |
 | `tests/architecture/server-only-boundary.test.ts` | Static import-graph guard: no `"use client"` file, `env.ts` or `supabase/client.ts` may reach a server-only module |
@@ -60,6 +61,7 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
   - [database/supabase-clients.md](../database/supabase-clients.md) — the proxy suites run `session.ts`; the boundary test names `client.ts`, `server.ts` and `session.ts` by path.
   - [domain/dates-streaks-progress.md](../domain/dates-streaks-progress.md) — `tests/domain/*` and `tests/unit/domain.test.ts` import the three domain modules; the purity test scans `src/lib/domain/`.
   - [domain/document-parsers-patcher.md](../domain/document-parsers-patcher.md) — `tests/domain/{markdown-parser,markdown-patcher,text-pdf-parser}.test.ts` import the parsers, patcher and `src/types/sync.ts`; the purity test also scans `src/types/sync.ts`.
+  - [domain/reconciler.md](../domain/reconciler.md) — `tests/domain/reconciler.test.ts` imports `reconciler.ts`, the parser and the sync types; the purity test expects `reconciler.ts`.
 - **Key external packages / services:**
   - `remark`, `remark-gfm`, `unist-util-visit` — used by the CRLF spike test.
   - `unpdf` — exercised for real (no mock) by `text-pdf-parser.test.ts` on generated PDFs.

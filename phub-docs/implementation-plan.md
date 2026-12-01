@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-11-30 — M3.2 `IMPLEMENTED_UNVERIFIED`: `.md`/`.txt`/`.pdf` parsers, safe Markdown patcher and progress summary added (27 files / 341 tests passed).
+- **Last Updated:** 2026-12-01 — M3.3 `IMPLEMENTED_UNVERIFIED`: 3-way reconciliation engine (`reconciler.ts`) and proposal types added (28 files / 406 tests passed).
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -284,15 +284,15 @@ flowchart TD
 
 #### Task M3.3: 3-Way Reconciliation Engine (`reconciler.ts`)
 - **Priority:** P1 · **Difficulty:** 5 / 5 · **Risk:** High (deduplication accuracy, preserving user progress, and preventing silent task loss) · **Owner:** Claude · **Dependencies:** M3.2
-- **Status:** `PLANNED`
+- **Status:** `IMPLEMENTED_UNVERIFIED` — `npm run verify`: 28 files / 406 passed, 0 failed (65 new: 64 in `tests/domain/reconciler.test.ts`, 1 domain-purity case for `reconciler.ts`).
 - **Skills:** `engineering:system-design`
 - **Steps:**
-  - [ ] Define shared proposal/reconciliation types in `src/types/sync.ts`.
-  - [ ] Implement `src/lib/domain/reconciler.ts`: normalized SHA-256 fingerprint matching + lexical similarity (`0.6 * tokenJaccard + 0.4 * normalizedLevenshtein >= 0.80`) against existing project tasks.
-  - [ ] Implement exact 3-way status comparison (`last_synced_status` vs. live `tasks.status` vs. incoming status): `CREATE` (pre-checked if `confidence >= 0.75`), `COMPLETE` (pre-checked if `confidence >= 0.85`), app-ahead No-op, `CONFLICT` (unchecked by default), and `MISSING_FROM_DOC` (unchecked by default).
-  - [ ] Merge deterministic `remark` checkboxes with AI-extracted prose tasks without duplicates via `deterministic_ref_id` + fingerprint dedup.
-  - [ ] Create `phub-docs/docs/codebase/domain/` module doc for `reconciler.ts` + `src/types/sync.ts`, update bidirectional links, and update `INDEX.md`.
-  - [ ] Run `npm run verify`.
+  - [x] Define shared proposal/reconciliation types in `src/types/sync.ts`.
+  - [x] Implement `src/lib/domain/reconciler.ts`: normalized SHA-256 fingerprint matching + lexical similarity (`0.6 * tokenJaccard + 0.4 * normalizedLevenshtein >= 0.80`) against existing project tasks.
+  - [x] Implement exact 3-way status comparison (`last_synced_status` vs. live `tasks.status` vs. incoming status): `CREATE` (pre-checked if `confidence >= 0.75`), `COMPLETE` (pre-checked if `confidence >= 0.85`), app-ahead No-op, `CONFLICT` (unchecked by default), and `MISSING_FROM_DOC` (unchecked by default).
+  - [x] Merge deterministic `remark` checkboxes with AI-extracted prose tasks without duplicates via `deterministic_ref_id` + fingerprint dedup.
+  - [x] Create `phub-docs/docs/codebase/domain/` module doc for `reconciler.ts` + `src/types/sync.ts`, update bidirectional links, and update `INDEX.md`.
+  - [x] Run `npm run verify`.
 - **Device check (user):** None standalone (verified via unit tests in M3.5 and live re-uploads in M4.2/M5.3).
 - **Acceptance Criteria:** Reconciler is pure TypeScript, never emits a silent delete, leaves conflicts and missing items unchecked by default, and passes `npm run verify`.
 

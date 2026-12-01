@@ -58,6 +58,7 @@ describe("domain purity", () => {
       "markdown-parser.ts",
       "markdown-patcher.ts",
       "text-pdf-parser.ts",
+      "reconciler.ts",
     ]));
   });
 

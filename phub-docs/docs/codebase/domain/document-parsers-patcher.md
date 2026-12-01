@@ -1,18 +1,18 @@
 # Document Parsers & Safe Markdown Patcher
 
 - **Category:** `domain`
-- **Last Updated:** 2026-11-30 — Created for `M3.2`: `.md` checkbox parser, `.txt` scanner, `unpdf` extractor, `exportMarkdown` patcher, progress summary, and the shared `src/types/sync.ts` types.
+- **Last Updated:** 2026-12-01 — Added the `M3.3` reconciler as a dependent (it reuses `normalizeTitle` / `fingerprint`; `matchItems` now produces the `matches` that `exportMarkdown` takes).
 - **Verified Against:** `Task M3.2`
 
 ## Purpose
 
-Stage 1 of the document pipeline and the export side of sync, as defined by the approved contract [document-sync-design.md](../../design/document-sync-design.md) (§2, §3.1–§3.2, §4, §8.3). It turns decoded `.md` / `.txt` text into deterministic `ParsedItem`s, extracts read-only text from `.pdf`, and builds the exported `.md` (checkbox state edits + one managed block) or the `.progress.md` summary. Pure: no DB, React or Next.js imports; `node:crypto` only for SHA-256. No caller in `src/` yet (M3.3 reconciler, M3.4 orchestrator and M4.1 routes will use it).
+Stage 1 of the document pipeline and the export side of sync, as defined by the approved contract [document-sync-design.md](../../design/document-sync-design.md) (§2, §3.1–§3.2, §4, §8.3). It turns decoded `.md` / `.txt` text into deterministic `ParsedItem`s, extracts read-only text from `.pdf`, and builds the exported `.md` (checkbox state edits + one managed block) or the `.progress.md` summary. Pure: no DB, React or Next.js imports; `node:crypto` only for SHA-256. Called by the M3.3 reconciler; the M3.4 orchestrator and M4.1 routes will use it too.
 
 ## Actual File Locations
 
 | Path | Role |
 | :--- | :--- |
-| `src/types/sync.ts` | Shared plain types: `SyncStatus`, `TaskStatus`, `ParsedItem`, `SyncWarning`, `ParseResult`, `DocumentParseErrorCode`, `SyncTask`, `ItemMatch` (M3.3 extends it) |
+| `src/types/sync.ts` | Shared plain types: `SyncStatus`, `TaskStatus`, `ParsedItem`, `SyncWarning`, `ParseResult`, `DocumentParseErrorCode`, `SyncTask`, `ItemMatch` (the M3.3 reconciliation types in the same file are documented in [reconciler.md](reconciler.md)) |
 | `src/lib/domain/markdown-parser.ts` | §3.1–§3.2 title/fingerprint helpers, §4.1 remark checkbox extraction, managed-block marker lookup, `DocumentParseError` |
 | `src/lib/domain/markdown-patcher.ts` | §4.2 `exportMarkdown` + `applyEdits` integrity guards, managed block renderer, §8.3 `buildProgressSummary` |
 | `src/lib/domain/text-pdf-parser.ts` | §2 strict UTF-8 decoding, §4.3 `.txt` scanner and `unpdf` PDF extractor with size/page/low-text limits |
@@ -23,7 +23,7 @@ Stage 1 of the document pipeline and the export side of sync, as defined by the 
 - `parseMarkdown(raw)` → `ParseResult` (`origin: 'checkbox'`); throws `DocumentParseError('too_many_items')` above `MAX_ITEMS_PER_DOC` (2000).
 - `findSyncMarkers(raw)` → `{ starts, ends }` raw offsets of root-level markers; `wellFormedBlock(markers)` → `[start, end)` or `null` (`markdown-parser.ts`).
 - Constants: `SYNC_START`, `SYNC_END`, `MAX_ITEMS_PER_DOC` (`markdown-parser.ts`); `MAX_FILE_BYTES`, `MAX_PDF_PAGES`, `LOW_TEXT_CHARS_PER_PAGE`, `MIN_AI_TEXT_CHARS`, `LOW_TEXT_MESSAGE` (`text-pdf-parser.ts`).
-- `exportMarkdown({ raw, documentId, items, tasks, matches })` → updated Markdown string; throws `ManagedBlockMalformedError` (route: `409 managed_block_malformed`) or `PatchIntegrityError` (route: `500`, no body) (`markdown-patcher.ts`).
+- `exportMarkdown({ raw, documentId, items, tasks, matches })` (`matches` from `matchItems` in [reconciler.md](reconciler.md)) → updated Markdown string; throws `ManagedBlockMalformedError` (route: `409 managed_block_malformed`) or `PatchIntegrityError` (route: `500`, no body) (`markdown-patcher.ts`).
 - `applyEdits(raw, edits)`, `renderManagedBlock(tasks, eol)`, `detectEol(raw)`, `escapeMarkdownInline(s)` (`markdown-patcher.ts`).
 - `buildProgressSummary({ filename, documentId, tasks, timeZone, generatedAt, lastSyncedAt })` → `.progress.md` text, LF endings (`markdown-patcher.ts`).
 - `decodeUtf8(bytes)` (throws `invalid_encoding`), `parseText(raw)` → `ParseResult` (`origin: 'text_marker'`), `extractPdf(bytes)` → `Promise<{ rawText, pageCount, nonWhitespaceChars, warnings, skipAi }>` (`text-pdf-parser.ts`).
@@ -39,6 +39,7 @@ Stage 1 of the document pipeline and the export side of sync, as defined by the 
 
 ## Dependent Modules (What Uses This Module)
 
+- [domain/reconciler.md](reconciler.md) — `reconciler.ts` imports `normalizeTitle`, `fingerprint`, `toDisplayTitle`, `truncateCodePoints` and the code-point caps; its `matchItems` accepts `ParsedItem` / `SyncTask` directly.
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/domain/{markdown-parser,markdown-patcher,text-pdf-parser}.test.ts` and the domain purity guard (which also scans `src/types/sync.ts`).
 
 ## Important Implementation Details & Invariants
