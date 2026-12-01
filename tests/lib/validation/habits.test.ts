@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   HABIT_SCHEDULE_TYPES,
   HABIT_TITLE_MAX,
+  habitGoalLinkSchema,
   habitLogToggleSchema,
   habitSchema,
   isDuplicateKeyError,
@@ -218,6 +219,53 @@ describe("habitLogToggleSchema", () => {
         completed_date: "2026-11-29T12:00:00Z",
       }).success,
     ).toBe(false);
+  });
+});
+
+describe("habitGoalLinkSchema", () => {
+  it("accepts a valid habit_id and goal_id UUID pair and trims surrounding whitespace", () => {
+    const result = habitGoalLinkSchema.safeParse({
+      habit_id: `  ${HABIT_1}  `,
+      goal_id: `  ${GOAL_1}  `,
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data).toEqual({
+        habit_id: HABIT_1,
+        goal_id: GOAL_1,
+      });
+    }
+  });
+
+  it("rejects invalid, empty, null, or missing habit_id or goal_id", () => {
+    const badHabit = habitGoalLinkSchema.safeParse({
+      habit_id: "bad-habit",
+      goal_id: GOAL_1,
+    });
+    expect(badHabit.success).toBe(false);
+    if (!badHabit.success) {
+      expect(badHabit.error.issues[0]?.message).toBe("Select a valid habit.");
+    }
+
+    const badGoal = habitGoalLinkSchema.safeParse({
+      habit_id: HABIT_1,
+      goal_id: "bad-goal",
+    });
+    expect(badGoal.success).toBe(false);
+    if (!badGoal.success) {
+      expect(badGoal.error.issues[0]?.message).toBe("Select a valid goal.");
+    }
+
+    for (const invalid of [
+      { habit_id: null, goal_id: GOAL_1 },
+      { habit_id: HABIT_1, goal_id: null },
+      { habit_id: "", goal_id: GOAL_1 },
+      { habit_id: HABIT_1, goal_id: "" },
+      { goal_id: GOAL_1 },
+      { habit_id: HABIT_1 },
+    ]) {
+      expect(habitGoalLinkSchema.safeParse(invalid).success).toBe(false);
+    }
   });
 });
 

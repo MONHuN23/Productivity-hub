@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   Archive,
   ArchiveRestore,
@@ -229,9 +230,10 @@ export function HabitCard({
         {linkedGoals.length > 0 ? (
           <div className="flex flex-wrap items-center gap-1.5">
             {linkedGoals.map((goal) => (
-              <span
+              <Link
                 key={goal.id}
-                className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-0.5 text-xs text-foreground"
+                href={`/goals/${goal.id}`}
+                className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-0.5 text-xs text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <span
                   className="h-2 w-2 shrink-0 rounded-full border border-border"
@@ -241,7 +243,7 @@ export function HabitCard({
                   aria-hidden="true"
                 />
                 <span className="truncate">{goal.title}</span>
-              </span>
+              </Link>
             ))}
           </div>
         ) : (

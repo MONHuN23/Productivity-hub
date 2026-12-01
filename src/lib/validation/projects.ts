@@ -66,6 +66,16 @@ export const projectSchema = z.object({
 
 export type ProjectInput = z.infer<typeof projectSchema>;
 
+export const projectGoalLinkSchema = z.object({
+  project_id: z
+    .string()
+    .trim()
+    .regex(UUID_PATTERN, "Select a valid project."),
+  goal_id: optionalUuidSchema,
+});
+
+export type ProjectGoalLinkInput = z.infer<typeof projectGoalLinkSchema>;
+
 export function normalizeProjectStatus(
   value: string | null | undefined,
 ): ProjectStatus {

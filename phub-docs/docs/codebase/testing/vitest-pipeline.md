@@ -1,8 +1,8 @@
 # Vitest, Lint & Verify Pipeline
 
 - **Category:** `testing`
-- **Last Updated:** 2026-12-01 — Added `tests/lib/dashboard/dashboard-helpers.test.ts` (7 tests) + 3 new server-only boundary checks (`DashboardWorkspace`, `TodayPanel`, `ProgressOverview`) in `M5.2`; `npm run verify`: 39 files / 655 tests.
-- **Verified Against:** `Task M5.2`
+- **Last Updated:** 2026-12-01 — Added `tests/lib/goals/goal-detail-helpers.test.ts` (11 tests) and 9 link-schema validation tests in `M5.5`; `npm run verify`: 40 files / 675 tests.
+- **Verified Against:** `Task M5.5`
 
 ## Purpose
 
@@ -44,6 +44,7 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 | `tests/lib/documents/build-apply-payload.test.ts` | M4.2 payload mapping & safety defaults (11 tests): `createInitialReviewSelections` (forces `CONFLICT`/`MISSING_FROM_DOC`/`AMBIGUOUS` unchecked), `groupProposalsBySection` (6 §8.1 sections), `buildApplyPayload` validated with `ApplyPayloadSchema` across all 6 proposal kinds, inline edits, code-point caps, archived conflict guard, and `formatApplySummary` |
 | `tests/lib/documents/client-helpers.test.ts` | M4.2 client helpers (15 tests): exhaustive `ErrorCode` and `ApplyResultError` copy coverage, file size/type/name validation (≤ 10 MB), `parseDocumentApiError` (incl. `409`, `413` free-host limit, empty `500` export), offline classification, RFC 5987 `Content-Disposition` filename extraction, and timestamp/row formatting |
 | `tests/lib/dashboard/dashboard-helpers.test.ts` | M5.2 dashboard helpers (7 tests): overdue vs. due-today task selection, recently completed overdue retention, today's `fixed_days` + `weekly_target` habits, 7-day consistency averaging across measurable habits, Life Area goal grouping, active project progress stats, and empty-workspace detection |
+| `tests/lib/goals/goal-detail-helpers.test.ts` | M5.5 goal hub helpers (11 tests): `detectGoalMove` (unlinked / same goal / known and unknown source goal), project and task link partitions with move ordering and the project→task double-count guard (active + archived linked projects), project task roll-up, habit partitions (active before archived, deduped links), live linked-habit metrics, and `buildGoalDetailSnapshot` recomputing `auto` vs `manual` progress, link/unlink and check-in toggles |
 | `tests/architecture/domain-purity.test.ts` | Static guard for Core Invariant 3: every import in `src/lib/domain/*` (type-only included) is a domain file, `@/types/sync`, or an allowed package (`date-fns`, `@date-fns/tz`, `zod`, `remark`, `remark-gfm`, `unist-util-visit`, `mdast`, `unpdf`, `node:crypto`); `src/types/sync.ts` may import only `zod` |
 | `tests/architecture/server-only-boundary.test.ts` | Static import-graph guard: no `"use client"` file, `env.ts` or `supabase/client.ts` may reach a server-only module (incl. the M4.1 document handlers and `lib/documents/data.ts`) |
 | `eslint.config.mjs` | ESLint v9 flat config combining `eslint-config-next/core-web-vitals` and `typescript` |

@@ -15,6 +15,7 @@ import {
   Pencil,
   Target,
   Trash2,
+  Unlink,
 } from "lucide-react";
 
 import { compareDates, isLocalDate, type LocalDate } from "@/lib/domain/dates";
@@ -33,10 +34,13 @@ interface TaskRowProps {
   readonly today: LocalDate;
   readonly goal?: GoalOption | null;
   readonly project?: ProjectOption | null;
+  readonly showGoalLink?: boolean;
   readonly showProjectLink?: boolean;
   readonly showMilestoneBadge?: boolean;
   readonly isToggling: boolean;
   readonly onQuickToggle: (task: TaskRecord) => Promise<void>;
+  readonly onUnlink?: (task: TaskRecord) => void;
+  readonly isUnlinking?: boolean;
   readonly onEdit: (task: TaskRecord) => void;
   readonly onDelete: (task: TaskRecord) => void;
 }
@@ -86,10 +90,13 @@ export function TaskRow({
   today,
   goal,
   project,
+  showGoalLink = true,
   showProjectLink = true,
   showMilestoneBadge = true,
   isToggling,
   onQuickToggle,
+  onUnlink,
+  isUnlinking = false,
   onEdit,
   onDelete,
 }: TaskRowProps) {
@@ -217,11 +224,17 @@ export function TaskRow({
               </Link>
             ) : null}
 
-            {goal ? (
-              <span className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2 py-0.5 text-muted-foreground">
-                <Target className="h-3 w-3" aria-hidden="true" />
+            {showGoalLink && goal ? (
+              <Link
+                href={`/goals/${goal.id}`}
+                className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2 py-0.5 text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <Target
+                  className="h-3 w-3 text-muted-foreground"
+                  aria-hidden="true"
+                />
                 <span className="max-w-[180px] truncate">{goal.title}</span>
-              </span>
+              </Link>
             ) : null}
 
             {showMilestoneBadge && task.milestone_label ? (
@@ -237,6 +250,23 @@ export function TaskRow({
       </div>
 
       <div className="flex shrink-0 items-center gap-1">
+        {onUnlink ? (
+          <button
+            type="button"
+            onClick={() => onUnlink(task)}
+            disabled={isUnlinking}
+            aria-label={`Unlink task "${task.title}" from this goal`}
+            title="Unlink from this goal (keeps task)"
+            className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isUnlinking ? (
+              <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+            ) : (
+              <Unlink className="h-3 w-3" aria-hidden="true" />
+            )}
+            <span>Unlink</span>
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={() => onEdit(task)}

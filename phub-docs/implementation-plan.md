@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-12-01 — M5.3 started: RLS check and bundle-audit scripts plus the live checklist added; Claude's checks pass and the user's live checks are pending.
+- **Last Updated:** 2026-12-01 — Added Task M5.5 (Goal detail hub, Gemini; wrap-up by Claude) as `IMPLEMENTED_UNVERIFIED` with 40 files / 675 tests.
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -405,12 +405,26 @@ flowchart TD
 - **Device check (user):** Full end-to-end smoke test on the deployed Vercel Hobby URL in Desktop browser.
 - **Acceptance Criteria:** Desktop prototype runs live on Vercel Hobby at $0 hosting cost with working Auth, RLS, Life OS CRUD, Calendar, Dashboard, and AI Document Sync.
 
+#### Task M5.5: Goal Detail Hub (`/goals/[id]`) & Goal-Side Linking
+- **Priority:** P2 · **Difficulty:** 3 / 5 · **Risk:** Low–Medium (no schema change; UI-only reads/writes under RLS, but touches 8 shared components) · **Owner:** Gemini (implementation, branch `gemini/m5.5-goal-detail-hub`); Claude (integration review + wrap-up after Gemini ran out of tokens) · **Dependencies:** M2.1, M2.2, M2.3, M5.2
+- **Origin:** Promoted from the `NEEDS_INVESTIGATION` item "Goal detail hub" (see Deferred & Dropped Items) at the user's request, ahead of the M5.4 review.
+- **Status:** `IMPLEMENTED_UNVERIFIED` (`npm run verify`: 40 files / 675 passed, 0 failed; 20 new tests: 11 goal-detail helper + 9 link-schema validation; `npm run build` OK incl. `/goals/[id]`; Claude integration review History §9: no High/Critical, 1 Should fixed; awaiting user Desktop browser check)
+- **Skills:** `design:accessibility-review`
+- **Steps:**
+  - [x] Pure helpers `src/lib/goals/goal-detail-helpers.ts`: link partitions with move detection, project→task double-count guard, project task roll-up, linked-habit metrics, `buildGoalDetailSnapshot` (reusing `buildGoalProgressSummaries`).
+  - [x] Zod link schemas: `habitGoalLinkSchema`, `projectGoalLinkSchema`, `taskGoalLinkSchema`, `quickGoalTaskSchema`.
+  - [x] `/goals/[id]` page + skeleton + `GoalDetailWorkspace`: progress breakdown, status/progress controls, linked Projects / Tasks / Habits with link, move, unlink (never delete) and quick-add, habit check-ins; loading, empty, error, partial-load and offline states.
+  - [x] Cross-app links to `/goals/[id]` from the dashboard, `GoalCard` (*Open hub*), `HabitCard`, `ProjectCard`, `ProjectDetailWorkspace` and `TaskRow`; `ProjectModal` goal/life-area defaults; `TaskRow` optional *Unlink*.
+  - [x] Update `phub-docs/docs/codebase/frontend/*`, `testing/vitest-pipeline.md` and `INDEX.md`; run `npm run verify` and `npm run build`.
+- **Device check (user):** Open a goal from `/goals` (*Open hub*) and from a dashboard / habit / project / task goal chip. Link, move (from another goal) and unlink a project, a task and a habit; quick-add a task; toggle a habit check-in; confirm progress bars update and unlinked items still exist on `/projects`, `/tasks`, `/habits`. Visit `/goals/<random-uuid>` → *Goal not found*.
+- **Acceptance Criteria:** Every goal has a working hub; linking/unlinking never deletes data; progress matches `/goals`; all four view states render cleanly on Desktop.
+
 ---
 
 ### Deferred & Dropped Items (Tracked — Do Not Start in Phase 1)
 
 **`NEEDS_INVESTIGATION` (Future UX / domain polish — investigate after Phase 1 core):**
-- **Goal detail hub (`/goals/[id]`), Goal-side linking & habit roll-up UX:** `NEEDS_INVESTIGATION` — Make Goals openable into a dedicated detail page (mirroring `/projects/[id]`) showing progress breakdown and all linked Projects, Tasks, and Habits with quick-link/quick-add controls (no schema changes required); also revisit whether linked Habits should optionally factor into Goal `auto` progress (currently `7d habits: XX%` displays separately).
+- **Goal detail hub (`/goals/[id]`), Goal-side linking & habit roll-up UX:** Hub and goal-side linking **promoted to Task M5.5** (2026-12-01). Habit roll-up into Goal `auto` progress is still `NEEDS_INVESTIGATION` (the hub keeps `7d habits` separate). Original note: Make Goals openable into a dedicated detail page (mirroring `/projects/[id]`) showing progress breakdown and all linked Projects, Tasks, and Habits with quick-link/quick-add controls (no schema changes required); also revisit whether linked Habits should optionally factor into Goal `auto` progress (currently `7d habits: XX%` displays separately).
 - **Recurring tasks vs. habits UX boundary:** `NEEDS_INVESTIGATION` — Recurring tasks (`rrule-temporal`) are already `DEFERRED` to Phase 2; when designed, keep them distinct from Habits (Habits = streaks/consistency with no overdue pile-up; Recurring Tasks = due-date obligations that stay overdue until done and spawn the next occurrence).
 
 **`DEFERRED` (Phase 2+ — post-prototype backlog):**

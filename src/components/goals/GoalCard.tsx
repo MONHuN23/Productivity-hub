@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   Archive,
+  ArrowRight,
   Calendar,
   CheckCircle2,
   CircleDot,
@@ -148,7 +150,12 @@ export function GoalCard({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-1.5">
             <h3 className="text-sm font-semibold leading-snug text-foreground">
-              {goal.title}
+              <Link
+                href={`/goals/${goal.id}`}
+                className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {goal.title}
+              </Link>
             </h3>
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span
@@ -294,12 +301,22 @@ export function GoalCard({
             </button>
           </div>
 
-          {isUpdatingProgress ? (
-            <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-              <span>Saving…</span>
-            </span>
-          ) : null}
+          <div className="flex items-center gap-2.5">
+            {isUpdatingProgress ? (
+              <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                <span>Saving…</span>
+              </span>
+            ) : null}
+
+            <Link
+              href={`/goals/${goal.id}`}
+              className="inline-flex shrink-0 items-center gap-1 rounded-sm text-xs font-medium text-foreground transition-colors hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <span>Open hub</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
 
         {goal.progress_mode === "manual" ? (

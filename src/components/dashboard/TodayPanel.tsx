@@ -178,11 +178,14 @@ export function TodayPanel({
               </Link>
             ) : null}
 
-            {goalTitle ? (
-              <span className="inline-flex max-w-[160px] items-center gap-1 truncate rounded bg-muted px-1.5 py-0.5 text-[11px]">
+            {goalTitle && task.goal_id ? (
+              <Link
+                href={`/goals/${task.goal_id}`}
+                className="inline-flex max-w-[160px] items-center gap-1 truncate rounded bg-muted px-1.5 py-0.5 text-[11px] text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
                 <Target className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span className="truncate">{goalTitle}</span>
-              </span>
+              </Link>
             ) : null}
           </div>
         </div>

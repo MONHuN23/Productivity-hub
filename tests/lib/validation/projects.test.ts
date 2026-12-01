@@ -5,10 +5,12 @@ import {
   mapProjectError,
   normalizeProjectStatus,
   PROJECT_TITLE_MAX,
+  projectGoalLinkSchema,
   projectSchema,
 } from "@/lib/validation/projects";
 
 const GOAL_UUID = "11111111-1111-4111-8111-111111111111";
+const PROJECT_UUID = "22222222-2222-4222-8222-222222222222";
 const AREA_UUID = "33333333-3333-4333-8333-333333333333";
 
 describe("isValidUuid", () => {
@@ -114,6 +116,63 @@ describe("projectSchema", () => {
         target_date: null,
         goal_id: null,
         life_area_id: "invalid-area",
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe("projectGoalLinkSchema", () => {
+  it("accepts a valid link pair and allows unlinking via null, empty string, or undefined", () => {
+    const linked = projectGoalLinkSchema.safeParse({
+      project_id: `  ${PROJECT_UUID}  `,
+      goal_id: `  ${GOAL_UUID}  `,
+    });
+    expect(linked.success).toBe(true);
+    if (linked.success) {
+      expect(linked.data).toEqual({
+        project_id: PROJECT_UUID,
+        goal_id: GOAL_UUID,
+      });
+    }
+
+    for (const unlinkValue of [null, "", "   ", undefined]) {
+      const unlinked = projectGoalLinkSchema.safeParse({
+        project_id: PROJECT_UUID,
+        goal_id: unlinkValue,
+      });
+      expect(unlinked.success).toBe(true);
+      if (unlinked.success) {
+        expect(unlinked.data).toEqual({
+          project_id: PROJECT_UUID,
+          goal_id: null,
+        });
+      }
+    }
+  });
+
+  it("rejects invalid project_id or invalid goal_id", () => {
+    const badProject = projectGoalLinkSchema.safeParse({
+      project_id: "not-a-uuid",
+      goal_id: GOAL_UUID,
+    });
+    expect(badProject.success).toBe(false);
+    if (!badProject.success) {
+      expect(badProject.error.issues[0]?.message).toBe(
+        "Select a valid project.",
+      );
+    }
+
+    expect(
+      projectGoalLinkSchema.safeParse({
+        project_id: "",
+        goal_id: null,
+      }).success,
+    ).toBe(false);
+
+    expect(
+      projectGoalLinkSchema.safeParse({
+        project_id: PROJECT_UUID,
+        goal_id: "bad-goal",
       }).success,
     ).toBe(false);
   });

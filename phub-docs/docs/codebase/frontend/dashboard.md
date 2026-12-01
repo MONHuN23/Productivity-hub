@@ -1,8 +1,8 @@
 # Dashboard Overview UI (`/`)
 
 - **Category:** `frontend`
-- **Last Updated:** 2026-12-01 — Implemented the live Dashboard Overview (`/`) in `M5.2` with `TodayPanel`, `ProgressOverview`, `DashboardWorkspace`, `dashboard-helpers.ts`, and `loading.tsx`.
-- **Verified Against:** `Task M5.2`
+- **Last Updated:** 2026-12-01 — Updated `ProgressOverview` goal titles and `TodayPanel` task goal badges to link directly to `/goals/[id]` in `M5.5`.
+- **Verified Against:** `Task M5.5`
 
 ## Purpose
 
@@ -15,8 +15,8 @@ Owns the authenticated Desktop Dashboard (`/`) that surfaces overdue and due-tod
 | `src/app/(app)/page.tsx` | Server Component verifying the signed-in user and loading `user_settings`, `life_areas`, `goals`, `projects`, `tasks`, active `habits`, `habit_goals`, and `habit_logs` under RLS |
 | `src/app/(app)/loading.tsx` | Skeleton loading state matching the Dashboard Today + 3-card Progress Overview layout |
 | `src/components/dashboard/DashboardWorkspace.tsx` | Client container managing live `tasks` and `habitLogs` state, single-click RLS toggles, live progress recomputation, onboarding empty state, error Retry card, and offline detection |
-| `src/components/dashboard/TodayPanel.tsx` | Today section displaying overdue + due-today tasks (quick complete via `buildQuickToggleUpdate`) and today's `fixed_days` + `weekly_target` habits (quick check-in via `habit_logs`) |
-| `src/components/dashboard/ProgressOverview.tsx` | Three-card Desktop overview rendering Life Areas & Goals progress bars, 7-day habit consistency breakdown, and Active Projects cards linking to `/projects/[id]` |
+| `src/components/dashboard/TodayPanel.tsx` | Today section displaying overdue + due-today tasks (quick complete via `buildQuickToggleUpdate`, with project badges linking to `/projects/[id]` and goal badges linking to `/goals/[id]`) and today's `fixed_days` + `weekly_target` habits (quick check-in via `habit_logs`) |
+| `src/components/dashboard/ProgressOverview.tsx` | Three-card Desktop overview rendering Life Areas & Goals progress bars (with goal titles linking directly to `/goals/[id]`), 7-day habit consistency breakdown, and Active Projects cards linking to `/projects/[id]` (without nested links) |
 | `src/lib/dashboard/dashboard-helpers.ts` | Pure grouping, filtering, sorting, and metric roll-up helpers (`selectDashboardTodayTasks`, `selectDashboardTodayHabits`, `computeOverallHabitConsistency7d`, `buildDashboardGoalOverview`, `buildDashboardActiveProjects`, `isDashboardEmpty`) |
 
 ## Entry Points

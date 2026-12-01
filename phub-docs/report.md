@@ -1,6 +1,6 @@
 # ProductivityHub — Findings & Device Verification Report
 
-- **Last Updated:** 2026-12-01 — M5.3 automated part done (bundle audit PASS, no hosted RLS/grant drift, `B-03` logged); two-account RLS run and live AI walkthrough pending with the user.
+- **Last Updated:** 2026-12-01 — Added `M5.5` (Goal detail hub) device-check row: `IMPLEMENTED_UNVERIFIED`, review History §9.
 
 ---
 
@@ -45,3 +45,4 @@
 | `M5.2` | `/`: check empty & populated Dashboard, toggle Today task/habit, confirm metrics update. | `IMPLEMENTED_UNVERIFIED` (39 files / 655 passed, 0 failed; 7 new dashboard helper unit tests + 3 server-only boundary checks; `npm run build` OK; `AGENTS.md` §5 checklists completed on `gemini/m5.2-dashboard-overview`; no Desktop browser check yet) | — |
 | `M5.3` | Two-account RLS isolation check across all 9 tables + live `.md`/`.txt`/`.pdf` sync smoke test ([checklist](docs/verification/m5.3-security-and-live-ai-checklist.md) §2–§5). | `PENDING` (Claude part done: `npm run verify` 39 files / 655 passed, `npm run build` OK, `npm run audit:bundle` PASS (49 files, positive + negative control), hosted RLS/grants read-only drift check: none, History §6. User still to run: `npm run rls:check`, app-level cross-tenant spot check, live Gemini walkthrough; OpenAI N/A) | — |
 | `M5.4` | End-to-end smoke test on deployed Vercel Hobby URL in Desktop browser. | `PENDING` | — |
+| `M5.5` | `/goals/[id]`: open from *Open hub* and goal chips; link / move / unlink a project, task and habit; quick-add a task; toggle a check-in; progress updates; unlinked items still exist; random id → *Goal not found*. | `IMPLEMENTED_UNVERIFIED` (40 files / 675 passed, 0 failed; 20 new tests; `npm run build` OK; Claude integration review History §9: no High/Critical, 1 Should fixed (unlink guarded by current goal); no Desktop browser check yet) | — |
