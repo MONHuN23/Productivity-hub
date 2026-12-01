@@ -162,3 +162,25 @@
 - Observation (not a defect): the AI reported `line 12` for the lunch sentence, which is on line 16. AI `source_location` is informational only, and the evidence quote was verified verbatim.
 
 **Not done:** an in-browser upload by the user (the only remaining M5.3 real-world check). OpenAI not configured.
+## §9 M5.5 goal detail hub integration review (2026-12-01, Claude)
+
+> Numbered §9 because §7–§8 (M5.3 RLS matrix, B-04) already exist on `m0/foundation`. When merging, keep §7–§8 above this section.
+
+**Scope:** Gemini's uncommitted work on `gemini/m5.5-goal-detail-hub` (base `74135d3`). Gemini ran out of tokens during its own final review. Reviewed: `src/app/(app)/goals/[id]/{page,loading}.tsx`, `src/components/goals/GoalDetailWorkspace.tsx` (all DB writes and link/unlink handlers), `src/lib/goals/goal-detail-helpers.ts`, the link schemas in `src/lib/validation/{habits,projects,tasks}.ts`, and the edits to 8 shared components.
+
+**Result: no High/Critical findings. One Should item, fixed.**
+
+**Checked and ruled out:**
+- **Data isolation.** All reads and writes go through the user-JWT clients (`createServerSupabaseClient` / `createBrowserSupabaseClient`) under RLS; no service-role key. The page validates the `[id]` UUID and shows *Goal not found* for invalid, missing or another user's goals (RLS returns no row). Cross-tenant links are already blocked by the composite FKs (History §7).
+- **No destructive writes.** Unlink sets `projects.goal_id` / `tasks.goal_id` to `NULL` or deletes a single `habit_goals` link row filtered by both ids; projects, tasks and habits are never deleted from the hub (only via the existing confirm dialogs). A move from another goal is spelled out in the option text and button label before submit.
+- **Validation and states.** Every write is Zod-validated (new `*GoalLinkSchema`, `quickGoalTaskSchema`). It has an offline pre-check, per-item in-flight guards and plain-English error mapping via the existing `map*Error` helpers. Loading skeleton, empty, error, partial-load warning and offline banner are present. Duplicate habit links are tolerated (`isDuplicateKeyError`).
+- **Shared component edits.** Goal labels became `next/link` chips with visible focus rings; `TaskRow` *Unlink* has an `aria-label`; `ProjectModal` defaults are used only if the id exists in the option lists. Text renders as React text nodes only.
+- **Server-only boundary.** The boundary test discovers `"use client"` files by scanning, so `GoalDetailWorkspace` is covered automatically.
+
+**Should (fixed):** unlinking a project or task updated by `id` only. If the item had been moved to a different goal in another tab, *Unlink* here would silently detach it from that other goal. Both unlink updates now also filter `.eq("goal_id", goal.id)` with `.maybeSingle()`; 0 rows shows "…is no longer linked to this goal, so nothing was changed" and refreshes the server data (the workspace re-syncs its state from new props).
+
+**Nice (not changed):**
+1. `GoalDetailWorkspace.tsx` is ~3,250 lines; splitting it into section components (projects / tasks / habits) would ease future review.
+2. Like `/goals` and `/tasks`, the page loads all tasks and habit logs without paging, so the Supabase 1,000-row default would truncate at very large data volumes.
+
+**Verification:** `npx tsc --noEmit`, `eslint .` clean; `vitest run` 40 files / 675 passed, 0 failed (+20: 11 helper, 9 validation); `next build` OK with `/goals/[id]`. No browser check (the user owns it).

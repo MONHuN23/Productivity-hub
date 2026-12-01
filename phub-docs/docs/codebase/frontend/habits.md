@@ -1,8 +1,8 @@
 # Habits UI & Daily Check-In (`/habits`)
 
 - **Category:** `frontend`
-- **Last Updated:** 2026-11-29 — Implemented Habits CRUD, multi-goal `habit_goals` linking with safe partial-failure recovery, single-click today check-in (`habit_logs`), live streak & weekly progress display, and all 4 UI states on `/habits` in `M2.2`.
-- **Verified Against:** `Task M2.2`
+- **Last Updated:** 2026-12-01 — Updated `HabitCard` linked goal pills to navigate directly to `/goals/[id]`, added `habitGoalLinkSchema` in `src/lib/validation/habits.ts`, and added `frontend/goals-and-life-areas.md` as a dependent module for the `M5.5` Goal Detail Hub.
+- **Verified Against:** `Task M5.5`
 
 ## Purpose
 
@@ -15,10 +15,10 @@ Owns the `/habits` Desktop workspace for building and tracking daily and weekly-
 | `src/app/(app)/habits/page.tsx` | Server Component loading `user_settings`, `habits`, `habit_goals`, `habit_logs`, `goals`, and `life_areas` via `createServerSupabaseClient()` |
 | `src/app/(app)/habits/loading.tsx` | Skeleton loading state for `/habits` |
 | `src/components/habits/HabitsWorkspace.tsx` | Client Component orchestrating active/archived views, schedule & goal filters, today check-in toggles, archive/restore, and modals |
-| `src/components/habits/HabitCard.tsx` | Habit card displaying single-click today check-in toggle, schedule/rest-day badges, live streak badge, 7-day consistency, accessible weekly progress bar, and linked goal badges |
+| `src/components/habits/HabitCard.tsx` | Habit card displaying single-click today check-in toggle, schedule/rest-day badges, live streak badge, 7-day consistency, accessible weekly progress bar, and linked goal badges linking directly to `/goals/[id]` |
 | `src/components/habits/HabitModal.tsx` | Accessible Create/Edit Habit dialog with `fixed_days` / `weekly_target` schedule controls, Life-Area-grouped multi-goal checkboxes, and safe M:N link syncing |
 | `src/components/habits/DeleteHabitDialog.tsx` | Confirmation dialog explaining permanent deletion of habit, goal links, and check-in history before deleting |
-| `src/lib/validation/habits.ts` | Zod `habitSchema` (discriminated union matching DB CHECKs), `habitLogToggleSchema`, `isDuplicateKeyError()`, and `mapHabitError()` |
+| `src/lib/validation/habits.ts` | Zod `habitSchema` (discriminated union matching DB CHECKs), `habitLogToggleSchema`, `habitGoalLinkSchema`, `isDuplicateKeyError()`, and `mapHabitError()` |
 | `src/lib/habits/sync-helpers.ts` | Pure M:N link differ (`diffHabitGoalLinks`) and insert-first safe sync helper (`syncHabitGoalLinks`) with partial-failure reconciliation |
 | `src/lib/habits/habit-metrics.ts` | Pure wiring between DB rows and `src/lib/domain/{dates,habit-streaks}` (`computeHabitMetrics`, `formatHabitSchedule`, `normalizeHabitRecord`, `formatLongLocalDate`) |
 
@@ -26,7 +26,7 @@ Owns the `/habits` Desktop workspace for building and tracking daily and weekly-
 
 - `HabitsPage` (`src/app/(app)/habits/page.tsx`) — Verifies the signed-in user, computes `today` via `getTodayLocal(timezone)` (fallback `"UTC"`) and `weekStartsOn` (fallback `1`), queries user rows under RLS, and renders `<HabitsWorkspace />`.
 - `HabitsWorkspace` (`src/components/habits/HabitsWorkspace.tsx`) — Interactive `/habits` client workspace performing validated browser Supabase mutations and refreshing server state via `router.refresh()`.
-- `habitSchema`, `habitLogToggleSchema`, `mapHabitError` (`src/lib/validation/habits.ts`) — Pure Habit validation and safe error copy.
+- `habitSchema`, `habitLogToggleSchema`, `habitGoalLinkSchema`, `mapHabitError` (`src/lib/validation/habits.ts`) — Pure Habit validation, goal-link validation, and safe error copy.
 - `diffHabitGoalLinks`, `syncHabitGoalLinks` (`src/lib/habits/sync-helpers.ts`) — Pure M:N `habit_goals` diffing and insert-then-delete recovery flow.
 - `computeHabitMetrics`, `formatHabitSchedule`, `formatLongLocalDate` (`src/lib/habits/habit-metrics.ts`) — Live streak, weekly counter, and UTC-safe date formatting.
 
@@ -45,6 +45,7 @@ Owns the `/habits` Desktop workspace for building and tracking daily and weekly-
 
 ## Dependent Modules (What Uses This Module)
 
+- [frontend/goals-and-life-areas.md](goals-and-life-areas.md) — `/goals/[id]` (`GoalDetailPage`, `GoalDetailWorkspace`, `goal-detail-helpers.ts`) reuses `HabitModal`, `DeleteHabitDialog`, `habitGoalLinkSchema`, `habitLogToggleSchema`, `isDuplicateKeyError`, `mapHabitError`, `computeHabitMetrics`, and `normalizeHabitRecord`.
 - [frontend/calendar.md](calendar.md) — `/calendar` reuses `HabitRecord`/`HabitLogRecord`, `normalizeHabitRecord`, `formatHabitSchedule`, `formatLongLocalDate`, `habitLogToggleSchema`, `isDuplicateKeyError`, and `mapHabitError` for date-based check-ins.
 - [frontend/dashboard.md](dashboard.md) — `/` (`DashboardPage`, `DashboardWorkspace`, `dashboard-helpers.ts`) reuses `computeHabitMetrics`, `toHabitSchedule`, `normalizeHabitRecord`, `formatLongLocalDate`, `habitLogToggleSchema`, `isDuplicateKeyError`, and `mapHabitError`.
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/lib/validation/habits.test.ts`, `tests/lib/habits/sync-helpers.test.ts`, and `tests/lib/habits/habit-metrics.test.ts` test validation, M:N sync recovery, and streak/weekly metrics; `tests/architecture/server-only-boundary.test.ts` verifies all 4 `"use client"` components cannot reach server-only modules.

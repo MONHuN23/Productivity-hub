@@ -110,6 +110,13 @@ export const habitLogToggleSchema = z.object({
 
 export type HabitLogToggleInput = z.infer<typeof habitLogToggleSchema>;
 
+export const habitGoalLinkSchema = z.object({
+  habit_id: z.string().trim().regex(UUID_PATTERN, "Select a valid habit."),
+  goal_id: z.string().trim().regex(UUID_PATTERN, "Select a valid goal."),
+});
+
+export type HabitGoalLinkInput = z.infer<typeof habitGoalLinkSchema>;
+
 export function normalizeHabitScheduleType(
   value: string | null | undefined,
 ): HabitScheduleType {

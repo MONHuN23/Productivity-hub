@@ -155,12 +155,13 @@ export function ProgressOverview({
                           {group.goals.map(({ goal, summary }) => (
                             <li key={goal.id} className="space-y-1">
                               <div className="flex items-center justify-between gap-2 text-xs">
-                                <span
-                                  className="truncate text-foreground"
+                                <Link
+                                  href={`/goals/${goal.id}`}
+                                  className="truncate text-foreground transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                                   title={goal.title}
                                 >
                                   {goal.title}
-                                </span>
+                                </Link>
                                 <span className="shrink-0 font-medium tabular-nums text-muted-foreground">
                                   {summary.percent}%
                                 </span>

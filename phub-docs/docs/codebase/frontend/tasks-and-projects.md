@@ -1,8 +1,8 @@
 # Tasks & Projects UI (`/tasks`, `/projects`, `/projects/[id]`)
 
 - **Category:** `frontend`
-- **Last Updated:** 2026-12-01 — Replaced `ProjectDocumentsPlaceholder` with `DocumentSyncPanel` (`frontend/document-sync-ui.md`) on `/projects/[id]`, passed `timezone` from `ProjectDetailPage`, and added client task refresh after document sync apply in `M4.2` (and `TaskModal` gained an optional `defaultDueDate` prop for `/calendar` in `M5.1`).
-- **Verified Against:** `Task M4.2`
+- **Last Updated:** 2026-12-01 — Added `ProjectModal` `defaultGoalId`/`defaultLifeAreaId`, `TaskRow` `showGoalLink`/`onUnlink` + `/goals/[id]` badge link, `ProjectCard` & `ProjectDetailWorkspace` `/goals/[id]` badge links, `projectGoalLinkSchema`, `taskGoalLinkSchema`, and `quickGoalTaskSchema` for the `M5.5` Goal Detail Hub.
+- **Verified Against:** `Task M5.5`
 
 ## Purpose
 
@@ -15,20 +15,20 @@ Owns the `/tasks`, `/projects`, and `/projects/[id]` Desktop workspaces backed b
 | `src/app/(app)/tasks/page.tsx` | Server Component loading `user_settings`, `tasks`, `goals`, and `projects` under RLS and computing `today` via `getTodayLocal(timezone)` |
 | `src/app/(app)/tasks/loading.tsx` | Skeleton loading state for `/tasks` |
 | `src/components/tasks/TasksWorkspace.tsx` | Client workspace with status/priority/goal/project filters, quick status toggle (`completed_at`), and task CRUD modals |
-| `src/components/tasks/TaskRow.tsx` | Reusable task row displaying quick toggle, status/priority/due-date badges, linked Goal/Project/Milestone chips, and edit/delete actions |
+| `src/components/tasks/TaskRow.tsx` | Reusable task row displaying quick toggle, status/priority/due-date badges, linked Goal (`/goals/[id]`, gated by optional `showGoalLink`), Project (`/projects/[id]`), and Milestone chips, optional non-destructive `onUnlink` action, and edit/delete actions |
 | `src/components/tasks/TaskModal.tsx` | Accessible Create/Edit Task dialog reusing `ModalDialog` with Zod validation, optional goal/project links, and milestone suggestions |
 | `src/components/tasks/DeleteTaskDialog.tsx` | Confirmation dialog (*Delete Task*) removing a task under RLS |
 | `src/app/(app)/projects/page.tsx` | Server Component loading `user_settings`, `projects`, project-linked `tasks`, `goals`, and `life_areas` under RLS |
 | `src/app/(app)/projects/loading.tsx` | Skeleton loading state for `/projects` |
 | `src/components/projects/ProjectsWorkspace.tsx` | Client workspace with status, life area, and goal filters, project cards, and CRUD modals |
-| `src/components/projects/ProjectCard.tsx` | Project card linking to `/projects/[id]` with status, life area, goal, target date, and accessible completion progress bar |
-| `src/components/projects/ProjectModal.tsx` | Accessible Create/Edit Project dialog reusing `ModalDialog` with Zod validation and optional goal/life-area links |
+| `src/components/projects/ProjectCard.tsx` | Project card linking to `/projects/[id]` (and linked goal badge to `/goals/[id]`) with status, life area, goal, target date, and accessible completion progress bar |
+| `src/components/projects/ProjectModal.tsx` | Accessible Create/Edit Project dialog reusing `ModalDialog` with Zod validation and optional goal/life-area links (plus optional `defaultGoalId`/`defaultLifeAreaId` create-mode defaults) |
 | `src/components/projects/DeleteProjectDialog.tsx` | Confirmation dialog (*Delete Project*) explaining `tasks.project_id` set-null unlink and `project_documents` cascade delete |
 | `src/app/(app)/projects/[id]/page.tsx` | Dynamic Server Component validating `id` UUID, loading the project, its tasks, goals, projects, life areas, and `timezone`, or rendering a safe not-found state |
 | `src/app/(app)/projects/[id]/loading.tsx` | Skeleton loading state for `/projects/[id]` |
-| `src/components/projects/ProjectDetailWorkspace.tsx` | Client hub displaying project completion bar, inline quick-add task bar, milestone-grouped task sections (+ `Ungrouped`), and `DocumentSyncPanel` |
-| `src/lib/validation/tasks.ts` | Zod `taskSchema` & `quickProjectTaskSchema`, status/priority normalizers, `resolveTaskCompletedAt()`, `buildQuickToggleUpdate()`, and `mapTaskError()` |
-| `src/lib/validation/projects.ts` | Zod `projectSchema`, `isValidUuid()`, `optionalUuidSchema`, `normalizeProjectStatus()`, and `mapProjectError()` |
+| `src/components/projects/ProjectDetailWorkspace.tsx` | Client hub displaying project completion bar, linked goal badge (`/goals/[id]`), inline quick-add task bar, milestone-grouped task sections (+ `Ungrouped`), and `DocumentSyncPanel` |
+| `src/lib/validation/tasks.ts` | Zod `taskSchema`, `quickProjectTaskSchema`, `quickGoalTaskSchema`, & `taskGoalLinkSchema`, status/priority normalizers, `resolveTaskCompletedAt()`, `buildQuickToggleUpdate()`, and `mapTaskError()` |
+| `src/lib/validation/projects.ts` | Zod `projectSchema` & `projectGoalLinkSchema`, `isValidUuid()`, `optionalUuidSchema`, `normalizeProjectStatus()`, and `mapProjectError()` |
 | `src/lib/projects/project-helpers.ts` | Pure row normalizers, `sortTasks()`, `sortProjects()`, `filterTasks()`, `computeProjectCompletionStats()`, `buildProjectCompletionMap()`, `groupTasksByMilestone()`, and `extractMilestoneLabels()` |
 
 ## Entry Points
@@ -36,8 +36,8 @@ Owns the `/tasks`, `/projects`, and `/projects/[id]` Desktop workspaces backed b
 - `TasksPage` (`src/app/(app)/tasks/page.tsx`) — Verifies the signed-in user, computes local `today`, fetches tasks and link options, and renders `<TasksWorkspace />`.
 - `ProjectsPage` (`src/app/(app)/projects/page.tsx`) — Verifies the signed-in user, computes local `today` and per-project completion stats, and renders `<ProjectsWorkspace />`.
 - `ProjectDetailPage` (`src/app/(app)/projects/[id]/page.tsx`) — Awaits `params`, validates `isValidUuid(id)`, loads the project and its tasks under RLS, and renders `<ProjectDetailWorkspace />` or a clean not-found card.
-- `taskSchema`, `quickProjectTaskSchema`, `resolveTaskCompletedAt`, `buildQuickToggleUpdate`, `mapTaskError` (`src/lib/validation/tasks.ts`) — Pure task validation, completion timestamp transitions, and safe error mapping.
-- `projectSchema`, `isValidUuid`, `mapProjectError` (`src/lib/validation/projects.ts`) — Pure project validation, route UUID guard, and safe error mapping.
+- `taskSchema`, `quickProjectTaskSchema`, `quickGoalTaskSchema`, `taskGoalLinkSchema`, `resolveTaskCompletedAt`, `buildQuickToggleUpdate`, `mapTaskError` (`src/lib/validation/tasks.ts`) — Pure task validation, goal-link/quick-add validation, completion timestamp transitions, and safe error mapping.
+- `projectSchema`, `projectGoalLinkSchema`, `isValidUuid`, `mapProjectError` (`src/lib/validation/projects.ts`) — Pure project validation, goal-link validation, route UUID guard, and safe error mapping.
 - `computeProjectCompletionStats`, `buildProjectCompletionMap`, `groupTasksByMilestone`, `filterTasks` (`src/lib/projects/project-helpers.ts`) — Pure wiring between DB rows and `getProjectCompletion`.
 
 ## Dependencies (What This Module Uses)
@@ -56,6 +56,7 @@ Owns the `/tasks`, `/projects`, and `/projects/[id]` Desktop workspaces backed b
 
 ## Dependent Modules (What Uses This Module)
 
+- [frontend/goals-and-life-areas.md](goals-and-life-areas.md) — `/goals/[id]` (`GoalDetailPage`, `GoalDetailWorkspace`, `goal-detail-helpers.ts`) reuses `ProjectModal`, `DeleteProjectDialog`, `TaskModal`, `TaskRow`, `DeleteTaskDialog`, `isValidUuid`, `projectGoalLinkSchema`, `taskGoalLinkSchema`, `quickGoalTaskSchema`, `buildQuickToggleUpdate`, `mapProjectError`, `mapTaskError`, and `src/lib/projects/project-helpers.ts`.
 - [frontend/calendar.md](calendar.md) — `/calendar` reuses `TaskModal` (optional `defaultDueDate` prop added in `M5.1`), `taskSchema`, `buildQuickToggleUpdate`, `mapTaskError`, `sortTasks`, and the task/goal/project normalizers.
 - [frontend/dashboard.md](dashboard.md) — `/` (`DashboardPage`, `DashboardWorkspace`, `dashboard-helpers.ts`) reuses `computeProjectCompletionStats`, `sortProjects`, `normalizeProjectRecord`, `normalizeTaskRecord`, `buildQuickToggleUpdate`, and `mapTaskError`.
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/lib/validation/{tasks,projects}.test.ts` and `tests/lib/projects/project-helpers.test.ts` test validation, `completed_at` toggle rules, milestone grouping, and goal roll-up consistency; `tests/architecture/server-only-boundary.test.ts` verifies all 9 `"use client"` components cannot reach server-only modules.

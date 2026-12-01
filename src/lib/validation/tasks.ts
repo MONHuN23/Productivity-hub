@@ -97,6 +97,34 @@ export const quickProjectTaskSchema = z.object({
 
 export type QuickProjectTaskInput = z.infer<typeof quickProjectTaskSchema>;
 
+export const taskGoalLinkSchema = z.object({
+  task_id: z.string().trim().regex(UUID_PATTERN, "Select a valid task."),
+  goal_id: optionalUuidSchema,
+});
+
+export type TaskGoalLinkInput = z.infer<typeof taskGoalLinkSchema>;
+
+export const quickGoalTaskSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(1, "Enter a task title.")
+    .max(
+      TASK_TITLE_MAX,
+      `Task title must be ${TASK_TITLE_MAX} characters or fewer.`,
+    ),
+  priority: z.enum(TASK_PRIORITIES, {
+    error: "Choose a valid task priority.",
+  }),
+  due_date: taskDueDateSchema,
+  goal_id: z
+    .string()
+    .trim()
+    .regex(UUID_PATTERN, "Select a valid goal for this task."),
+});
+
+export type QuickGoalTaskInput = z.infer<typeof quickGoalTaskSchema>;
+
 export function normalizeTaskStatus(
   value: string | null | undefined,
 ): TaskStatus {

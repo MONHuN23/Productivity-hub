@@ -458,7 +458,7 @@ export function ProjectDetailWorkspace({
 
               {linkedGoal ? (
                 <Link
-                  href="/goals"
+                  href={`/goals/${linkedGoal.id}`}
                   className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <Target className="h-3 w-3" aria-hidden="true" />

@@ -126,10 +126,13 @@ export function ProjectCard({
               ) : null}
 
               {goal ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2 py-0.5 text-muted-foreground">
+                <Link
+                  href={`/goals/${goal.id}`}
+                  className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2 py-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
                   <Target className="h-3 w-3" aria-hidden="true" />
                   <span className="max-w-[180px] truncate">{goal.title}</span>
-                </span>
+                </Link>
               ) : null}
 
               {hasValidTarget && project.target_date ? (

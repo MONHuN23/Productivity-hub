@@ -26,6 +26,8 @@ interface ProjectModalProps {
   readonly goals: readonly GoalOption[];
   readonly lifeAreas: readonly LifeAreaOption[];
   readonly initialProject?: ProjectRecord | null;
+  readonly defaultGoalId?: string | null;
+  readonly defaultLifeAreaId?: string | null;
   readonly onSaved: (project: ProjectRecord, mode: "create" | "edit") => void;
   readonly onRequestDelete?: (project: ProjectRecord) => void;
 }
@@ -62,6 +64,8 @@ export function ProjectModal({
   goals,
   lifeAreas,
   initialProject,
+  defaultGoalId = null,
+  defaultLifeAreaId = null,
   onSaved,
   onRequestDelete,
 }: ProjectModalProps) {
@@ -78,14 +82,36 @@ export function ProjectModal({
       ? (initialProject.target_date ?? "")
       : "",
   );
-  const [goalId, setGoalId] = useState(() =>
-    mode === "edit" && initialProject ? (initialProject.goal_id ?? "") : "",
-  );
-  const [lifeAreaId, setLifeAreaId] = useState(() =>
-    mode === "edit" && initialProject
-      ? (initialProject.life_area_id ?? "")
-      : "",
-  );
+  const [goalId, setGoalId] = useState(() => {
+    if (mode === "edit" && initialProject) {
+      return initialProject.goal_id ?? "";
+    }
+    if (defaultGoalId && goals.some((goal) => goal.id === defaultGoalId)) {
+      return defaultGoalId;
+    }
+    return "";
+  });
+  const [lifeAreaId, setLifeAreaId] = useState(() => {
+    if (mode === "edit" && initialProject) {
+      return initialProject.life_area_id ?? "";
+    }
+    if (
+      defaultLifeAreaId &&
+      lifeAreas.some((area) => area.id === defaultLifeAreaId)
+    ) {
+      return defaultLifeAreaId;
+    }
+    if (defaultGoalId) {
+      const selectedGoal = goals.find((goal) => goal.id === defaultGoalId);
+      if (
+        selectedGoal &&
+        lifeAreas.some((area) => area.id === selectedGoal.life_area_id)
+      ) {
+        return selectedGoal.life_area_id;
+      }
+    }
+    return "";
+  });
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitError, setSubmitError] = useState<SubmitError>(null);
   const [isSaving, setIsSaving] = useState(false);
