@@ -1,6 +1,6 @@
 # ProductivityHub — Findings & Device Verification Report
 
-- **Last Updated:** 2026-11-29 — M2.3 implemented (`/tasks` CRUD & filters, `/projects` list & `/projects/[id]` milestone hub; 24 files / 287 passed, `npm run build` OK) on branch `gemini/m2.3-tasks-projects`; awaiting user Desktop browser check.
+- **Last Updated:** 2026-12-01 — M3.5 `IMPLEMENTED_UNVERIFIED` (33 files / 525 passed, 0 failed, 0 skipped; 80 new document-pipeline tests on `gemini/m3.5-document-pipeline-tests`); awaiting user coverage summary confirmation.
 
 ---
 
@@ -37,7 +37,7 @@
 | `M3.2` | Covered by M3.5 unit tests & M4.2/M5.3 live file checks. | `IMPLEMENTED_UNVERIFIED` (27 files / 341 passed, 0 failed; 49 new parser/patcher/PDF tests; `npm run build` OK; no live file check possible until M4.2) | — |
 | `M3.3` | Covered by M3.5 unit tests & M4.2/M5.3 live conflict checks. | `IMPLEMENTED_UNVERIFIED` (28 files / 406 passed, 0 failed; 64 new reconciler tests + 1 purity case; no live check possible until M4.2) | — |
 | `M3.4` | Covered by M3.5 mocked tests & M4.1/M4.2 live checks. | `IMPLEMENTED_UNVERIFIED` (30 files / 445 passed, 0 failed; 39 new offline tests with a mocked model; security review History §3: no findings; no live AI check possible until M4.1) | — |
-| `M3.5` | Review automated parser/patcher/reconciler/mocked-AI test pass summary. | `PENDING` | — |
+| `M3.5` | Review automated parser/patcher/reconciler/mocked-AI test pass summary. | `IMPLEMENTED_UNVERIFIED` (33 files / 525 passed, 0 failed, 0 skipped; 80 new offline tests across `tests/unit/{parsers-patcher,reconciler,analyze-document}.test.ts` on `gemini/m3.5-document-pipeline-tests`) | — |
 | `M4.1` | Verified via M4.2 end-to-end browser workflow (or local API smoke test). | `PENDING` | — |
 | `M4.2` | Upload `.md` → review/apply → unchanged re-upload (0 AI calls) → conflict (*Keep App*) & missing (*Keep Detached*) → export patched `.md` (prose intact) + read-only `.pdf` report. | `PENDING` | — |
 | `M5.1` | `/calendar`: switch months & Mon/Sun week start, toggle habits, quick-add task, reload persistence. | `PENDING` | — |

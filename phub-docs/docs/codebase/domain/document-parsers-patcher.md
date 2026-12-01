@@ -41,7 +41,7 @@ Stage 1 of the document pipeline and the export side of sync, as defined by the 
 
 - [domain/reconciler.md](reconciler.md) — `reconciler.ts` imports `normalizeTitle`, `fingerprint`, `toDisplayTitle`, `truncateCodePoints` and the code-point caps; its `matchItems` accepts `ParsedItem` / `SyncTask` directly.
 - [integrations/ai-document-analysis.md](../integrations/ai-document-analysis.md) — `analyze-document.ts` calls `contentHash`, `parseMarkdown`, `decodeUtf8`, `parseText` and `extractPdf`, and rethrows `DocumentParseError`.
-- [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/domain/{markdown-parser,markdown-patcher,text-pdf-parser}.test.ts` and the domain purity guard (which also scans `src/types/sync.ts`).
+- [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/domain/{markdown-parser,markdown-patcher,text-pdf-parser}.test.ts`, `tests/unit/parsers-patcher.test.ts` (M3.5), and the domain purity guard (which also scans `src/types/sync.ts`).
 
 ## Important Implementation Details & Invariants
 

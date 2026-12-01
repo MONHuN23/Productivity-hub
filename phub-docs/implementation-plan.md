@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-12-01 — M3.4 `IMPLEMENTED_UNVERIFIED`: server-only AI provider factory and Stage 0→3 document-analysis orchestrator added (30 files / 445 tests passed).
+- **Last Updated:** 2026-12-01 — M3.5 `IMPLEMENTED_UNVERIFIED`: added offline document pipeline unit test suites (`tests/unit/{parsers-patcher,reconciler,analyze-document}.test.ts`, 80 new tests; `npm run verify` 33 files / 525 passed, 0 failed, 0 skipped) on branch `gemini/m3.5-document-pipeline-tests`.
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -312,14 +312,14 @@ flowchart TD
 
 #### Task M3.5: Document Pipeline Unit Tests (Parsers, Patcher, Reconciler & Mocked AI)
 - **Priority:** P1 · **Difficulty:** 3 / 5 · **Risk:** Low (offline Vitest suite with mocked AI provider) · **Owner:** Gemini · **Dependencies:** M3.4
-- **Status:** `PLANNED`
+- **Status:** `IMPLEMENTED_UNVERIFIED` — 33 files / 525 passed, 0 failed, 0 skipped (80 new tests across `tests/unit/{parsers-patcher,reconciler,analyze-document}.test.ts` on `gemini/m3.5-document-pipeline-tests`); awaiting user coverage summary confirmation.
 - **Skills:** `engineering:testing-strategy`
 - **Steps:**
-  - [ ] Add `tests/unit/parsers-patcher.test.ts`: checkbox extraction, LF and CRLF prose byte-preservation during offset patching, idempotent managed sync block re-exports, TXT scanning, and PDF > 10 MB / > 50 pages / scanned-PDF warnings.
-  - [ ] Add `tests/unit/reconciler.test.ts`: exact fingerprint match, reworded fuzzy match (≥ 0.80 vs. < 0.80), zero duplicates on re-sync, app-ahead preservation, `CONFLICT` & ambiguous flagging (unchecked), and `MISSING_FROM_DOC` safety (unchecked).
-  - [ ] Add `tests/unit/analyze-document.test.ts`: mocked Gemini & OpenAI providers, unchanged SHA-256 short-circuit (0 AI calls), and graceful `.md` degradation on simulated AI 429/500 error.
-  - [ ] Update `phub-docs/docs/codebase/testing/` module doc + `INDEX.md`.
-  - [ ] Run `npm run verify` and report exact test counts.
+  - [x] Add `tests/unit/parsers-patcher.test.ts`: checkbox extraction, LF and CRLF prose byte-preservation during offset patching, idempotent managed sync block re-exports, TXT scanning, and PDF > 10 MB / > 50 pages / scanned-PDF warnings.
+  - [x] Add `tests/unit/reconciler.test.ts`: exact fingerprint match, reworded fuzzy match (≥ 0.80 vs. < 0.80), zero duplicates on re-sync, app-ahead preservation, `CONFLICT` & ambiguous flagging (unchecked), and `MISSING_FROM_DOC` safety (unchecked).
+  - [x] Add `tests/unit/analyze-document.test.ts`: mocked Gemini & OpenAI providers, unchanged SHA-256 short-circuit (0 AI calls), and graceful `.md` degradation on simulated AI 429/500 error.
+  - [x] Update `phub-docs/docs/codebase/testing/` module doc + `INDEX.md`.
+  - [x] Run `npm run verify` and report exact test counts.
 - **Device check (user):** Confirm test suite coverage summary (pure offline unit tests).
 - **Acceptance Criteria:** All parser, patcher, reconciler, and mocked AI pipeline tests pass offline under `npm run verify`.
 
