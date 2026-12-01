@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-12-01 — Merged M5.5 (Goal detail hub, Gemini + Claude wrap-up) into `m0/foundation` on top of the M5.3 `B-04` fix: `npm run verify` 40 files / 682 passed, `npm run build` OK.
+- **Last Updated:** 2026-12-02 — Started M5.4: build/config checks passed (`npm run verify` 40 files / 682 passed, `npm run build` OK, `npm run audit:bundle` PASS) and the Vercel deploy + live smoke checklist is ready for the user.
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -394,12 +394,12 @@ flowchart TD
 
 #### Task M5.4: Vercel Hobby Deployment & Desktop Prototype Sign-Off
 - **Priority:** P1 · **Difficulty:** 2 / 5 · **Risk:** Medium (hosted env configuration and serverless runtime behavior) · **Owner:** Claude + User · **Dependencies:** M5.3
-- **Status:** `PLANNED`
+- **Status:** `IN_PROGRESS — Claude + User, branch m0/foundation` (Claude part done 2026-12-02: `npm run verify` 40 files / 682 passed, `npm run build` OK, `npm run audit:bundle` PASS; deploy guide + smoke checklist in [m5.4-vercel-deploy-and-smoke-checklist.md](docs/verification/m5.4-vercel-deploy-and-smoke-checklist.md); waiting for your push OK, Vercel/Supabase dashboard steps and live smoke test)
 - **Skills:** `security-review`
 - **Steps:**
-  - [ ] Verify Next.js production build settings (`maxDuration` for `/api/documents/analyze`, clean `.env.local.example`, Supabase redirect URLs checklist).
-  - [ ] **User:** Connect GitHub repo to **Vercel Hobby ($0)**, add env vars (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `AI_DEFAULT_PROVIDER=gemini`, `GEMINI_API_KEY`, `GEMINI_MODEL_ID`, optional OpenAI vars), and trigger deployment.
-  - [ ] **User:** Smoke-test the deployed Vercel URL in Desktop Chrome/Edge (login, CRUD, live `.md` & `.pdf` sync, calendar, dashboard).
+  - [x] Verify Next.js production build settings (`maxDuration` for `/api/documents/analyze`, clean `.env.local.example`, Supabase redirect URLs checklist). `maxDuration = 60` (45 s AI timeout) fits Hobby; no code or config change needed. Function region `fra1` recommended (Supabase is `eu-central-1`).
+  - [ ] **User:** Push `m0/foundation`, connect GitHub repo to **Vercel Hobby ($0)**, add env vars (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `AI_DEFAULT_PROVIDER=gemini`, `GEMINI_API_KEY`; OpenAI optional and not configured; no `GEMINI_MODEL_ID` env var — the model id is a constant in `src/lib/ai/provider.ts`), set the Supabase Auth URLs, and trigger deployment.
+  - [ ] **User:** Smoke-test the deployed Vercel URL in Desktop Chrome/Edge (login, CRUD, live `.md` & `.pdf` sync, calendar, dashboard, `/goals/[id]`) per the checklist §5.
   - [ ] Review all `NEEDS_INVESTIGATION` items (Goal detail hub `/goals/[id]`, Goal-side linking/habit roll-up UX, recurring tasks vs. habits) and decide which become Phase 2 tasks.
   - [ ] Update `phub-docs/context.md` §6 with live prototype status.
 - **Device check (user):** Full end-to-end smoke test on the deployed Vercel Hobby URL in Desktop browser.
@@ -424,6 +424,7 @@ flowchart TD
 ### Deferred & Dropped Items (Tracked — Do Not Start in Phase 1)
 
 **`NEEDS_INVESTIGATION` (Future UX / domain polish — investigate after Phase 1 core):**
+- **M5.4 review proposal (2026-12-02, awaiting user decision):** (1) *Habit roll-up* → becomes a `DEFERRED` Phase 2 task, decided after 1–2 weeks of daily use: if the separate `7d habits` line feels enough, drop it; if not, add an opt-in per-goal habit weight (`goals` column → migration + `goal-progress.ts` change; Claude-owned). (2) *Recurring tasks vs. habits* → no separate task: fold the boundary rule below into the existing `DEFERRED` recurring-tasks (`rrule-temporal`) item and close this entry.
 - **Goal detail hub (`/goals/[id]`), Goal-side linking & habit roll-up UX:** Hub and goal-side linking **promoted to Task M5.5** (2026-12-01). Habit roll-up into Goal `auto` progress is still `NEEDS_INVESTIGATION` (the hub keeps `7d habits` separate). Original note: Make Goals openable into a dedicated detail page (mirroring `/projects/[id]`) showing progress breakdown and all linked Projects, Tasks, and Habits with quick-link/quick-add controls (no schema changes required); also revisit whether linked Habits should optionally factor into Goal `auto` progress (currently `7d habits: XX%` displays separately).
 - **Recurring tasks vs. habits UX boundary:** `NEEDS_INVESTIGATION` — Recurring tasks (`rrule-temporal`) are already `DEFERRED` to Phase 2; when designed, keep them distinct from Habits (Habits = streaks/consistency with no overdue pile-up; Recurring Tasks = due-date obligations that stay overdue until done and spawn the next occurrence).
 
