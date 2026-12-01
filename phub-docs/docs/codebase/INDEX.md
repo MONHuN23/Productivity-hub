@@ -1,7 +1,7 @@
 # ProductivityHub — Codebase Documentation Index
 
-- **Last Updated:** 2026-12-01 — Merged `M4.2` and `M5.1`: added `frontend/document-sync-ui.md` (Project Documents Panel & Diff Review Modal on `/projects/[id]`) and `frontend/calendar.md` (`/calendar`) plus dependent links (`17` active module docs).
-- **Codebase State:** `M5.1` desktop `/calendar` (month grid, selected-day panel) and `M4.2` Project Documents Panel & Diff Review Modal UI on `/projects/[id]` (calling the `M4.1` document sync API routes `/api/documents/analyze`, `/apply`, `/[id]/export`) (merged: 38 files / 645 tests) on top of `M3.5` offline document-pipeline unit test suites, `M3.4` server-only AI provider & Stage 0→3 document-analysis orchestrator, `M3.3` 3-way reconciliation engine, `M3.2` document parsers & safe Markdown patcher, `M2.3` Tasks (`/tasks`) & Projects (`/projects`, `/projects/[id]` milestone hub), `M2.2` Habits (`/habits`), `M2.1` Life Areas & Goals (`/goals`), `M1.1`/`M1.2` pure domain logic & unit tests, `M0.5` auth/shell/settings, `M0.4` auth proxy/clients, `M0.3` schema, and `M0.1` scaffold (`17` active module docs). Module docs are created only when real source code for that module is implemented.
+- **Last Updated:** 2026-12-01 — Added `frontend/dashboard.md` for the `M5.2` Dashboard Overview (`/`) (`TodayPanel`, `ProgressOverview`, `DashboardWorkspace`, `dashboard-helpers.ts`) and updated dependent links (`18` active module docs).
+- **Codebase State:** `M5.2` Dashboard Overview (`/`) (39 files / 655 tests), `M5.1` desktop `/calendar` (month grid, selected-day panel), and `M4.2` Project Documents Panel & Diff Review Modal UI on `/projects/[id]` (calling the `M4.1` document sync API routes `/api/documents/analyze`, `/apply`, `/[id]/export`) on top of `M3.5` offline document-pipeline unit test suites, `M3.4` server-only AI provider & Stage 0→3 document-analysis orchestrator, `M3.3` 3-way reconciliation engine, `M3.2` document parsers & safe Markdown patcher, `M2.3` Tasks (`/tasks`) & Projects (`/projects`, `/projects/[id]` milestone hub), `M2.2` Habits (`/habits`), `M2.1` Life Areas & Goals (`/goals`), `M1.1`/`M1.2` pure domain logic & unit tests, `M0.5` auth/shell/settings, `M0.4` auth proxy/clients, `M0.3` schema, and `M0.1` scaffold (`18` active module docs). Module docs are created only when real source code for that module is implemented.
 - **Template & Rules:** [TEMPLATE.md](TEMPLATE.md) · [MAINTENANCE.md](MAINTENANCE.md)
 
 ---
@@ -22,7 +22,7 @@ Future module docs will be placed under `phub-docs/docs/codebase/<category>/<mod
 
 | Category Folder | Scope | Current Status |
 | :--- | :--- | :--- |
-| `frontend/` | Desktop UI shell, App Router pages, and feature components (`src/app/(auth)/*`, `src/app/(app)/*`, `src/components/*`, `src/lib/validation/*`, `src/lib/goals/*`, `src/lib/habits/*`, `src/lib/projects/*`, `src/lib/calendar/*`, `src/lib/documents/{build-apply-payload,client-helpers}.ts`) | 7 active docs (`app-shell.md`, `auth-and-settings.md`, `calendar.md`, `document-sync-ui.md`, `goals-and-life-areas.md`, `habits.md`, `tasks-and-projects.md`) |
+| `frontend/` | Desktop UI shell, App Router pages, and feature components (`src/app/(auth)/*`, `src/app/(app)/*`, `src/components/*`, `src/lib/validation/*`, `src/lib/goals/*`, `src/lib/habits/*`, `src/lib/projects/*`, `src/lib/calendar/*`, `src/lib/dashboard/*`, `src/lib/documents/{build-apply-payload,client-helpers}.ts`) | 8 active docs (`app-shell.md`, `auth-and-settings.md`, `calendar.md`, `dashboard.md`, `document-sync-ui.md`, `goals-and-life-areas.md`, `habits.md`, `tasks-and-projects.md`) |
 | `backend/` | Next.js API routes, the auth Proxy (formerly Middleware), and server-side request/env guards (`src/proxy.ts`, `src/lib/auth/*`, `src/lib/env.ts`, `src/lib/server-env.ts`, `src/app/api/*`, `src/lib/documents/*`) | 3 active docs (`auth-proxy.md`, `env-config.md`, `document-sync-api.md`) |
 | `domain/` | Pure TypeScript domain & document-sync logic with zero DB/UI imports (`src/lib/domain/*`, `src/types/sync.ts`) | 3 active docs (`dates-streaks-progress.md`, `document-parsers-patcher.md`, `reconciler.md`) |
 | `database/` | SQL migrations, RLS policies, generated types, and Supabase client wrappers (`supabase/migrations/*`, `src/types/database.ts`, `src/lib/supabase/*`) | 2 active docs (`schema-and-rls.md`, `supabase-clients.md`) |
@@ -40,7 +40,8 @@ Future module docs will be placed under `phub-docs/docs/codebase/<category>/<mod
 | Auth Proxy & Route Policy | `backend` | [backend/auth-proxy.md](backend/auth-proxy.md) | `src/proxy.ts`, `src/lib/auth/routes.ts` | 2026-11-29 (`M2.3`) |
 | Document Sync API Routes | `backend` | [backend/document-sync-api.md](backend/document-sync-api.md) | `src/app/api/documents/{analyze,apply}/route.ts`, `src/app/api/documents/[id]/export/route.ts`, `src/lib/documents/{schemas,http,data,analyze-handler,apply-handler,export-handler}.ts` | 2026-12-01 (`M4.1`) |
 | Environment Config (Public vs Server-Only) | `backend` | [backend/env-config.md](backend/env-config.md) | `src/lib/env.ts`, `src/lib/server-env.ts`, `.env.local.example` | 2026-12-01 (`M3.4`) |
-| App Shell, Theme & Desktop Sidebar | `frontend` | [frontend/app-shell.md](frontend/app-shell.md) | `src/app/{layout,globals.css}`, `src/app/(app)/{layout,page}.tsx`, `src/components/layout/{Sidebar,SectionPlaceholder}.tsx`, `src/lib/utils.ts`, `components.json`, `next.config.ts`, `postcss.config.mjs` | 2026-12-01 (`M4.1`) |
+| App Shell, Theme & Desktop Sidebar | `frontend` | [frontend/app-shell.md](frontend/app-shell.md) | `src/app/{layout,globals.css}`, `src/app/(app)/layout.tsx`, `src/components/layout/{Sidebar,SectionPlaceholder}.tsx`, `src/lib/utils.ts`, `components.json`, `next.config.ts`, `postcss.config.mjs` | 2026-12-01 (`M5.2`) |
+| Dashboard Overview UI (`/`) | `frontend` | [frontend/dashboard.md](frontend/dashboard.md) | `src/app/(app)/{page,loading}.tsx`, `src/components/dashboard/{DashboardWorkspace,TodayPanel,ProgressOverview}.tsx`, `src/lib/dashboard/dashboard-helpers.ts` | 2026-12-01 (`M5.2`) |
 | Calendar UI (`/calendar`) | `frontend` | [frontend/calendar.md](frontend/calendar.md) | `src/app/(app)/calendar/{page,loading}.tsx`, `src/components/calendar/{CalendarWorkspace,MonthGrid,SelectedDayPanel}.tsx`, `src/lib/calendar/calendar-helpers.ts` | 2026-12-01 (`M5.1`) |
 | Auth Pages, Callback & User Settings UI | `frontend` | [frontend/auth-and-settings.md](frontend/auth-and-settings.md) | `src/app/(auth)/{layout.tsx,login/page.tsx,signup/page.tsx}`, `src/app/auth/callback/route.ts`, `src/app/(app)/settings/{page,loading}.tsx`, `src/components/auth/{LoginForm,SignupForm}.tsx`, `src/components/settings/SettingsForm.tsx`, `src/lib/validation/{auth,settings}.ts` | 2026-11-29 (`M0.5`) |
 | Life Areas & Goals UI (`/goals`) | `frontend` | [frontend/goals-and-life-areas.md](frontend/goals-and-life-areas.md) | `src/app/(app)/goals/{page,loading}.tsx`, `src/components/goals/{GoalsWorkspace,GoalCard,GoalModal,DeleteGoalDialog}.tsx`, `src/components/life-areas/{LifeAreaModal,DeleteLifeAreaDialog}.tsx`, `src/components/ui/ModalDialog.tsx`, `src/lib/validation/{life-areas,goals}.ts`, `src/lib/goals/progress-summary.ts` | 2026-11-29 (`M2.3`) |
@@ -53,7 +54,7 @@ Future module docs will be placed under `phub-docs/docs/codebase/<category>/<mod
 | AI Provider & Document Analysis Orchestrator | `integrations` | [integrations/ai-document-analysis.md](integrations/ai-document-analysis.md) | `src/lib/ai/{schemas,provider,analyze-document}.ts` | 2026-12-01 (`M3.4`) |
 | Database Schema, RLS & Generated Types | `database` | [database/schema-and-rls.md](database/schema-and-rls.md) | `supabase/migrations/20261129205651_initial_schema.sql`, `src/types/database.ts` | 2026-11-29 (`M2.3`) |
 | Supabase SSR Clients & Session Refresh | `database` | [database/supabase-clients.md](database/supabase-clients.md) | `src/lib/supabase/{client,server,session}.ts` | 2026-11-29 (`M2.3`) |
-| Vitest, Lint & Verify Pipeline | `testing` | [testing/vitest-pipeline.md](testing/vitest-pipeline.md) | `vitest.config.mts`, `tests/**` (smoke, spikes, `lib/` (incl. `validation/`, `goals/`, `habits/`, `projects/`, `calendar/`, `documents/`), `domain/`, `unit/{domain,parsers-patcher,reconciler,analyze-document,document-routes}.test.ts`, `proxy*.test.ts`, `architecture/`, `lib/ai/`, `helpers/` (incl. `fake-supabase.ts`)), `eslint.config.mjs`, `.github/workflows/ci.yml`, `package.json` | 2026-12-01 (`M4.2`) |
+| Vitest, Lint & Verify Pipeline | `testing` | [testing/vitest-pipeline.md](testing/vitest-pipeline.md) | `vitest.config.mts`, `tests/**` (smoke, spikes, `lib/` (incl. `validation/`, `goals/`, `habits/`, `projects/`, `calendar/`, `dashboard/`, `documents/`), `domain/`, `unit/{domain,parsers-patcher,reconciler,analyze-document,document-routes}.test.ts`, `proxy*.test.ts`, `architecture/`, `lib/ai/`, `helpers/` (incl. `fake-supabase.ts`)), `eslint.config.mjs`, `.github/workflows/ci.yml`, `package.json` | 2026-12-01 (`M5.2`) |
 
 ---
 
@@ -94,6 +95,14 @@ flowchart LR
     frontend_calendar --> database_clients
     frontend_calendar --> database_schema
     frontend_calendar --> domain_core
+    frontend_dashboard["frontend/dashboard"] --> frontend_shell
+    frontend_dashboard --> frontend_goals
+    frontend_dashboard --> frontend_habits
+    frontend_dashboard --> frontend_tasks_projects
+    frontend_dashboard --> backend_proxy
+    frontend_dashboard --> database_clients
+    frontend_dashboard --> database_schema
+    frontend_dashboard --> domain_core
     backend_proxy --> database_clients
     database_clients --> database_schema
     database_clients --> backend_env["backend/env-config"]
@@ -103,6 +112,7 @@ flowchart LR
     testing_vitest --> frontend_habits
     testing_vitest --> frontend_tasks_projects
     testing_vitest --> frontend_calendar
+    testing_vitest --> frontend_dashboard
     testing_vitest --> backend_proxy
     testing_vitest --> backend_env
     testing_vitest --> database_clients
@@ -133,4 +143,4 @@ flowchart LR
     testing_vitest --> frontend_doc_sync
 ```
 
-Request path: `src/proxy.ts` → `updateSession()` → `getPublicEnv()` + `Database`, then into `(auth)` / `(app)` routes using `createServerSupabaseClient()` and browser forms/workspaces using `createBrowserSupabaseClient()`. `getServerEnv()` (`backend/env-config`) is called only by `integrations/ai-document-analysis` (`src/lib/ai/provider.ts`). `domain/dates-streaks-progress` is called by `frontend/goals-and-life-areas` (`/goals`), `frontend/habits` (`/habits`), `frontend/tasks-and-projects` (`/tasks`, `/projects`, `/projects/[id]`), `frontend/calendar` (`/calendar`, which also reuses `frontend/habits` and `frontend/tasks-and-projects` helpers and `TaskModal`), and `frontend/document-sync-ui`. `domain/document-parsers-patcher` is used by `domain/reconciler`, and both are used by `integrations/ai-document-analysis`; their app caller is `backend/document-sync-api` (`src/app/api/documents/*` → `src/lib/documents/*-handler.ts` with `createServerSupabaseClient()`; `/analyze` → `analyzeDocument`, `/export` → `matchItems` + `exportMarkdown` / `buildProgressSummary`, `/apply` is the only writer), called by `frontend/document-sync-ui` (`DocumentSyncPanel` and `SyncReviewModal` on `/projects/[id]`, importing only browser-safe schemas from `src/lib/documents/schemas.ts`).
+Request path: `src/proxy.ts` → `updateSession()` → `getPublicEnv()` + `Database`, then into `(auth)` / `(app)` routes using `createServerSupabaseClient()` and browser forms/workspaces using `createBrowserSupabaseClient()`. `getServerEnv()` (`backend/env-config`) is called only by `integrations/ai-document-analysis` (`src/lib/ai/provider.ts`). `domain/dates-streaks-progress` is called by `frontend/goals-and-life-areas` (`/goals`), `frontend/habits` (`/habits`), `frontend/tasks-and-projects` (`/tasks`, `/projects`, `/projects/[id]`), `frontend/calendar` (`/calendar`, which also reuses `frontend/habits` and `frontend/tasks-and-projects` helpers and `TaskModal`), `frontend/dashboard` (`/`, reusing `frontend/goals-and-life-areas`, `frontend/habits`, and `frontend/tasks-and-projects` helpers), and `frontend/document-sync-ui`. `domain/document-parsers-patcher` is used by `domain/reconciler`, and both are used by `integrations/ai-document-analysis`; their app caller is `backend/document-sync-api` (`src/app/api/documents/*` → `src/lib/documents/*-handler.ts` with `createServerSupabaseClient()`; `/analyze` → `analyzeDocument`, `/export` → `matchItems` + `exportMarkdown` / `buildProgressSummary`, `/apply` is the only writer), called by `frontend/document-sync-ui` (`DocumentSyncPanel` and `SyncReviewModal` on `/projects/[id]`, importing only browser-safe schemas from `src/lib/documents/schemas.ts`).

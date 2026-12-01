@@ -369,14 +369,14 @@ flowchart TD
 
 #### Task M5.2: Dashboard Overview (`/`)
 - **Priority:** P1 · **Difficulty:** 2 / 5 · **Risk:** Low (read/quick-toggle overview using existing components/domain helpers) · **Owner:** Gemini · **Dependencies:** M2.1, M2.2, M2.3
-- **Status:** `PLANNED`
+- **Status:** `IMPLEMENTED_UNVERIFIED` (`npm run verify` — 39 files / 655 tests passed, 0 failed; `npm run build` OK; `AGENTS.md` §5 accessibility, security, and UX copy checklists completed on `gemini/m5.2-dashboard-overview`; awaiting user Desktop browser check)
 - **Skills:** `design:accessibility-review`
 - **Steps:**
-  - [ ] Build `TodayPanel.tsx` (overdue + due-today tasks with quick complete + today's habits with quick check-in).
-  - [ ] Build `ProgressOverview.tsx` (Life Areas & Goals progress bars, 7-day habit consistency metric, and Active Projects progress cards).
-  - [ ] Wire `src/app/(app)/page.tsx` with helpful empty states (links/CTAs to create first Life Area, Goal, Habit, Project) plus loading, error, and offline states.
-  - [ ] Update `phub-docs/docs/codebase/frontend/` module doc, bidirectional links, and `INDEX.md`.
-  - [ ] Run `npm run verify` and `npm run build`.
+  - [x] Build `TodayPanel.tsx` (overdue + due-today tasks with quick complete + today's habits with quick check-in).
+  - [x] Build `ProgressOverview.tsx` (Life Areas & Goals progress bars, 7-day habit consistency metric, and Active Projects progress cards).
+  - [x] Wire `src/app/(app)/page.tsx` with helpful empty states (links/CTAs to create first Life Area, Goal, Habit, Project) plus loading, error, and offline states.
+  - [x] Update `phub-docs/docs/codebase/frontend/` module doc, bidirectional links, and `INDEX.md`.
+  - [x] Run `npm run verify` and `npm run build`.
 - **Device check (user):** Open `/` on Desktop both with empty data (new user) and populated data; toggle a habit and task from Today panel and confirm Goal/Project bars update.
 - **Acceptance Criteria:** Dashboard renders all 4 overview sections cleanly on Desktop (`≥ 1024px`) with fast refresh and accurate metrics.
 
