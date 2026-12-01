@@ -57,6 +57,7 @@ Owns the `/tasks`, `/projects`, and `/projects/[id]` Desktop workspaces backed b
 ## Dependent Modules (What Uses This Module)
 
 - [frontend/calendar.md](calendar.md) — `/calendar` reuses `TaskModal` (optional `defaultDueDate` prop added in `M5.1`), `taskSchema`, `buildQuickToggleUpdate`, `mapTaskError`, `sortTasks`, and the task/goal/project normalizers.
+- [frontend/dashboard.md](dashboard.md) — `/` (`DashboardPage`, `DashboardWorkspace`, `dashboard-helpers.ts`) reuses `computeProjectCompletionStats`, `sortProjects`, `normalizeProjectRecord`, `normalizeTaskRecord`, `buildQuickToggleUpdate`, and `mapTaskError`.
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/lib/validation/{tasks,projects}.test.ts` and `tests/lib/projects/project-helpers.test.ts` test validation, `completed_at` toggle rules, milestone grouping, and goal roll-up consistency; `tests/architecture/server-only-boundary.test.ts` verifies all 9 `"use client"` components cannot reach server-only modules.
 
 ## Important Implementation Details & Invariants

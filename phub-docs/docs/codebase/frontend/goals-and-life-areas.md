@@ -50,6 +50,7 @@ Owns the `/goals` Desktop workspace for organizing long-term goals by life area 
 - [frontend/habits.md](habits.md) — `HabitModal` and `DeleteHabitDialog` reuse `ModalDialog`; `/habits` uses `normalizeGoalStatus` (`src/lib/validation/goals.ts`) and `isLikelyNetworkFailure` / `MappedCrudError` (`src/lib/validation/life-areas.ts`).
 - [frontend/tasks-and-projects.md](tasks-and-projects.md) — `TaskModal`, `DeleteTaskDialog`, `ProjectModal`, and `DeleteProjectDialog` reuse `ModalDialog`; `/tasks`, `/projects`, and `/projects/[id]` reuse `formatLocalDateDisplay`, `normalizeGoalStatus`, `normalizeHexColor`, and `isLikelyNetworkFailure` / `MappedCrudError`.
 - [frontend/document-sync-ui.md](document-sync-ui.md) — `SyncReviewModal` reuses `ModalDialog` and `formatLocalDateDisplay`.
+- [frontend/dashboard.md](dashboard.md) — `/` (`DashboardPage`, `DashboardWorkspace`, `TodayPanel`, `ProgressOverview`, `dashboard-helpers.ts`) reuses `buildGoalProgressSummaries`, `normalizeGoalRecord`, `formatLocalDateDisplay`, `EMPTY_GOAL_PROGRESS_SUMMARY`, and `normalizeHexColor`.
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/lib/validation/{life-areas,goals}.test.ts` and `tests/lib/goals/progress-summary.test.ts` test validation, error mapping, and progress wiring; `tests/architecture/server-only-boundary.test.ts` verifies all 7 `"use client"` components cannot reach server-only modules.
 
 ## Important Implementation Details & Invariants
