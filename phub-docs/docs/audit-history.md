@@ -104,7 +104,7 @@
 
 **Scope:** `src/components/projects/{DocumentSyncPanel,SyncReviewModal}.tsx` and `src/lib/documents/{build-apply-payload,client-helpers}.ts` (Gemini branch `gemini/m4.2-document-sync-ui`, commit `f3b20de`), reviewed after merging into `m0/foundation`.
 
-**Result: no High/Critical findings. Two "Should" hardening items (no code changed).**
+**Result: no High/Critical findings. Two "Should" hardening items, both fixed afterwards in `SyncReviewModal.tsx` (see "Fixed" below).**
 
 **Checked and ruled out:**
 - **Approval defaults.** `createInitialReviewSelections` forces `selected: false` for `CONFLICT`, `MISSING_FROM_DOC` and `AMBIGUOUS` whatever `default_selected` says. Defaults are `keep_app` / `keep_detached`, and they are rebuilt the same way after every re-analysis. Safety-critical sections hide *Select all*. `buildApplyPayload` skips unchecked items, rejects `use_doc` on archived tasks, and re-validates with `ApplyPayloadSchema`.
@@ -115,6 +115,8 @@
 **Should (not blocking):**
 1. A network error, non-JSON/5xx response or unparseable apply response leaves *Apply Selected* enabled with the same payload. If `/apply` failed part-way (no snapshot stored), a retry could insert the `CREATE` rows a second time. Lock apply after any outcome other than a clean validation failure (offline pre-check, field errors) until the document is re-analyzed.
 2. `handleApply` is guarded by React state only; a very fast double click in one frame could send two requests. Add a `useRef` in-flight guard.
+
+**Fixed (2026-12-01):** (1) a new `outcomeUncertain` state locks *Apply Selected* after a network error, a 5xx or an unreadable apply response, offering only *Re-analyze Document*; it resets on a new analysis. (2) `applyInFlight` ref makes `handleApply` ignore a second call while one is in flight. `npm run verify` 38 files / 645 passed after the change.
 
 **Nice:** the AI disclosure ack is per browser, not per user; fine for a solo prototype.
 

@@ -341,7 +341,7 @@ flowchart TD
 
 #### Task M4.2: Project Documents Panel & Diff Review Modal UI (`/projects/[id]`)
 - **Priority:** P1 · **Difficulty:** 3 / 5 · **Risk:** Medium (approval-safety UX defaults and AI privacy disclosure) · **Owner:** Gemini · **Dependencies:** M2.3, M4.1
-- **Status:** `IMPLEMENTED_UNVERIFIED` (`npm run verify` = 37 files / 624 passed, 0 failed; `npm run build` OK; `AGENTS.md` §5 checklists completed; approval-default safety check: Claude review done, no High/Critical findings, 2 Should items for apply retry hardening in audit-history §5; Desktop browser & live AI walkthrough pending user)
+- **Status:** `IMPLEMENTED_UNVERIFIED` (`npm run verify` = 37 files / 624 passed, 0 failed; `npm run build` OK; `AGENTS.md` §5 checklists completed; approval-default safety check: Claude review done, no High/Critical findings, 2 Should items fixed, audit-history §5; Desktop browser & live AI walkthrough pending user)
 - **Skills:** `design:accessibility-review`, `security-review`
 - **Steps:**
   - [x] Build `DocumentSyncPanel.tsx`: `.md`/`.txt`/`.pdf` dropzone (≤ 10 MB client check), clear first-upload AI privacy disclosure banner, synced documents list (last synced time, summary), Re-sync button, and *"Export Updated Markdown"* / *"Export Progress Summary (.md)"* buttons.

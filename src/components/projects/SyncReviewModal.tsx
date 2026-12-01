@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   AlertTriangle,
@@ -87,6 +87,10 @@ export function SyncReviewModal({
   const [isReanalyzing, setIsReanalyzing] = useState(false);
   const [errorBanner, setErrorBanner] = useState<ModalErrorBanner | null>(null);
   const [staleProposal, setStaleProposal] = useState(false);
+  // True when a request was sent but its outcome is unknown (network error, 5xx,
+  // unreadable response): some writes may have happened, so never resend.
+  const [outcomeUncertain, setOutcomeUncertain] = useState(false);
+  const applyInFlight = useRef(false);
   const [partialFailure, setPartialFailure] = useState<ApplyResponse | null>(
     null,
   );
@@ -97,6 +101,7 @@ export function SyncReviewModal({
     setFieldErrors({});
     setErrorBanner(null);
     setStaleProposal(false);
+    setOutcomeUncertain(false);
     setPartialFailure(null);
   }
 
@@ -146,7 +151,8 @@ export function SyncReviewModal({
   }, [analysis.proposals, partialFailure, selections]);
 
   const isBusy = isApplying || isReanalyzing;
-  const isApplyLocked = isBusy || staleProposal || partialFailure !== null;
+  const isApplyLocked =
+    isBusy || staleProposal || outcomeUncertain || partialFailure !== null;
 
   function updateSelection(
     proposalId: string,
@@ -247,7 +253,7 @@ export function SyncReviewModal({
 
   async function handleApply() {
     // Safety invariant: never resend after a partial failure or stale_proposal.
-    if (isApplyLocked) return;
+    if (isApplyLocked || applyInFlight.current) return;
     setErrorBanner(null);
     setFieldErrors({});
 
@@ -267,6 +273,7 @@ export function SyncReviewModal({
       return;
     }
 
+    applyInFlight.current = true;
     setIsApplying(true);
     try {
       const formData = new FormData();
@@ -283,6 +290,8 @@ export function SyncReviewModal({
         const mapped = await parseDocumentApiError(response, "apply");
         if (response.status === 409 || mapped.code === "stale_proposal") {
           setStaleProposal(true);
+        } else if (response.status >= 500) {
+          setOutcomeUncertain(true);
         }
         setErrorBanner({ kind: mapped.kind, message: mapped.message });
         setIsApplying(false);
@@ -295,8 +304,9 @@ export function SyncReviewModal({
         setErrorBanner({
           kind: "error",
           message:
-            "Received an unexpected response after applying. Reload the project to check your tasks.",
+            "Received an unexpected response after applying. Reload the project to check your tasks, then re-analyze before applying again.",
         });
+        setOutcomeUncertain(true);
         setIsApplying(false);
         return;
       }
@@ -319,7 +329,10 @@ export function SyncReviewModal({
         "Could not apply the selected sync changes right now. Please try again.",
       );
       setErrorBanner({ kind: mapped.kind, message: mapped.message });
+      setOutcomeUncertain(true);
       setIsApplying(false);
+    } finally {
+      applyInFlight.current = false;
     }
   }
 
@@ -372,7 +385,9 @@ export function SyncReviewModal({
                 <p className="font-semibold">
                   {staleProposal
                     ? "Document changed — analyze again"
-                    : "Action could not be completed"}
+                    : outcomeUncertain
+                      ? "Result unknown — analyze again"
+                      : "Action could not be completed"}
                 </p>
                 <p className="text-muted-foreground">{errorBanner.message}</p>
               </div>
@@ -657,6 +672,7 @@ export function SyncReviewModal({
             >
               {analysis.status === "unchanged" ||
               staleProposal ||
+              outcomeUncertain ||
               partialFailure
                 ? "Close"
                 : "Cancel"}
@@ -684,7 +700,7 @@ export function SyncReviewModal({
                   </>
                 )}
               </button>
-            ) : staleProposal || partialFailure !== null ? (
+            ) : staleProposal || outcomeUncertain || partialFailure !== null ? (
               <button
                 type="button"
                 disabled={isBusy || isOffline}
