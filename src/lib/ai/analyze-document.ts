@@ -12,7 +12,7 @@ import {
 import { z } from "zod";
 
 import { AI_PROVIDER_OPTIONS, AiProviderUnavailableError, createLanguageModel } from "@/lib/ai/provider";
-import { DocumentAnalysisSchema, type AiTask } from "@/lib/ai/schemas";
+import { DocumentAnalysisWireSchema, toStrictAnalysis, type AiTask } from "@/lib/ai/schemas";
 import { DocumentParseError, contentHash, parseMarkdown } from "@/lib/domain/markdown-parser";
 import { mergeItems, reconcile } from "@/lib/domain/reconciler";
 import { MAX_FILE_BYTES, MIN_AI_TEXT_CHARS, decodeUtf8, extractPdf, parseText } from "@/lib/domain/text-pdf-parser";
@@ -304,11 +304,13 @@ async function runAiStage(
       abortSignal: AbortSignal.timeout(AI_TIMEOUT_MS),
       instructions: SYSTEM_PROMPT,
       prompt: buildPrompt(documentText, input.today, input.timezone),
-      output: Output.object({ schema: DocumentAnalysisSchema }),
+      // The model gets the limit-free wire schema: Gemini rejects length/format/bound constraints (B-04).
+      output: Output.object({ schema: DocumentAnalysisWireSchema }),
       providerOptions: AI_PROVIDER_OPTIONS,
     });
-    // Re-validate even though the SDK already did (§7.1).
-    const analysis = DocumentAnalysisSchema.parse(result.output);
+    // Re-validate the shape even though the SDK already did (§7.1): wrong types → invalid_output.
+    // Then apply the strict §7.2 limits task by task; a task that breaks them is dropped alone.
+    const analysis = toStrictAnalysis(DocumentAnalysisWireSchema.parse(result.output));
     return { ok: true, summary: analysis.summary, tasks: analysis.tasks, attempted: true };
   } catch (error) {
     return { ok: false, reason: classifyAiError(error), attempted: true };

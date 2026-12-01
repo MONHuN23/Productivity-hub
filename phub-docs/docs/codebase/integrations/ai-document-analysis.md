@@ -1,8 +1,8 @@
 # AI Provider & Document Analysis Orchestrator
 
 - **Category:** `integrations`
-- **Last Updated:** 2026-12-01 — `POST /api/documents/analyze` (`M4.1`) is now the first app caller of `analyzeDocument`.
-- **Verified Against:** `Task M3.4`
+- **Last Updated:** 2026-12-01 — B-04 fix (`M5.3`): the model gets the limit-free `DocumentAnalysisWireSchema`; strict §7.2 limits are applied per task by `toStrictAnalysis()`. Live Gemini run passes.
+- **Verified Against:** `Task M5.3`
 
 ## Purpose
 
@@ -12,7 +12,7 @@ Turns one uploaded `.md` / `.txt` / `.pdf` into review proposals, entirely in me
 
 | Path | Role |
 | :--- | :--- |
-| `src/lib/ai/schemas.ts` | `AiTaskSchema`, `DocumentAnalysisSchema` (design doc §7.2, strict caps), `MAX_AI_TASKS` |
+| `src/lib/ai/schemas.ts` | Strict contract `AiTaskSchema` / `DocumentAnalysisSchema` (design doc §7.2), the limit-free `AiTaskWireSchema` / `DocumentAnalysisWireSchema` sent to the model, `toStrictAnalysis()` (per-task strict check), `MAX_AI_TASKS`, `MAX_AI_SUMMARY_CHARS` |
 | `src/lib/ai/provider.ts` | Model factory: `createLanguageModel`, pure `createModelFromEnv`, `resolveAiProvider`, `AiProviderUnavailableError`, model IDs, `AI_PROVIDER_OPTIONS` |
 | `src/lib/ai/analyze-document.ts` | `analyzeDocument` orchestrator, `SYSTEM_PROMPT`, prompt / truncation / post-validation helpers, `classifyAiError`, `AiUnavailableError`, constants |
 
@@ -46,8 +46,14 @@ Turns one uploaded `.md` / `.txt` / `.pdf` into review proposals, entirely in me
 
 - **Server-only, no DB, no tools.** `provider.ts` imports `server-env.ts` (throws in a browser), and the boundary test lists the whole `lib/ai/` folder. No Supabase client, no `tools`, no function calling: the model can only return JSON, and nothing is written.
 - **Prompt boundary (§7.1).** Document text goes in `<untrusted_document>` after `neutralizeDocumentTags` (opening and closing tags, any case). The filename is never in the prompt. `SYSTEM_PROMPT` goes through `instructions` (the non-deprecated name for `system` in `ai@7`). `timezone` is Zod-checked to IANA characters and `today` to an ISO date before they enter the prompt. A leading BOM is stripped from the AI copy only.
-- **Call shape.** One `generateText` call: `temperature: 0`, `maxRetries: 1`, `AbortSignal.timeout(45 s)`, `Output.object({ schema: DocumentAnalysisSchema })`, then `DocumentAnalysisSchema.parse(result.output)` again.
-- **No relaxed schema.** Gemini receives the strict schema as `responseJsonSchema` (full JSON Schema). OpenAI's strict mode rejects keywords such as `maxLength` / `format`, so `AI_PROVIDER_OPTIONS` sends it with `strictJsonSchema: false`. Zod is still the gate for both providers.
+- **Call shape.** One `generateText` call: `temperature: 0`, `maxRetries: 1`, `AbortSignal.timeout(45 s)`, `Output.object({ schema: DocumentAnalysisWireSchema })`. Then come `DocumentAnalysisWireSchema.parse(result.output)` (wrong shape → `invalid_output`) and `toStrictAnalysis()`.
+- **Wire schema vs strict contract (B-04).** Gemini rejects response schemas with length caps, item caps, string formats or number bounds (HTTP 400 *"too many states for serving"*), so the wire schema carries only types, enums and nullability. A regression test asserts that none of these keywords reach the model. `toStrictAnalysis()` enforces the §7.2 limits per task:
+  - a task that breaks one is dropped alone (not counted in `stats`; the response contract is unchanged);
+  - an invalid `due_date` becomes `null`;
+  - tasks beyond 100 are cut;
+  - the summary is cut to 500 chars without splitting a surrogate pair.
+
+  OpenAI still gets `strictJsonSchema: false` via `AI_PROVIDER_OPTIONS`.
 - **Post-validation (§7.3).** Confidence < 0.50 → dropped (`dropped_low_confidence`). Then the whitespace-normalised, lower-cased `evidence_quote` must be a substring of the text the model received (the truncated, un-neutralised copy), else dropped (`dropped_unverified_quote`). Each dropped task is counted once. Title / section sanitising and §6 dedup are done by `mergeItems`.
 - **Degradation (§7.4).** Any AI-stage error (missing key, invalid env, 401/403, 429, 5xx, network, timeout, invalid or non-JSON output, Zod failure, unknown) is caught. `.md` / `.txt` return the deterministic proposals with `aiWarning = AI_WARNING_MESSAGE`, and `MISSING_FROM_DOC` is suppressed (`aiDegraded`). `.pdf` throws `AiUnavailableError`. `aiFailure` is a log-safe reason code: error messages, response bodies and document text are never copied into the result.
 - **`ai_calls`.** 1 when a model call was attempted (even if it failed), 0 for unchanged, missing key, or too little text (< `MIN_AI_TEXT_CHARS` non-whitespace characters; then the AI is skipped without a warning, for every file type).

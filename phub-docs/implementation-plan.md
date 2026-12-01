@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-12-01 — M5.3 started: RLS check and bundle-audit scripts plus the live checklist added; Claude's checks pass and the user's live checks are pending.
+- **Last Updated:** 2026-12-01 — M5.3 `IMPLEMENTED_UNVERIFIED`: RLS 252/252 passed, `B-04` fixed and the live Gemini re-run passed (39 files / 662 tests).
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -382,13 +382,13 @@ flowchart TD
 
 #### Task M5.3: Two-Account RLS Security Verification & Live AI Smoke Tests
 - **Priority:** P1 · **Difficulty:** 4 / 5 · **Risk:** High (multi-tenant isolation verification across all 9 tables + live AI/export safety) · **Owner:** Claude + User · **Dependencies:** M4.2, M5.1, M5.2
-- **Status:** `IN_PROGRESS — Claude, branch m0/foundation` (Claude part done: `npm run verify` 39 files / 655 passed, 0 failed; `npm run build` OK; `npm run audit:bundle` PASS; no hosted RLS/grant drift; History §6. Waiting on the user's live checks per `phub-docs/docs/verification/m5.3-security-and-live-ai-checklist.md`)
+- **Status:** `IMPLEMENTED_UNVERIFIED` (`npm run verify` 39 files / 662 passed, 0 failed; `npm run build` OK; `npm run audit:bundle` PASS; no hosted RLS/grant drift (History §6); RLS matrix on hosted Postgres 252/252 passed (History §7); `B-04` found and fixed, live Gemini pipeline re-run passed on `.md`/`.txt`/`.pdf` (History §8); awaiting the user's in-browser upload check)
 - **Skills:** `security-review`, `engineering:testing-strategy`
 - **Steps:**
   - [x] Prepare a repeatable two-account RLS verification script/checklist covering SELECT, INSERT, UPDATE, and DELETE isolation between User A and User B across all 9 tables (including cross-tenant `habit_goals` insert rejection). → `npm run rls:check` (`scripts/rls-two-account-check.mjs`, ~230 checks incl. anon) + checklist §2.
   - [x] Run full `npm run verify` and `npm run build` and audit client bundles to confirm zero server-only secrets appear in `.next/static`. → `npm run audit:bundle` (`scripts/audit-client-bundle.mjs`), PASS.
   - [ ] **User:** Run the two-account RLS test against your Supabase Free project and execute live `.md`, `.txt`, and `.pdf` upload → conflict → export walkthrough using Gemini (and OpenAI if configured).
-  - [ ] Log audit findings and pass/fail results in `phub-docs/docs/audit-history.md` and `phub-docs/report.md`.
+  - [x] Log audit findings and pass/fail results in `phub-docs/docs/audit-history.md` and `phub-docs/report.md`. → History §6–§8; `B-03` (low, open), `B-04` (high, fixed unverified).
 - **Device check (user):** Confirm User B cannot read or modify any of User A's rows across all 9 tables, and confirm live `.md`/`.txt`/`.pdf` sync passes all acceptance checks.
 - **Acceptance Criteria:** Zero RLS leaks, zero exposed server secrets, zero open High/Critical findings in `report.md`, and all prototype acceptance criteria verified.
 

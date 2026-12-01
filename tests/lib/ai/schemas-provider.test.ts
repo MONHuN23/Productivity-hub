@@ -7,7 +7,14 @@ import {
   createModelFromEnv,
   resolveAiProvider,
 } from "@/lib/ai/provider";
-import { AiTaskSchema, DocumentAnalysisSchema, MAX_AI_TASKS } from "@/lib/ai/schemas";
+import {
+  AiTaskSchema,
+  DocumentAnalysisSchema,
+  DocumentAnalysisWireSchema,
+  MAX_AI_SUMMARY_CHARS,
+  MAX_AI_TASKS,
+  toStrictAnalysis,
+} from "@/lib/ai/schemas";
 
 const VALID_TASK = {
   title: "  Draft the budget  ",
@@ -47,6 +54,50 @@ describe("DocumentAnalysisSchema (§7.2)", () => {
     expect(DocumentAnalysisSchema.safeParse({ summary: "ok", tasks }).success).toBe(true);
     expect(DocumentAnalysisSchema.safeParse({ summary: "ok", tasks: [...tasks, VALID_TASK] }).success).toBe(false);
     expect(DocumentAnalysisSchema.safeParse({ summary: "s".repeat(501), tasks: [] }).success).toBe(false);
+  });
+});
+
+describe("wire schema + toStrictAnalysis (B-04)", () => {
+  const wireTask = { ...VALID_TASK };
+
+  it("accepts output the strict schema would reject as a whole, and applies limits per task", () => {
+    const wire = DocumentAnalysisWireSchema.parse({
+      summary: "ok",
+      tasks: [wireTask, { ...wireTask, title: "a".repeat(301) }, { ...wireTask, confidence: 1.5 }, { ...wireTask, evidence_quote: " " }],
+    });
+    const strict = toStrictAnalysis(wire);
+    expect(strict.tasks).toHaveLength(1);
+    expect(strict.tasks[0]!.title).toBe("Draft the budget");
+    expect(strict.droppedInvalid).toBe(3);
+    expect(DocumentAnalysisSchema.safeParse(strict).success).toBe(true);
+  });
+
+  it(`keeps only the first ${MAX_AI_TASKS} tasks and counts the rest as dropped`, () => {
+    const strict = toStrictAnalysis({ summary: "ok", tasks: Array.from({ length: MAX_AI_TASKS + 3 }, () => ({ ...wireTask })) });
+    expect(strict.tasks).toHaveLength(MAX_AI_TASKS);
+    expect(strict.droppedInvalid).toBe(3);
+  });
+
+  it("turns an impossible or non-ISO due date into null instead of dropping the task", () => {
+    const strict = toStrictAnalysis({
+      summary: "ok",
+      tasks: [{ ...wireTask, due_date: "2026-02-30" }, { ...wireTask, due_date: "24/12/2026" }, { ...wireTask, due_date: " 2026-12-24 " }],
+    });
+    expect(strict.tasks.map((task) => task.due_date)).toEqual([null, null, "2026-12-24"]);
+    expect(strict.droppedInvalid).toBe(0);
+  });
+
+  it(`cuts the summary to ${MAX_AI_SUMMARY_CHARS} chars without splitting a surrogate pair`, () => {
+    expect(toStrictAnalysis({ summary: "s".repeat(600), tasks: [] }).summary).toHaveLength(MAX_AI_SUMMARY_CHARS);
+    const emoji = `${"s".repeat(MAX_AI_SUMMARY_CHARS - 1)}😀tail`;
+    const cut = toStrictAnalysis({ summary: emoji, tasks: [] }).summary;
+    expect(cut).toBe("s".repeat(MAX_AI_SUMMARY_CHARS - 1));
+    expect(DocumentAnalysisSchema.shape.summary.safeParse(cut).success).toBe(true);
+  });
+
+  it("rejects wrong types on the wire (whole output → invalid_output upstream)", () => {
+    expect(DocumentAnalysisWireSchema.safeParse({ summary: 1, tasks: [] }).success).toBe(false);
+    expect(DocumentAnalysisWireSchema.safeParse({ summary: "ok", tasks: [{ ...wireTask, status: "archived" }] }).success).toBe(false);
   });
 });
 

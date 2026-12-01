@@ -249,6 +249,13 @@ export const DocumentAnalysisSchema = z.object({
 export type DocumentAnalysis = z.infer<typeof DocumentAnalysisSchema>;
 ```
 
+**Amendment 2026-12-01 (B-04, user-approved):** Gemini rejects this schema as a response schema (HTTP 400 *"too many states for serving"*), because of the length caps, the item cap, the date format and the number bounds. The model therefore receives `DocumentAnalysisWireSchema`: the same fields, types, enums and nullability, with **no limits**. The limits above stay the contract and are enforced after the call by `toStrictAnalysis()`, **per task**:
+- wrong types or non-JSON → whole output rejected (`invalid_output`, §7.4 as before);
+- a task that breaks a limit is dropped alone;
+- an invalid `due_date` becomes `null`;
+- only the first 100 tasks are kept;
+- the summary is cut to 500 chars.
+
 ### §7.3 Post-validation (deterministic, after the model returns)
 For each `AiTask`, in order: sanitise `title`/`section` (§3.1 step 2, collapse whitespace); **drop** if `confidence < 0.50`; **drop** if `normalizeWs(evidence_quote).toLowerCase()` is **not** a substring of `normalizeWs(documentText).toLowerCase()` (blocks hallucinated / injected tasks; counted `stats.dropped_unverified_quote`); then §6 dedup. `due_date` is kept only if it parses as a real date. Titles are plain text and are rendered in React as text — never `dangerouslySetInnerHTML`.
 

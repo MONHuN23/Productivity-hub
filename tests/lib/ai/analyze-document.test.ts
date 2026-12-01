@@ -285,12 +285,34 @@ describe("graceful degradation (§7.4)", () => {
     expect(kinds(result.proposals)).toEqual(["CREATE"]);
   });
 
-  it("degrades when the model output fails the strict schema", async () => {
-    const model = jsonModel({ summary: "x", tasks: [aiTask({ title: "t".repeat(301) })] });
+  it("drops only the task that breaks a strict limit and keeps the rest (B-04)", async () => {
+    const model = jsonModel({ summary: "x", tasks: [aiTask({ title: "t".repeat(301) }), aiTask()] });
+    const result = await analyzeDocument(input(), { resolveModel: () => model });
+    if (result.status !== "ready") throw new Error("expected ready");
+    expect(result.aiFailure).toBeNull();
+    expect(result.aiWarning).toBeNull();
+    const created = result.proposals.filter((proposal) => proposal.kind === "CREATE" && proposal.origin === "ai");
+    expect(created).toHaveLength(1);
+  });
+
+  it("degrades when the model output has the wrong shape", async () => {
+    const model = jsonModel({ summary: 42, tasks: [aiTask({ status: "maybe" as never })] });
     const result = await analyzeDocument(input(), { resolveModel: () => model });
     if (result.status !== "ready") throw new Error("expected ready");
     expect(result.aiFailure).toBe("invalid_output");
     expect(result.aiWarning).toBe(AI_WARNING_MESSAGE);
+  });
+
+  it("sends the model a schema without limit keywords Gemini rejects (B-04 regression)", async () => {
+    const model = jsonModel({ summary: "A launch plan.", tasks: [] });
+    await analyzeDocument(input(), { resolveModel: () => model });
+    const format = model.doGenerateCalls[0]!.responseFormat;
+    if (format?.type !== "json") throw new Error("expected a JSON response format");
+    const schema = JSON.stringify(format.schema);
+    expect(schema).toContain("evidence_quote");
+    for (const keyword of ["maxLength", "minLength", "maxItems", "minItems", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "pattern", "format"]) {
+      expect(schema).not.toContain(`"${keyword}"`);
+    }
   });
 
   it("degrades when the model returns non-JSON text", async () => {
