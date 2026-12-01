@@ -1,7 +1,7 @@
 # ProductivityHub — Codebase Documentation Index
 
-- **Last Updated:** 2026-12-01 — Added the `M3.4` AI provider & document-analysis orchestrator (`integrations/ai-document-analysis.md`) and updated cross-references & dependency map (`14` active module docs).
-- **Codebase State:** `M3.4` server-only AI provider & Stage 0→3 document-analysis orchestrator on top of `M3.3` 3-way reconciliation engine and `M3.2` document parsers & safe Markdown patcher (no app caller for any of them yet) on top of `M2.3` Tasks (`/tasks`) & Projects (`/projects`, `/projects/[id]` milestone hub) on top of `M2.2` Habits (`/habits`), `M2.1` Life Areas & Goals (`/goals`), `M1.1`/`M1.2` pure domain logic & unit tests, `M0.5` auth/shell/settings, `M0.4` auth proxy/clients, `M0.3` schema, and `M0.1` scaffold (`14` active module docs). Module docs are created only when real source code for that module is implemented.
+- **Last Updated:** 2026-12-01 — Added `M3.5` document pipeline unit test suites (`tests/unit/{parsers-patcher,reconciler,analyze-document}.test.ts`) to `testing/vitest-pipeline.md` and updated dependent links (`14` active module docs).
+- **Codebase State:** `M3.5` offline document-pipeline unit test suites (33 files / 525 tests) on top of `M3.4` server-only AI provider & Stage 0→3 document-analysis orchestrator, `M3.3` 3-way reconciliation engine, and `M3.2` document parsers & safe Markdown patcher (no app caller for any of them yet) on top of `M2.3` Tasks (`/tasks`) & Projects (`/projects`, `/projects/[id]` milestone hub) on top of `M2.2` Habits (`/habits`), `M2.1` Life Areas & Goals (`/goals`), `M1.1`/`M1.2` pure domain logic & unit tests, `M0.5` auth/shell/settings, `M0.4` auth proxy/clients, `M0.3` schema, and `M0.1` scaffold (`14` active module docs). Module docs are created only when real source code for that module is implemented.
 - **Template & Rules:** [TEMPLATE.md](TEMPLATE.md) · [MAINTENANCE.md](MAINTENANCE.md)
 
 ---
@@ -50,7 +50,7 @@ Future module docs will be placed under `phub-docs/docs/codebase/<category>/<mod
 | AI Provider & Document Analysis Orchestrator | `integrations` | [integrations/ai-document-analysis.md](integrations/ai-document-analysis.md) | `src/lib/ai/{schemas,provider,analyze-document}.ts` | 2026-12-01 (`M3.4`) |
 | Database Schema, RLS & Generated Types | `database` | [database/schema-and-rls.md](database/schema-and-rls.md) | `supabase/migrations/20261129205651_initial_schema.sql`, `src/types/database.ts` | 2026-11-29 (`M2.3`) |
 | Supabase SSR Clients & Session Refresh | `database` | [database/supabase-clients.md](database/supabase-clients.md) | `src/lib/supabase/{client,server,session}.ts` | 2026-11-29 (`M2.3`) |
-| Vitest, Lint & Verify Pipeline | `testing` | [testing/vitest-pipeline.md](testing/vitest-pipeline.md) | `vitest.config.mts`, `tests/**` (smoke, spikes, `lib/` (incl. `validation/`, `goals/`, `habits/`, `projects/`), `domain/`, `unit/domain.test.ts`, `proxy*.test.ts`, `architecture/`, `lib/ai/`, `helpers/`), `eslint.config.mjs`, `.github/workflows/ci.yml`, `package.json` | 2026-12-01 (`M3.4`) |
+| Vitest, Lint & Verify Pipeline | `testing` | [testing/vitest-pipeline.md](testing/vitest-pipeline.md) | `vitest.config.mts`, `tests/**` (smoke, spikes, `lib/` (incl. `validation/`, `goals/`, `habits/`, `projects/`), `domain/`, `unit/{domain,parsers-patcher,reconciler,analyze-document}.test.ts`, `proxy*.test.ts`, `architecture/`, `lib/ai/`, `helpers/`), `eslint.config.mjs`, `.github/workflows/ci.yml`, `package.json` | 2026-12-01 (`M3.5`) |
 
 ---
 

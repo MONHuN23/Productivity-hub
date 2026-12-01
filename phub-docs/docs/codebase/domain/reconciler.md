@@ -33,7 +33,7 @@ Stage 3 of the document pipeline, as defined by the approved contract [document-
 ## Dependent Modules (What Uses This Module)
 
 - [integrations/ai-document-analysis.md](../integrations/ai-document-analysis.md) — `analyze-document.ts` maps post-validated AI tasks to `AiItemInput`, then calls `mergeItems` and `reconcile` with `MissingSuppression` (`aiDegraded`, `aiTruncated`, `lowText`).
-- [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/domain/reconciler.test.ts` (64 tests) and the domain purity guard (`tests/architecture/domain-purity.test.ts` now expects `reconciler.ts`).
+- [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/domain/reconciler.test.ts` (64 tests), `tests/unit/reconciler.test.ts` (23 tests, M3.5), `tests/unit/parsers-patcher.test.ts` (`matchItems` integration), and the domain purity guard (`tests/architecture/domain-purity.test.ts` expects `reconciler.ts`).
 
 ## Important Implementation Details & Invariants
 

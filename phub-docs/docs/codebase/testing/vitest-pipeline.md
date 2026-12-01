@@ -1,8 +1,8 @@
 # Vitest, Lint & Verify Pipeline
 
 - **Category:** `testing`
-- **Last Updated:** 2026-12-01 — Added `M3.4` offline AI tests (`tests/lib/ai/*`, 39 tests, mocked model) and the shared `tests/helpers/pdf.ts` builder (30 files / 445 tests).
-- **Verified Against:** `Task M3.4`
+- **Last Updated:** 2026-12-01 — Added `M3.5` document pipeline unit test suites (`tests/unit/{parsers-patcher,reconciler,analyze-document}.test.ts`, 80 new tests) covering the full §11 matrix (33 files / 525 tests).
+- **Verified Against:** `Task M3.5`
 
 ## Purpose
 
@@ -38,6 +38,9 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 | `tests/helpers/pdf.ts` | Shared minimal-PDF builder (`buildPdf`) used by the PDF parser and AI tests; not a test file |
 | `tests/domain/reconciler.test.ts` | M3.3 checks: §3.3 similarity (0.80 inclusive boundary, just above/below, lossless prefilter sweep, code-point Levenshtein), §3.4 pool/hint/exact/fuzzy/greedy/ambiguity, AI-vs-deterministic and AI-vs-AI dedup (whole-token evidence containment), every §6 row T0–T8 plus the 8 worked checks, `MISSING_FROM_DOC` suppression, safety invariants (no delete, risky kinds unchecked, every linked task accounted for, immutability, zero duplicates on re-sync), import purity |
 | `tests/unit/domain.test.ts` | M1.2 exhaustive domain unit suite (44 tests): IANA/fractional timezones, spring-forward & fall-back DST transitions, Mon vs. Sun week boundaries, `YYYY-MM-DD` arithmetic, `fixed_days` & `weekly_target` streaks, 7-day consistency, and `auto`/`manual` goal & project progress |
+| `tests/unit/parsers-patcher.test.ts` | M3.5 document parsers & patcher unit suite (34 tests): `-`/`*`/`+`/`1.`/`1)`/nested/blockquote/BOM checkbox extraction, LF/CRLF/BOM byte preservation outside edited offsets, idempotent managed-block append/replace/malformed errors, `ph:` hint re-match after in-app rename via real `matchItems`, `.txt` patterns & UTF-8 validation, PDF > 10 MB / > 50 pages / low-text (`< 50`/page & `< 20` total) warnings, and Progress Summary export |
+| `tests/unit/reconciler.test.ts` | M3.5 reconciler unit suite (23 tests): exact fingerprint & duplicate ordering, fuzzy `0.80` boundary (exact / just above / just below) & lossless prefilters, `0.05` ambiguity margin & 5-candidate cap, every §6 row `T0–T8` + all 8 worked `A/B/D` checks, 3-decimal rounded pre-check thresholds, zero duplicates on re-sync & `CONFLICT` + `keep_app` → `T3` lifecycle, and AI dedup (fingerprint, fuzzy, whole-token evidence containment, AI-vs-AI confidence) |
+| `tests/unit/analyze-document.test.ts` | M3.5 mocked AI pipeline unit suite (23 tests): mocked Gemini & OpenAI models (`MockLanguageModelV4` via `resolveModel`), unchanged SHA-256 short-circuit across `.md`/`.txt`/`.pdf` (0 AI calls), short-text `< 20` char skip without warning, mocked 429/500/timeout/invalid-JSON graceful degradation on `.md` & `.txt` (`aiWarning` + `T7` suppressed), `.pdf` + AI failure → `AiUnavailableError` (`ai_unavailable`), unverified quote & low-confidence drops, truncation (`ai_truncated` + `T7` suppressed), and `<untrusted_document>` tag neutralization |
 | `tests/architecture/domain-purity.test.ts` | Static guard for Core Invariant 3: every import in `src/lib/domain/*` (type-only included) is a domain file, `@/types/sync`, or an allowed package (`date-fns`, `@date-fns/tz`, `zod`, `remark`, `remark-gfm`, `unist-util-visit`, `mdast`, `unpdf`, `node:crypto`); `src/types/sync.ts` may import only `zod` |
 | `tests/architecture/server-only-boundary.test.ts` | Static import-graph guard: no `"use client"` file, `env.ts` or `supabase/client.ts` may reach a server-only module |
 | `eslint.config.mjs` | ESLint v9 flat config combining `eslint-config-next/core-web-vitals` and `typescript` |
@@ -63,9 +66,9 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
   - [backend/auth-proxy.md](../backend/auth-proxy.md) — route-policy and proxy suites import `routes.ts` and `proxy.ts` (including `config.matcher`).
   - [database/supabase-clients.md](../database/supabase-clients.md) — the proxy suites run `session.ts`; the boundary test names `client.ts`, `server.ts` and `session.ts` by path.
   - [domain/dates-streaks-progress.md](../domain/dates-streaks-progress.md) — `tests/domain/*` and `tests/unit/domain.test.ts` import the three domain modules; the purity test scans `src/lib/domain/`.
-  - [domain/document-parsers-patcher.md](../domain/document-parsers-patcher.md) — `tests/domain/{markdown-parser,markdown-patcher,text-pdf-parser}.test.ts` import the parsers, patcher and `src/types/sync.ts`; the purity test also scans `src/types/sync.ts`.
-  - [domain/reconciler.md](../domain/reconciler.md) — `tests/domain/reconciler.test.ts` imports `reconciler.ts`, the parser and the sync types; the purity test expects `reconciler.ts`.
-  - [integrations/ai-document-analysis.md](../integrations/ai-document-analysis.md) — `tests/lib/ai/*` import `src/lib/ai/{schemas,provider,analyze-document}.ts`; the boundary test covers the `lib/ai/` folder.
+  - [domain/document-parsers-patcher.md](../domain/document-parsers-patcher.md) — `tests/domain/{markdown-parser,markdown-patcher,text-pdf-parser}.test.ts` and `tests/unit/parsers-patcher.test.ts` import the parsers, patcher and `src/types/sync.ts`; the purity test also scans `src/types/sync.ts`.
+  - [domain/reconciler.md](../domain/reconciler.md) — `tests/domain/reconciler.test.ts`, `tests/unit/reconciler.test.ts`, and `tests/unit/parsers-patcher.test.ts` (`matchItems`) import `reconciler.ts`, the parser and the sync types; the purity test expects `reconciler.ts`.
+  - [integrations/ai-document-analysis.md](../integrations/ai-document-analysis.md) — `tests/lib/ai/*` and `tests/unit/analyze-document.test.ts` import `src/lib/ai/{schemas,provider,analyze-document}.ts`; the boundary test covers the `lib/ai/` folder.
 - **Key external packages / services:**
   - `remark`, `remark-gfm`, `unist-util-visit` — used by the CRLF spike test.
   - `unpdf` — exercised for real (no mock) by `text-pdf-parser.test.ts` and `analyze-document.test.ts` on generated PDFs.

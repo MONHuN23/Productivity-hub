@@ -38,7 +38,7 @@ Turns one uploaded `.md` / `.txt` / `.pdf` into review proposals, entirely in me
 
 ## Dependent Modules (What Uses This Module)
 
-- [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/lib/ai/{schemas-provider,analyze-document}.test.ts` (offline, mocked model); the server-only boundary test covers `src/lib/ai/`.
+- [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/lib/ai/{schemas-provider,analyze-document}.test.ts` and `tests/unit/analyze-document.test.ts` (23 tests, M3.5; offline, mocked Gemini & OpenAI models); the server-only boundary test covers `src/lib/ai/`.
 
 No app caller yet; `POST /api/documents/analyze` (M4.1) will be the first.
 
