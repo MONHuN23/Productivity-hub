@@ -16,7 +16,18 @@ import { describe, expect, it } from "vitest";
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../src");
 
 /** Paths relative to src/. An entry ending in "/" covers the whole folder. */
-const SERVER_ONLY = ["lib/server-env.ts", "lib/supabase/server.ts", "lib/supabase/session.ts", "lib/ai/", "proxy.ts"];
+const SERVER_ONLY = [
+  "lib/server-env.ts",
+  "lib/supabase/server.ts",
+  "lib/supabase/session.ts",
+  "lib/ai/",
+  // M4.1 route logic; `lib/documents/{schemas,http}.ts` stay browser-safe for the M4.2 UI.
+  "lib/documents/analyze-handler.ts",
+  "lib/documents/apply-handler.ts",
+  "lib/documents/export-handler.ts",
+  "lib/documents/data.ts",
+  "proxy.ts",
+];
 const BROWSER_MODULES = ["lib/env.ts", "lib/supabase/client.ts"];
 
 const EXTENSIONS = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"];

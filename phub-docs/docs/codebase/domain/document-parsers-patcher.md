@@ -1,7 +1,7 @@
 # Document Parsers & Safe Markdown Patcher
 
 - **Category:** `domain`
-- **Last Updated:** 2026-12-01 — Added the `M3.4` AI orchestrator as a dependent (Stage 0 hash and Stage 1 parsers).
+- **Last Updated:** 2026-12-01 — Added the `M4.1` apply/export routes as dependents (hash, decode, PDF re-extract, patcher, progress summary).
 - **Verified Against:** `Task M3.2`
 
 ## Purpose
@@ -39,6 +39,7 @@ Stage 1 of the document pipeline and the export side of sync, as defined by the 
 
 ## Dependent Modules (What Uses This Module)
 
+- [backend/document-sync-api.md](../backend/document-sync-api.md) — `/apply` calls `contentHash`, `decodeUtf8`, `extractPdf` (re-derives `raw_text`; PDF bytes never stored) and `toDisplayTitle` (user-edited titles); `/export` calls `parseMarkdown`, `exportMarkdown` and `buildProgressSummary`; both map `DocumentParseError` / `ManagedBlockMalformedError` to HTTP codes.
 - [domain/reconciler.md](reconciler.md) — `reconciler.ts` imports `normalizeTitle`, `fingerprint`, `toDisplayTitle`, `truncateCodePoints` and the code-point caps; its `matchItems` accepts `ParsedItem` / `SyncTask` directly.
 - [integrations/ai-document-analysis.md](../integrations/ai-document-analysis.md) — `analyze-document.ts` calls `contentHash`, `parseMarkdown`, `decodeUtf8`, `parseText` and `extractPdf`, and rethrows `DocumentParseError`.
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/domain/{markdown-parser,markdown-patcher,text-pdf-parser}.test.ts`, `tests/unit/parsers-patcher.test.ts` (M3.5), and the domain purity guard (which also scans `src/types/sync.ts`).

@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-12-01 — M3.5 `IMPLEMENTED_UNVERIFIED`: added offline document pipeline unit test suites (`tests/unit/{parsers-patcher,reconciler,analyze-document}.test.ts`, 80 new tests; `npm run verify` 33 files / 525 passed, 0 failed, 0 skipped) on branch `gemini/m3.5-document-pipeline-tests`.
+- **Last Updated:** 2026-12-01 — M4.1 `IMPLEMENTED_UNVERIFIED`: added the `/api/documents/{analyze,apply,[id]/export}` Route Handlers (`src/lib/documents/*`, 71 new offline tests; `npm run verify` 35 files / 596 passed, 0 failed; `npm run build` OK; security review History §4: no findings) after merging M3.5 into `m0/foundation`.
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -329,13 +329,13 @@ flowchart TD
 
 #### Task M4.1: Document Sync API Routes (`/api/documents/analyze`, `/apply`, `/[id]/export`)
 - **Priority:** P1 · **Difficulty:** 4 / 5 · **Risk:** High (auth enforcement, file upload limits, RLS-scoped writes, and export safety) · **Owner:** Claude · **Dependencies:** M0.4, M3.4
-- **Status:** `PLANNED`
+- **Status:** `IMPLEMENTED_UNVERIFIED` — `npm run verify`: 35 files / 596 passed, 0 failed (71 new offline tests); `npm run build` OK; security review History §4: no findings; live route / AI check owned by the user (M4.2 walkthrough or a local API call)
 - **Skills:** `security-review`
 - **Steps:**
-  - [ ] Build `POST /api/documents/analyze` (`maxDuration` configured): verify auth + project ownership via RLS, validate `.md`/`.txt`/`.pdf` and ≤ 10 MB limit, short-circuit unchanged SHA-256 with 0 AI calls, run `analyze-document.ts`, return Diff Proposal JSON without mutating `tasks`.
-  - [ ] Build `POST /api/documents/apply`: Zod-validate user-approved proposals (`CREATE`, `UPDATE`, `COMPLETE`, conflict choices `keep_app`/`use_doc`, missing choices `keep_detached`/`archive`), write approved task changes + upsert `project_documents` snapshot under user JWT RLS.
-  - [ ] Build `GET /api/documents/[id]/export`: verify RLS ownership; return patched `.md` attachment for Markdown docs or Markdown Progress Summary for `.pdf`/`.txt`.
-  - [ ] Add unit/handler tests for auth rejection (401), oversized/invalid file rejection (400), and Zod payload validation; update `phub-docs/docs/codebase/backend/` (and dependent links in `integrations/` & `database/`) + `INDEX.md`; run `npm run verify` and `npm run build`.
+  - [x] Build `POST /api/documents/analyze` (`maxDuration` configured): verify auth + project ownership via RLS, validate `.md`/`.txt`/`.pdf` and ≤ 10 MB limit, short-circuit unchanged SHA-256 with 0 AI calls, run `analyze-document.ts`, return Diff Proposal JSON without mutating `tasks`.
+  - [x] Build `POST /api/documents/apply`: Zod-validate user-approved proposals (`CREATE`, `UPDATE`, `COMPLETE`, conflict choices `keep_app`/`use_doc`, missing choices `keep_detached`/`archive`), write approved task changes + upsert `project_documents` snapshot under user JWT RLS.
+  - [x] Build `GET /api/documents/[id]/export`: verify RLS ownership; return patched `.md` attachment for Markdown docs or Markdown Progress Summary for `.pdf`/`.txt`.
+  - [x] Add unit/handler tests for auth rejection (401), oversized/invalid file rejection (400), and Zod payload validation; update `phub-docs/docs/codebase/backend/` (and dependent links in `integrations/` & `database/`) + `INDEX.md`; run `npm run verify` and `npm run build`.
 - **Device check (user):** Verify routes via M4.2 UI walkthrough (or quick local API check on Windows PC).
 - **Acceptance Criteria:** All three routes enforce auth, RLS, file limits, and strict Zod validation; `/analyze` never writes to `tasks`; `npm run verify` and `npm run build` pass.
 

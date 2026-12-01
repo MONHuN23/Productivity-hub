@@ -79,3 +79,23 @@
 - `summary` and AI titles are plain text and must never go through `dangerouslySetInnerHTML` (M4.2).
 
 **Not done:** no live Gemini or OpenAI call. `OPENAI_MODEL_ID` (`gpt-5.4-mini`) and the Gemini `responseJsonSchema` handling of the strict schema are not yet verified live. The user owns that check in M4.1 / M4.2.
+
+## §4 M4.1 document sync API routes security review (2026-12-01, Claude)
+
+**Scope:** the uncommitted M4.1 files `src/app/api/documents/{analyze,apply,[id]/export}/route.ts`, `src/lib/documents/{schemas,http,data,analyze-handler,apply-handler,export-handler}.ts` and the `next.config.ts` change. They were checked against design doc §6 (apply semantics), §8 and the §9 checklist. The `security-review` skill ran a finder pass in a read-only sub-agent. It reported nothing at confidence ≥ 8, so no false-positive pass was needed. No live request was made against hosted Supabase or the AI, and `.env.local` was not opened.
+
+**Result: no findings.**
+
+**Checked and ruled out:**
+- **Cross-tenant / cross-project access.** Every query uses the per-request user-JWT client (`createServerSupabaseClient`), and no service-role key exists. RLS (`auth.uid() = user_id`) plus the composite `(project_id, user_id)` / `(source_document_id, user_id)` FKs block links to another user's rows. `projectExists` gives `404` for projects the caller cannot see.
+- **`/apply` write guards.** `documentId` is always server-derived, from the stored `(project_id, filename)` row or the row just inserted. Each action on an existing task is pre-checked against the project's loaded tasks. Its UPDATE also filters on `id`, `project_id`, `status = expected_status` and `source_document_id` (`= D` or `IS NULL`), so 0 rows means `task_changed`. Zod rejects duplicate tasks or proposals and any status change on an archived task. There is no delete path.
+- **Stale or forged proposals.** The server recomputes the hash from the re-sent bytes and compares the stored base and `file_type` (`409`). The final snapshot write is optimistic on the old `content_hash`.
+- **Injection.** Only `.eq()` / `.is()` with typed, UUID-validated values are used, with no `.or()` / `.filter()` strings. File names containing control characters, `/` or `\` are rejected. The ASCII `filename=` fallback in `Content-Disposition` is whitelisted, and `filename*` is percent-encoded. `X-Synced-At` is regenerated with `toISOString()`. Export is a `text/markdown` attachment sent with `nosniff`.
+- **Data exposure.** Error bodies use fixed messages. Zod `details` carry only path and message, never values. Logs carry only error class names or AI reason enums, never document text, SDK messages or keys.
+- **CSRF.** Session cookies are `SameSite=Lax`, so a cross-site multipart POST arrives without a session and gets `401`.
+
+**Notes (not vulnerabilities):**
+- `next.config.ts` raises `experimental.proxyClientMaxBodySize` to 24 MiB (= `MAX_REQUEST_BYTES`). Without it, the proxy silently truncates bodies over 10 MB, which corrupts large uploads. The routes reject a larger declared `Content-Length` before buffering.
+- After `ok:false` the M4.2 UI must re-run `/analyze` rather than resend the same payload, or CREATEs that already succeeded would be inserted again.
+
+**Not done:** no live route call (no hosted writes were made), no live Gemini/OpenAI call. The user owns the M4.2 walkthrough or a local API check.

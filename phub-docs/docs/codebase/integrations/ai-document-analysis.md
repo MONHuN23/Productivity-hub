@@ -1,7 +1,7 @@
 # AI Provider & Document Analysis Orchestrator
 
 - **Category:** `integrations`
-- **Last Updated:** 2026-12-01 — Added the server-only model factory, the §7.2 output schema and the Stage 0→3 orchestrator in `M3.4`.
+- **Last Updated:** 2026-12-01 — `POST /api/documents/analyze` (`M4.1`) is now the first app caller of `analyzeDocument`.
 - **Verified Against:** `Task M3.4`
 
 ## Purpose
@@ -40,7 +40,7 @@ Turns one uploaded `.md` / `.txt` / `.pdf` into review proposals, entirely in me
 
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/lib/ai/{schemas-provider,analyze-document}.test.ts` and `tests/unit/analyze-document.test.ts` (23 tests, M3.5; offline, mocked Gemini & OpenAI models); the server-only boundary test covers `src/lib/ai/`.
 
-No app caller yet; `POST /api/documents/analyze` (M4.1) will be the first.
+- [backend/document-sync-api.md](../backend/document-sync-api.md) — `POST /api/documents/analyze` (`analyze-handler.ts`) calls `analyzeDocument` with the stored row, all project tasks (RLS, paginated), `today`, `timezone` and `user_settings.ai_provider`; it maps `DocumentParseError` → 400 and `AiUnavailableError` → 503 and logs only the reason enum.
 
 ## Important Implementation Details & Invariants
 

@@ -1,7 +1,7 @@
 # Supabase SSR Clients & Session Refresh
 
 - **Category:** `database`
-- **Last Updated:** 2026-11-29 — Added `frontend/tasks-and-projects.md` (`M2.3`) to dependent modules (clients unchanged since `M0.4`).
+- **Last Updated:** 2026-12-01 — Added `backend/document-sync-api.md` (`M4.1`) to dependent modules (clients unchanged since `M0.4`).
 - **Verified Against:** `Task M0.4`
 
 ## Purpose
@@ -34,6 +34,7 @@ Creates typed (`Database`) Supabase clients that carry the user's session in coo
 
 ## Dependent Modules (What Uses This Module)
 
+- [backend/document-sync-api.md](../backend/document-sync-api.md) — the three `src/app/api/documents/*/route.ts` files pass `createServerSupabaseClient` to their handlers (one client per request; RLS).
 - [backend/auth-proxy.md](../backend/auth-proxy.md) — `src/proxy.ts` calls `updateSession()` on every matched request.
 - [frontend/app-shell.md](../frontend/app-shell.md) — `src/app/(app)/layout.tsx` calls `createServerSupabaseClient()`, and `src/components/layout/Sidebar.tsx` calls `createBrowserSupabaseClient()` for sign-out.
 - [frontend/auth-and-settings.md](../frontend/auth-and-settings.md) — `LoginForm`, `SignupForm`, and `SettingsForm` call `createBrowserSupabaseClient()`; `/settings` and `/auth/callback` call `createServerSupabaseClient()`.

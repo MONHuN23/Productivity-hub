@@ -1,7 +1,7 @@
 # Auth Proxy & Route Policy
 
 - **Category:** `backend`
-- **Last Updated:** 2026-11-29 — Added `frontend/tasks-and-projects.md` (`M2.3`) to dependent modules (proxy and route policy unchanged since `M0.4`).
+- **Last Updated:** 2026-12-01 — Added `backend/document-sync-api.md` (`M4.1`) to dependent modules (proxy and route policy unchanged since `M0.4`).
 - **Verified Against:** `Task M0.4`
 
 ## Purpose
@@ -31,6 +31,7 @@ Runs before every matched request. It refreshes the Supabase session cookies, th
 
 ## Dependent Modules (What Uses This Module)
 
+- [backend/document-sync-api.md](document-sync-api.md) — `/api/documents/*` is classified `api` (`classifyPath`), so the proxy only refreshes the session and the handlers return `401` themselves; the proxy also buffers these bodies up to `proxyClientMaxBodySize`.
 - [frontend/app-shell.md](../frontend/app-shell.md) — `src/app/(app)/layout.tsx` and `src/components/layout/Sidebar.tsx` import `LOGIN_PATH`.
 - [frontend/auth-and-settings.md](../frontend/auth-and-settings.md) — `/login`, `LoginForm`, `SignupForm`, `/settings`, and `/auth/callback` import `sanitizeNextPath`, `NEXT_PARAM`, `LOGIN_PATH`, `SIGNUP_PATH`, and `APP_HOME_PATH`.
 - [frontend/goals-and-life-areas.md](../frontend/goals-and-life-areas.md) — `src/app/(app)/goals/page.tsx` imports `LOGIN_PATH` for defense-in-depth redirect.

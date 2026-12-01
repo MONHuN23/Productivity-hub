@@ -1,7 +1,7 @@
 # 3-Way Reconciliation Engine
 
 - **Category:** `domain`
-- **Last Updated:** 2026-12-01 — Added the `M3.4` AI orchestrator as the first dependent (`mergeItems` + `reconcile` with suppression flags).
+- **Last Updated:** 2026-12-01 — Added the `M4.1` export route (`matchItems`) as a dependent.
 - **Verified Against:** `Task M3.3`
 
 ## Purpose
@@ -32,6 +32,7 @@ Stage 3 of the document pipeline, as defined by the approved contract [document-
 
 ## Dependent Modules (What Uses This Module)
 
+- [backend/document-sync-api.md](../backend/document-sync-api.md) — the export handler calls `matchItems` to pair the stored snapshot's checkboxes with project tasks before `exportMarkdown`.
 - [integrations/ai-document-analysis.md](../integrations/ai-document-analysis.md) — `analyze-document.ts` maps post-validated AI tasks to `AiItemInput`, then calls `mergeItems` and `reconcile` with `MissingSuppression` (`aiDegraded`, `aiTruncated`, `lowText`).
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/domain/reconciler.test.ts` (64 tests), `tests/unit/reconciler.test.ts` (23 tests, M3.5), `tests/unit/parsers-patcher.test.ts` (`matchItems` integration), and the domain purity guard (`tests/architecture/domain-purity.test.ts` expects `reconciler.ts`).
 

@@ -1,7 +1,7 @@
 # App Shell, Theme & Desktop Sidebar
 
 - **Category:** `frontend`
-- **Last Updated:** 2026-11-29 — Removed `/tasks` and `/projects` from placeholder routes (now implemented in `frontend/tasks-and-projects.md`) and added bidirectional dependent link in `M2.3`.
+- **Last Updated:** 2026-12-01 — `next.config.ts` now raises `experimental.proxyClientMaxBodySize` to 24 MiB for the `M4.1` document upload routes.
 - **Verified Against:** `Task M2.3`
 
 ## Purpose
@@ -21,7 +21,7 @@ Owns the root Next.js App Router shell, global warm-neutral Tailwind CSS v4 them
 | `src/app/(app)/calendar/page.tsx` | Clean placeholder route preventing 404s on sidebar navigation until `M5.1` |
 | `src/lib/utils.ts` | Shared `cn()` helper combining `clsx` and `tailwind-merge` |
 | `components.json` | shadcn/ui CLI configuration (`new-york` style, `lucide` icons, `@/*` aliases) |
-| `next.config.ts` | Next.js configuration (`reactStrictMode: true`) |
+| `next.config.ts` | Next.js configuration (`reactStrictMode: true`, `agentRules: false`, `experimental.proxyClientMaxBodySize` = 24 MiB so the proxy never truncates `/api/documents/*` uploads; see [backend/document-sync-api.md](../backend/document-sync-api.md)) |
 | `postcss.config.mjs` | PostCSS plugin config enabling `@tailwindcss/postcss` |
 
 ## Entry Points
