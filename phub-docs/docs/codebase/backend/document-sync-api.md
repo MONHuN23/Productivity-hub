@@ -41,9 +41,8 @@ The three HTTP endpoints of document sync (design doc §8). `analyze` turns one 
 
 ## Dependent Modules (What Uses This Module)
 
-- [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/unit/document-routes.test.ts` (40 handler tests with `tests/helpers/fake-supabase.ts`), `tests/lib/documents/schemas-http.test.ts` (31 tests), and the server-only boundary test (handlers + `data.ts`).
-
-No UI caller yet; the M4.2 Documents panel and Review Modal will call these routes.
+- [frontend/document-sync-ui.md](../frontend/document-sync-ui.md) — `DocumentSyncPanel` and `SyncReviewModal` call `POST /api/documents/analyze`, `POST /api/documents/apply`, and `GET /api/documents/[id]/export`, and import browser-safe Zod schemas/types strictly from `src/lib/documents/schemas.ts`.
+- [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/unit/document-routes.test.ts` (40 handler tests with `tests/helpers/fake-supabase.ts`), `tests/lib/documents/schemas-http.test.ts` (31 tests), `tests/lib/documents/{build-apply-payload,client-helpers}.test.ts` (26 tests), and the server-only boundary test (handlers + `data.ts`).
 
 ## Important Implementation Details & Invariants
 

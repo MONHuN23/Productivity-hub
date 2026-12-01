@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 
 import { DeleteProjectDialog } from "@/components/projects/DeleteProjectDialog";
-import { ProjectDocumentsPlaceholder } from "@/components/projects/ProjectDocumentsPlaceholder";
+import { DocumentSyncPanel } from "@/components/projects/DocumentSyncPanel";
 import { ProjectModal } from "@/components/projects/ProjectModal";
 import { DeleteTaskDialog } from "@/components/tasks/DeleteTaskDialog";
 import { TaskModal } from "@/components/tasks/TaskModal";
@@ -67,6 +67,7 @@ interface ProjectDetailWorkspaceProps {
   readonly projects: readonly ProjectOption[];
   readonly lifeAreas: readonly LifeAreaOption[];
   readonly today: LocalDate;
+  readonly timezone: string;
   readonly tasksLoadError: string | null;
   readonly secondaryWarning: string | null;
 }
@@ -99,6 +100,7 @@ export function ProjectDetailWorkspace({
   projects,
   lifeAreas,
   today,
+  timezone,
   tasksLoadError,
   secondaryWarning,
 }: ProjectDetailWorkspaceProps) {
@@ -380,6 +382,24 @@ export function ProjectDetailWorkspace({
     router.refresh();
   }
 
+  async function handleRefreshTasksAfterSync() {
+    try {
+      const supabase = createBrowserSupabaseClient();
+      const { data, error } = await supabase
+        .from("tasks")
+        .select(TASK_SELECT_COLUMNS)
+        .eq("project_id", project.id)
+        .order("created_at", { ascending: true });
+
+      if (!error && data) {
+        setTasks(sortTasks(data.map(normalizeTaskRecord)));
+      }
+    } catch {
+      // Fall back to router.refresh() below.
+    }
+    router.refresh();
+  }
+
   const showOfflineBanner = isOffline || feedback.kind === "offline";
 
   return (
@@ -652,7 +672,7 @@ export function ProjectDetailWorkspace({
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-6">
           <form
             onSubmit={(event) => void handleQuickAdd(event)}
@@ -903,7 +923,14 @@ export function ProjectDetailWorkspace({
           )}
         </div>
 
-        <ProjectDocumentsPlaceholder />
+        <DocumentSyncPanel
+          projectId={project.id}
+          timezone={timezone}
+          isOffline={isOffline}
+          onProjectTasksChanged={() => {
+            void handleRefreshTasksAfterSync();
+          }}
+        />
       </div>
 
       {editProjectOpen ? (

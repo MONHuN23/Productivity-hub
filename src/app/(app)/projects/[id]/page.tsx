@@ -84,6 +84,7 @@ export default async function ProjectDetailPage({
   let goals: GoalOption[] = [];
   let projects: ProjectOption[] = [];
   let lifeAreas: LifeAreaOption[] = [];
+  let timezone = "UTC";
   let today = getTodayLocal("UTC");
   let projectLoadError: string | null = null;
   let tasksLoadError: string | null = null;
@@ -133,7 +134,7 @@ export default async function ProjectDetailPage({
     ]);
 
     const rawTimezone = settingsRes.data?.timezone;
-    const timezone =
+    timezone =
       rawTimezone && isValidTimeZone(rawTimezone) ? rawTimezone : "UTC";
     today = getTodayLocal(timezone);
 
@@ -205,6 +206,7 @@ export default async function ProjectDetailPage({
       projects={projects}
       lifeAreas={lifeAreas}
       today={today}
+      timezone={timezone}
       tasksLoadError={tasksLoadError}
       secondaryWarning={secondaryWarning}
     />

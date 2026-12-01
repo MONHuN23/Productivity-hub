@@ -341,14 +341,14 @@ flowchart TD
 
 #### Task M4.2: Project Documents Panel & Diff Review Modal UI (`/projects/[id]`)
 - **Priority:** P1 · **Difficulty:** 3 / 5 · **Risk:** Medium (approval-safety UX defaults and AI privacy disclosure) · **Owner:** Gemini · **Dependencies:** M2.3, M4.1
-- **Status:** `PLANNED`
+- **Status:** `IMPLEMENTED_UNVERIFIED` (`npm run verify` = 37 files / 624 passed, 0 failed; `npm run build` OK; `AGENTS.md` §5 checklists completed; approval-default safety check: review by Claude pending; Desktop browser & live AI walkthrough pending user)
 - **Skills:** `design:accessibility-review`, `security-review`
 - **Steps:**
-  - [ ] Build `DocumentSyncPanel.tsx`: `.md`/`.txt`/`.pdf` dropzone (≤ 10 MB client check), clear first-upload AI privacy disclosure banner, synced documents list (last synced time, summary), Re-sync button, and *"Export Updated Markdown"* / *"Export Progress Summary (.md)"* buttons.
-  - [ ] Build `SyncReviewModal.tsx` strictly per M3.1 contract: grouped sections (`New`, `Completed / Updated`, `Conflicts`, `Missing from Doc`, `Ambiguities`), verbatim `evidence_quote` + `source_location`, **Conflicts & Missing unchecked by default**, explicit *Keep App* / *Use Doc* and *Keep Detached* / *Archive* toggles, inline title/priority edit, AI degradation warning banner, and *Apply Selected*.
-  - [ ] Wire into `src/app/(app)/projects/[id]/page.tsx` with loading, empty, error, and offline states.
-  - [ ] Create/update `phub-docs/docs/codebase/frontend/` module doc (and dependent links in `backend/`) + `INDEX.md`.
-  - [ ] Run `npm run verify`, `npm run build`, and `AGENTS.md` §5 checklists; mark `(review by Claude pending)` for approval-default safety check.
+  - [x] Build `DocumentSyncPanel.tsx`: `.md`/`.txt`/`.pdf` dropzone (≤ 10 MB client check), clear first-upload AI privacy disclosure banner, synced documents list (last synced time, summary), Re-sync button, and *"Export Updated Markdown"* / *"Export Progress Summary (.md)"* buttons.
+  - [x] Build `SyncReviewModal.tsx` strictly per M3.1 contract: grouped sections (`New`, `Completed / Updated`, `Conflicts`, `Missing from Doc`, `Ambiguities`), verbatim `evidence_quote` + `source_location`, **Conflicts & Missing unchecked by default**, explicit *Keep App* / *Use Doc* and *Keep Detached* / *Archive* toggles, inline title/priority edit, AI degradation warning banner, and *Apply Selected*.
+  - [x] Wire into `src/app/(app)/projects/[id]/page.tsx` with loading, empty, error, and offline states.
+  - [x] Create/update `phub-docs/docs/codebase/frontend/` module doc (and dependent links in `backend/`) + `INDEX.md`.
+  - [x] Run `npm run verify`, `npm run build`, and `AGENTS.md` §5 checklists; mark `(review by Claude pending)` for approval-default safety check.
 - **Device check (user):** Upload a sample `.md` file on `/projects/[id]` in Desktop browser → review & apply → re-upload unchanged file (verify 0 AI call message) → complete a task in-app, edit/remove lines in `.md`, re-upload → resolve `CONFLICT` (*Keep App*) and `MISSING_FROM_DOC` (*Keep Detached*) → export patched `.md` and verify user prose is untouched. Repeat read-only export check with a sample `.pdf`.
 - **Acceptance Criteria:** Full upload → review → apply → unchanged skip → conflict/missing resolution → safe export cycle works end-to-end on Desktop without corrupting prose or silently deleting tasks.
 

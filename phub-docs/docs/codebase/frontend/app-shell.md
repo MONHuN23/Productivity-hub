@@ -48,6 +48,7 @@ Owns the root Next.js App Router shell, global warm-neutral Tailwind CSS v4 them
 - [frontend/goals-and-life-areas.md](goals-and-life-areas.md) — `/goals` renders inside `AppShellLayout` and uses `cn()` and shared theme tokens.
 - [frontend/habits.md](habits.md) — `/habits` renders inside `AppShellLayout` and uses `cn()` and shared theme tokens.
 - [frontend/tasks-and-projects.md](tasks-and-projects.md) — `/tasks`, `/projects`, and `/projects/[id]` render inside `AppShellLayout` and use `cn()` and shared theme tokens.
+- [frontend/document-sync-ui.md](document-sync-ui.md) — `DocumentSyncPanel` and `SyncReviewModal` use `cn()` and shared theme tokens.
 - [testing/vitest-pipeline.md](../testing/vitest-pipeline.md) — `tests/smoke.test.ts` imports and verifies `cn()`, and `tests/architecture/server-only-boundary.test.ts` verifies `Sidebar.tsx` cannot reach server-only modules.
 
 ## Important Implementation Details & Invariants
