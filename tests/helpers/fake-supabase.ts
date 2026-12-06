@@ -1,7 +1,7 @@
 /**
  * Shared test helper: an in-memory stand-in for the user-JWT Supabase client used by the
  * `/api/documents/*` handlers. It supports exactly the query-builder calls those handlers
- * make (`select/eq/is/order/range/maybeSingle/single/insert/update`), simulates RLS by
+ * make (`select/eq/is/in/order/range/maybeSingle/single/insert/update`), simulates RLS by
  * only ever exposing rows whose `user_id` is the signed-in user, enforces the
  * `project_documents (user_id, project_id, filename)` unique key, and records every call.
  */
@@ -36,7 +36,7 @@ export interface FakeSupabase {
   writes: () => RecordedCall[];
 }
 
-type Filter = { column: string; op: "eq" | "is"; value: unknown };
+type Filter = { column: string; op: "eq" | "is" | "in"; value: unknown };
 
 export function createFakeSupabase(options: FakeSupabaseOptions): FakeSupabase {
   const tables: Record<TableName, Row[]> = {
@@ -88,6 +88,10 @@ export function createFakeSupabase(options: FakeSupabaseOptions): FakeSupabase {
       this.filters.push({ column, op: "is", value });
       return this;
     }
+    in(column: string, values: unknown[]) {
+      this.filters.push({ column, op: "in", value: values });
+      return this;
+    }
     order(column: string, opts?: { ascending?: boolean }) {
       this.orders.push({ column, ascending: opts?.ascending ?? true });
       return this;
@@ -118,7 +122,11 @@ export function createFakeSupabase(options: FakeSupabaseOptions): FakeSupabase {
     }
 
     private matches(row: Row): boolean {
-      return this.filters.every((filter) => (row[filter.column] ?? null) === filter.value);
+      return this.filters.every((filter) =>
+        filter.op === "in"
+          ? (filter.value as unknown[]).includes(row[filter.column] ?? null)
+          : (row[filter.column] ?? null) === filter.value,
+      );
     }
 
     private shape(rows: Row[]): { data: unknown; error: unknown } {

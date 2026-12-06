@@ -24,6 +24,7 @@ import {
   type ApplyResultError,
   type ApprovedAction,
 } from "@/lib/documents/schemas";
+import { handleSynthesisApply } from "@/lib/documents/synthesis-handler";
 import { DocumentParseError, contentHash, toDisplayTitle } from "@/lib/domain/markdown-parser";
 import { decodeUtf8, extractPdf } from "@/lib/domain/text-pdf-parser";
 import type { Database } from "@/types/database";
@@ -173,6 +174,10 @@ export async function handleApply(request: Request, deps: ApplyHandlerDeps): Pro
       json = JSON.parse(rawPayload);
     } catch {
       return errorResponse("invalid_request", "The approval payload is not valid JSON.");
+    }
+    // M6.2: a synthesis approval has no file and no document snapshot.
+    if (typeof json === "object" && json !== null && (json as { mode?: unknown }).mode === "synthesis") {
+      return await handleSynthesisApply(json, supabase);
     }
     const parsed = ApplyPayloadSchema.safeParse(json);
     if (!parsed.success) return errorResponse("invalid_request", undefined, zodDetails(parsed.error));

@@ -26,6 +26,7 @@ const SERVER_ONLY = [
   "lib/documents/apply-handler.ts",
   "lib/documents/export-handler.ts",
   "lib/documents/data.ts",
+  "lib/documents/synthesis-handler.ts",
   "proxy.ts",
 ];
 const BROWSER_MODULES = ["lib/env.ts", "lib/supabase/client.ts"];

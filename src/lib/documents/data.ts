@@ -38,6 +38,39 @@ export async function projectExists(supabase: DocumentsSupabase, projectId: stri
   return data !== null;
 }
 
+/** `{ description }` of a project visible under RLS, or `null` when it does not exist. */
+export async function loadProject(
+  supabase: DocumentsSupabase,
+  projectId: string,
+): Promise<{ description: string | null } | null> {
+  const { data, error } = await supabase.from("projects").select("description").eq("id", projectId).maybeSingle();
+  if (error) throw new DataAccessError("projects");
+  return data;
+}
+
+export interface StoredDocumentText {
+  id: string;
+  filename: string;
+  file_type: string;
+  raw_text: string;
+}
+
+/** Stored snapshots of the given documents, only if they belong to `projectId` (RLS + filter). */
+export async function fetchDocumentTexts(
+  supabase: DocumentsSupabase,
+  projectId: string,
+  ids: readonly string[],
+): Promise<StoredDocumentText[]> {
+  if (ids.length === 0) return [];
+  const { data, error } = await supabase
+    .from("project_documents")
+    .select("id, filename, file_type, raw_text")
+    .eq("project_id", projectId)
+    .in("id", [...ids]);
+  if (error || !data) throw new DataAccessError("project_documents");
+  return data;
+}
+
 export const TASK_COLUMNS =
   "id, title, status, milestone_label, created_at, source_document_id, source_fingerprint, source_excerpt, source_location, last_synced_status";
 

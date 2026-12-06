@@ -19,6 +19,7 @@ import {
   zodDetails,
 } from "@/lib/documents/http";
 import { AnalyzeFormSchema, type AnalyzeResponse } from "@/lib/documents/schemas";
+import { handleSynthesisAnalyze, type SynthesisDeps } from "@/lib/documents/synthesis-handler";
 import { getTodayLocal } from "@/lib/domain/dates";
 import { DocumentParseError } from "@/lib/domain/markdown-parser";
 
@@ -34,6 +35,8 @@ export interface AnalyzeHandlerDeps {
   /** The per-request user-JWT client (`createServerSupabaseClient`). */
   getSupabase: () => Promise<DocumentsSupabase>;
   analyzeDocument?: typeof defaultAnalyzeDocument;
+  /** M6.2 `mode=synthesis` seam. */
+  synthesizeDocuments?: SynthesisDeps["synthesizeDocuments"];
   now?: () => Date;
 }
 
@@ -48,6 +51,12 @@ export async function handleAnalyze(request: Request, deps: AnalyzeHandlerDeps):
     const { form } = body;
 
     if (formString(form, "ai_disclosure_ack") !== "true") return errorResponse("disclosure_required");
+    if (formString(form, "mode") === "synthesis") {
+      return await handleSynthesisAnalyze(form, supabase, userId, {
+        synthesizeDocuments: deps.synthesizeDocuments,
+        now: deps.now,
+      });
+    }
     const fields = AnalyzeFormSchema.safeParse({
       project_id: formString(form, "project_id"),
       ai_disclosure_ack: formString(form, "ai_disclosure_ack"),

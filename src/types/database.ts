@@ -27,6 +27,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -68,6 +69,7 @@ export type Database = {
           habit_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           goal_id: string
@@ -105,6 +107,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_date: string
           created_at?: string
@@ -141,6 +144,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           created_at?: string
@@ -175,6 +179,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           color?: string | null
           created_at?: string
@@ -209,6 +214,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content_hash: string
           created_at?: string
@@ -248,6 +254,7 @@ export type Database = {
       projects: {
         Row: {
           created_at: string
+          description: string | null
           goal_id: string | null
           id: string
           life_area_id: string | null
@@ -257,8 +264,10 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
+          description?: string | null
           goal_id?: string | null
           id?: string
           life_area_id?: string | null
@@ -270,6 +279,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          description?: string | null
           goal_id?: string | null
           id?: string
           life_area_id?: string | null
@@ -316,6 +326,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -387,6 +398,7 @@ export type Database = {
           user_id: string
           week_starts_on: number
         }
+        ComputedFields: never
         Insert: {
           ai_provider?: string
           created_at?: string

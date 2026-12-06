@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-12-06 — Completed implementation of `M6.3` Calendar Redesign & Circular Progress Visuals on `gemini/m6.3-calendar-progress-rings` (`IMPLEMENTED_UNVERIFIED`, 41 files / 698 tests).
+- **Last Updated:** 2026-12-06 — Merged `m0/foundation` (`M6.2` multi-document synthesis & `M5.4` Vercel deploy prep) with Gemini's `M6.1`, `M6.3`, and `M6.4` (`IMPLEMENTED_UNVERIFIED` across all M6 tasks).
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -79,6 +79,13 @@ flowchart TD
         M5_4["M5.4 Vercel Deploy & Prototype Sign-Off"]
     end
 
+    subgraph M6["M6: Daily-Use Polish & Multi-Doc Intelligence"]
+        M6_1["M6.1 Project/Tasks List Clarity (Gemini)"]
+        M6_2["M6.2 Multi-Doc Synthesis + Description (Claude)"]
+        M6_3["M6.3 Calendar Re-Imagine + ProgressRing (Gemini)"]
+        M6_4["M6.4 Natural Flow Polish (Gemini)"]
+    end
+
     M0_0 --> M0_1
     M0_1 --> M0_2
     M0_1 --> M0_3
@@ -115,6 +122,11 @@ flowchart TD
     M5_1 --> M5_3
     M5_2 --> M5_3
     M5_3 --> M5_4
+    M5_4 --> M6_1
+    M4_2 --> M6_2
+    M5_3 --> M6_2
+    M5_1 --> M6_3
+    M6_3 --> M6_4
 ```
 
 ---
@@ -394,13 +406,13 @@ flowchart TD
 
 #### Task M5.4: Vercel Hobby Deployment & Desktop Prototype Sign-Off
 - **Priority:** P1 · **Difficulty:** 2 / 5 · **Risk:** Medium (hosted env configuration and serverless runtime behavior) · **Owner:** Claude + User · **Dependencies:** M5.3
-- **Status:** `IN_PROGRESS — Claude + User, branch m0/foundation` (Claude part done 2026-12-02: `npm run verify` 40 files / 682 passed, `npm run build` OK, `npm run audit:bundle` PASS; deploy guide + smoke checklist in [m5.4-vercel-deploy-and-smoke-checklist.md](docs/verification/m5.4-vercel-deploy-and-smoke-checklist.md); waiting for your push OK, Vercel/Supabase dashboard steps and live smoke test)
+- **Status:** `IN_PROGRESS — Claude + User, branch m0/foundation` (Claude prep re-checked 2026-12-06 after M6.2: `npm run verify` 42 files / 706 passed, `npm run build` OK, `npm run audit:bundle` PASS, checklist updated with an M6.2 smoke step; Claude part first done 2026-12-02: `npm run verify` 40 files / 682 passed, `npm run build` OK, `npm run audit:bundle` PASS; deploy guide + smoke checklist in [m5.4-vercel-deploy-and-smoke-checklist.md](docs/verification/m5.4-vercel-deploy-and-smoke-checklist.md); waiting for your push OK, Vercel/Supabase dashboard steps and live smoke test)
 - **Skills:** `security-review`
 - **Steps:**
   - [x] Verify Next.js production build settings (`maxDuration` for `/api/documents/analyze`, clean `.env.local.example`, Supabase redirect URLs checklist). `maxDuration = 60` (45 s AI timeout) fits Hobby; no code or config change needed. Function region `fra1` recommended (Supabase is `eu-central-1`).
   - [ ] **User:** Push `m0/foundation`, connect GitHub repo to **Vercel Hobby ($0)**, add env vars (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `AI_DEFAULT_PROVIDER=gemini`, `GEMINI_API_KEY`; OpenAI optional and not configured; no `GEMINI_MODEL_ID` env var — the model id is a constant in `src/lib/ai/provider.ts`), set the Supabase Auth URLs, and trigger deployment.
   - [ ] **User:** Smoke-test the deployed Vercel URL in Desktop Chrome/Edge (login, CRUD, live `.md` & `.pdf` sync, calendar, dashboard, `/goals/[id]`) per the checklist §5.
-  - [ ] Review all `NEEDS_INVESTIGATION` items (Goal detail hub `/goals/[id]`, Goal-side linking/habit roll-up UX, recurring tasks vs. habits) and decide which become Phase 2 tasks.
+  - [x] Review all `NEEDS_INVESTIGATION` items (Goal detail hub `/goals/[id]`, Goal-side linking/habit roll-up UX, recurring tasks vs. habits) and decide which become Phase 2 tasks. → User decision 2026-12-06: hub = M5.5; habit roll-up → `DEFERRED` (Phase 2); recurring-vs-habits boundary folded into the `DEFERRED` recurring-tasks item.
   - [ ] Update `phub-docs/context.md` §6 with live prototype status.
 - **Device check (user):** Full end-to-end smoke test on the deployed Vercel Hobby URL in Desktop browser.
 - **Acceptance Criteria:** Desktop prototype runs live on Vercel Hobby at $0 hosting cost with working Auth, RLS, Life OS CRUD, Calendar, Dashboard, and AI Document Sync.
@@ -421,9 +433,9 @@ flowchart TD
 
 ---
 
-### Milestone M6: UX Polish, Visual Refresh & Multi-Document AI Intelligence
+### Milestone M6: Daily-Use Polish & Multi-Document Project Intelligence
 
-> **Origin:** User Desktop review on 2026-12-06 (screenshots of `/projects/[id]`, `/tasks`, and `/calendar`). Planned after M5.3/M5.4 prototype sign-off (or in parallel once M5.3 clears).
+> **Origin & merge hygiene:** User Desktop review on 2026-12-06. Gemini built `M6.1`, `M6.3`, and `M6.4` on stacked `gemini/*` branches; Claude built `M6.2` on `m0/foundation` strictly inside `DocumentSyncPanel.tsx` / `SyncReviewModal.tsx` / `SynthesisReviewModal.tsx` + backend routes/schema, resulting in zero code conflicts.
 
 #### Task M6.1: Project Detail & Tasks UX Overhaul (`/projects/[id]` & `/tasks`)
 - **Priority:** P2 · **Difficulty:** 2 / 5 · **Risk:** Low (UI-only layout, grouping, and default filter changes; no schema/API changes) · **Owner:** Gemini · **Dependencies:** M2.3, M5.5
@@ -438,17 +450,18 @@ flowchart TD
 - **Device check (user):** Open `/projects/[id]` (with mostly-done tasks) and `/tasks` in Desktop browser; confirm open tasks lead, completed/archived tasks stay collapsed, Quick-add looks clean, and `/tasks` groups projects cleanly behind expandable arrows with standalone tasks separated.
 - **Acceptance Criteria:** Zero buried open tasks on populated projects; clean, non-truncated Quick-add form; scannable project accordions + standalone section on `/tasks`.
 
-#### Task M6.2: Multi-Document AI Analysis & Project Context Generation
-- **Priority:** P2 · **Difficulty:** 4 / 5 · **Risk:** High (touches multi-file upload/parse/reconcile pipeline, AI SDK orchestrator, API contracts, and safe `projects.description` updates) · **Owner:** Claude · **Dependencies:** M3.4, M4.1, M4.2
-- **Status:** `PLANNED`
-- **Skills:** `engineering:system-design`, `security-review`
+#### Task M6.2: Multi-Document Project Synthesis (Open Tasks + Proposed Project Description)
+- **Priority:** P2 · **Difficulty:** 4 / 5 · **Risk:** High (new AI prompt over several private documents, a new schema column, and a new write path that must keep the approve-first, RLS and stale-guard invariants) · **Owner:** Claude · **Dependencies:** M4.1, M4.2, M5.3
+- **Status:** `IMPLEMENTED_UNVERIFIED` (`npm run verify` 42 files / 706 passed, 0 failed; 24 new offline tests; `npm run build` OK; `npm run audit:bundle` PASS; migration `20261206104800_project_description` applied to the hosted dev project, security advisor unchanged (only `B-03`); Claude security self-review History §10: no High/Critical; awaiting your Desktop browser + live AI check)
+- **Skills:** `security-review`
 - **Steps:**
-  - [ ] Design multi-document analysis flow (uploading/selecting multiple `.md`/`.txt`/`.pdf` files for a project and synthesizing open tasks + a concise **project context / description** across them without breaking existing single-file hash-skip or CRLF patch safety).
-  - [ ] Extend AI structured output schema and `/api/documents/analyze` + `/api/documents/apply` routes with Zod validation to return and optionally apply a proposed `project_description` / context summary alongside task proposals.
-  - [ ] Update `ProjectDocsPanel` and `DiffReviewModal` (or hand UI polish to Gemini) so users can select multiple documents, preview the proposed project context diff, and approve/reject it explicitly (never silently overwriting `projects.description`).
-  - [ ] Add offline unit tests, update `phub-docs/docs/codebase/` + `INDEX.md`, and run `npm run verify` + `npm run build`.
-- **Device check (user):** Select 2+ project docs on `/projects/[id]`, run Analyze, review proposed open tasks and generated project context, apply approved items, and confirm `projects.description` + tasks update cleanly.
-- **Acceptance Criteria:** Multi-doc upload & analysis works reliably on free-tier Gemini with explicit user approval for both tasks and project context/description.
+  - [x] Migration: add nullable `projects.description text` (≤ 2000 chars, CHECK); apply to the hosted dev project (user OK 2026-12-06) and regenerate `src/types/database.ts`.
+  - [x] `POST /api/documents/analyze` with `mode=synthesis`: up to 5 inputs (stored `document_ids` of this project read under RLS + transient uploads), ONE AI call over all of them (each in its own `<untrusted_document>`), verbatim-quote check, open tasks only, deduplicated against **all** project tasks (incl. archived), plus an optional proposed description. Writes nothing.
+  - [x] `POST /api/documents/apply` with `mode=synthesis`: Zod-validated approved CREATEs (unlinked tasks) + an optional description update guarded by the description the AI saw (`409 stale_proposal` if it changed). The single-document path stays byte-for-byte the same (hash-skip, CRLF-safe export, provenance).
+  - [x] UI (only `DocumentSyncPanel.tsx` / `SyncReviewModal.tsx` + new sibling `SynthesisReviewModal.tsx`): tick stored documents and/or *Add files* → *Synthesize Selected*; review open tasks + the description change (**unchecked by default**, explicit approval) → *Apply Selected*. `SyncReviewModal.tsx` only gained `export` on `ProposalCard`.
+  - [x] Offline tests (mocked AI) for the synthesis orchestrator, both handler modes and the schemas; update `backend/`, `integrations/`, `frontend/`, `database/` codebase docs + `INDEX.md`; run `npm run verify` and `npm run build`.
+- **Device check (user):** On `/projects/[id]` select 2–3 synced documents (plus one new file), run *Synthesize Selected* → review: no duplicates of existing tasks, every task has a quote, description change unchecked → apply some tasks with and without the description → confirm `/projects/[id]` and `/tasks`. Re-sync one document afterwards and confirm the single-document flow (unchanged skip, export) still works.
+- **Acceptance Criteria:** One AI call synthesizes open tasks across several documents without duplicating existing tasks; nothing is written without approval; `projects.description` only changes when the user ticks it and it was not edited meanwhile; single-document sync is unchanged.
 
 #### Task M6.3: Calendar Redesign (`/calendar`) & Circular Progress Visuals
 - **Priority:** P2 · **Difficulty:** 3 / 5 · **Risk:** Low (UI/CSS redesign + lightweight reusable SVG ring component on existing M1.1/M5.1 data) · **Owner:** Gemini · **Dependencies:** M5.1, M5.2, M6.1
@@ -478,16 +491,18 @@ flowchart TD
 ### Deferred & Dropped Items (Tracked — Do Not Start in Phase 1)
 
 **`NEEDS_INVESTIGATION` (Future UX / domain polish — investigate after Phase 1 core):**
-- **Holistic UX Flow & Mental-Model Simplification ("Natural Flow"):** Re-imagine the overall cross-screen journey so the app feels calmer and less overwhelming — users shouldn't have to hunt for where to connect Life Areas, Goals, Projects, Tasks, and Habits. First wave promoted to `M6.4`; revisit guided/contextual linking and deeper flow changes after daily use.
+- **Holistic UX Flow & Mental-Model Simplification ("Natural Flow"):** `NEEDS_INVESTIGATION` (added 2026-12-06; first wave shipped as Task M6.4) — Step back from per-screen polish and walk the whole app as one daily flow (Dashboard → Goals → Projects/Docs → Tasks → Calendar → Habits): which concepts a solo user must hold in their head (Life Area, Goal, Project, Task, Habit, Document, milestone), where the same action lives in two places, and which screens could merge or hand off more naturally. Output is a short proposal (keep / merge / hide), not code; decide after M6 lands and 1–2 weeks of daily use.
+- **Closed by the M5.4 review (2026-12-06, user decision):** *Goal detail hub & goal-side linking* → shipped as Task M5.5. *Habit roll-up* → moved to `DEFERRED` (Phase 2) below. *Recurring tasks vs. habits boundary* → folded into the `DEFERRED` recurring-tasks item below; no separate task.
 
 **`DEFERRED` (Phase 2+ — post-prototype backlog):**
-- **Goal Habit Roll-Up (Opt-In Per-Goal Habit Weight):** `DEFERRED` *(M5.4 review decision, 2026-12-06)* — Revisit after 1–2 weeks of daily use: if the separate `7d habits` line on `/goals` and `/goals/[id]` feels sufficient, drop it; if not, add an opt-in per-goal habit weight (`goals` column → migration + `goal-progress.ts` change; Claude-owned).
+- **Habit roll-up into Goal `auto` progress:** `DEFERRED` (Phase 2, M5.4 review 2026-12-06) — decide after 1–2 weeks of daily use: if the separate `7d habits` line on `/goals` and `/goals/[id]` feels enough, drop it; if not, add an opt-in per-goal habit weight (`goals` column → migration + `goal-progress.ts` change; Claude-owned).
+- **Recurring tasks (`rrule-temporal`):** `DEFERRED` (Phase 2) — when designed, keep them distinct from Habits: Habits = streaks/consistency with no overdue pile-up; Recurring Tasks = due-date obligations that stay overdue until done and spawn the next occurrence. (Folds in the former "Recurring tasks vs. habits UX boundary" investigation, closed 2026-12-06.)
 - **Android-Only Companion PWA (Chrome WebAPK + `< 768px` bottom-tab UI):** `DEFERRED` — waits until Desktop prototype is validated in daily use.
 - **Supabase Realtime live sync (Desktop ↔ Android):** `DEFERRED` — unnecessary complexity for Phase 1 single-browser prototype.
 - **FCM Web Push reminders, Capacitor Android wrapper & PowerSync offline SQLite:** `DEFERRED` — add only if Play Store presence, widgets, or offline Android logging is needed later.
 - **Scanned/image-only PDF multimodal fallback, persisted sync history/undo, AI semantic tie-breaker, dedicated `milestones` table & Tauri v2 local file watcher:** `DEFERRED` — keep Phase 1 sync pipeline lean and stateless.
 - **Conversational AI Assistant (`pgvector` / tool-calling) or MCP server endpoint:** `DEFERRED` — post-prototype expansion.
-- **Google OAuth, JSON workspace backup/export, BYOK encrypted keys, recurring tasks (`rrule-temporal` — keep distinct from Habits: Habits = streaks/consistency with no overdue pile-up; Recurring Tasks = due-date obligations that stay overdue until done and spawn the next occurrence), two-way Google Calendar sync, subgoals/KPI metrics & 30-day charts:** `DEFERRED` — Phase 2 quality-of-life features.
+- **Google OAuth, JSON workspace backup/export, BYOK encrypted keys, two-way Google Calendar sync, subgoals/KPI metrics & 30-day charts:** `DEFERRED` — Phase 2 quality-of-life features.
 
 **`DROPPED` (Explicitly out of scope):**
 - **iOS, macOS native apps, Apple Watch & Safari PWA workarounds:** `DROPPED` — explicitly excluded by Desktop → Android-only platform strategy.

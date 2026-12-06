@@ -10,11 +10,13 @@ import {
   Loader2,
   RefreshCw,
   ShieldCheck,
+  Sparkles,
   Upload,
   WifiOff,
   X,
 } from "lucide-react";
 
+import { SynthesisReviewModal } from "@/components/projects/SynthesisReviewModal";
 import { SyncReviewModal } from "@/components/projects/SyncReviewModal";
 import { formatApplySummary } from "@/lib/documents/build-apply-payload";
 import {
@@ -30,8 +32,13 @@ import {
 } from "@/lib/documents/client-helpers";
 import {
   AnalyzeResponseSchema,
+  MAX_REQUEST_BYTES,
+  MAX_SYNTHESIS_DOCUMENTS,
+  SynthesisResponseSchema,
   type AnalyzeResponse,
   type ApplyResponse,
+  type SynthesisApplyResponse,
+  type SynthesisResponse,
 } from "@/lib/documents/schemas";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -153,6 +160,20 @@ async function fetchProjectDocuments(
   }
 }
 
+/** `projects.description` (M6.2), `undefined` when it could not be loaded (the block is hidden). */
+async function fetchProjectDescription(projectId: string): Promise<string | null | undefined> {
+  try {
+    const { data, error } = await createBrowserSupabaseClient()
+      .from("projects")
+      .select("description")
+      .eq("id", projectId)
+      .maybeSingle();
+    return error || !data ? undefined : data.description;
+  } catch {
+    return undefined;
+  }
+}
+
 export function DocumentSyncPanel({
   projectId,
   timezone,
@@ -160,6 +181,7 @@ export function DocumentSyncPanel({
   onProjectTasksChanged,
 }: DocumentSyncPanelProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const synthesisInputRef = useRef<HTMLInputElement>(null);
 
   const [documents, setDocuments] = useState<ProjectDocumentRecord[]>([]);
   const [docsLoading, setDocsLoading] = useState(true);
@@ -190,8 +212,18 @@ export function DocumentSyncPanel({
     readonly analysis: AnalyzeResponse;
   } | null>(null);
 
+  const [projectDescription, setProjectDescription] = useState<string | null | undefined>(undefined);
+  const [synthesisDocIds, setSynthesisDocIds] = useState<string[]>([]);
+  const [synthesisFiles, setSynthesisFiles] = useState<File[]>([]);
+  const [isSynthesizing, setIsSynthesizing] = useState(false);
+  const [synthesisSession, setSynthesisSession] = useState<SynthesisResponse | null>(null);
+  const synthesisCount = synthesisDocIds.length + synthesisFiles.length;
+
   useEffect(() => {
     let cancelled = false;
+    void fetchProjectDescription(projectId).then((description) => {
+      if (!cancelled) setProjectDescription(description);
+    });
     void fetchProjectDocuments(projectId).then((result) => {
       if (cancelled) return;
       if (result.ok) {
@@ -214,10 +246,103 @@ export function DocumentSyncPanel({
     if (result.ok) {
       setDocuments(result.records);
       setDocsError(null);
+      // Drop selections of documents that no longer exist.
+      setSynthesisDocIds((ids) => ids.filter((id) => result.records.some((doc) => doc.id === id)));
     } else {
       setDocsError({ kind: result.kind, message: result.message });
     }
     setDocsLoading(false);
+    setProjectDescription(await fetchProjectDescription(projectId));
+  }
+
+  function toggleSynthesisDoc(id: string, checked: boolean) {
+    setSynthesisDocIds((ids) => (checked ? [...ids, id] : ids.filter((other) => other !== id)));
+  }
+
+  function handleSynthesisFiles(list: FileList | null) {
+    setFeedback({ kind: "idle" });
+    const incoming = Array.from(list ?? []);
+    for (const file of incoming) {
+      const check = validateSelectedDocumentFile(file);
+      if (!check.ok) {
+        setFeedback({ kind: "error", message: `${file.name}: ${check.message}` });
+        return;
+      }
+    }
+    setSynthesisFiles((files) => [...files, ...incoming]);
+    if (synthesisInputRef.current) synthesisInputRef.current.value = "";
+  }
+
+  async function handleSynthesize() {
+    if (isSynthesizing || synthesisCount === 0) return;
+    setFeedback({ kind: "idle" });
+    if (!disclosureAcked) {
+      setFeedback({ kind: "error", message: "Confirm the AI privacy notice before synthesizing documents." });
+      return;
+    }
+    if (synthesisCount > MAX_SYNTHESIS_DOCUMENTS) {
+      setFeedback({ kind: "error", message: `Select at most ${MAX_SYNTHESIS_DOCUMENTS} documents to synthesize.` });
+      return;
+    }
+    // Leave room for multipart overhead below the server's whole-request cap.
+    const uploadBytes = synthesisFiles.reduce((sum, file) => sum + file.size, 0);
+    if (uploadBytes > MAX_REQUEST_BYTES - 1024 * 1024) {
+      setFeedback({ kind: "error", message: "The added files are too large together. Remove some and try again." });
+      return;
+    }
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      setFeedback({ kind: "offline", message: "You appear to be offline. Reconnect to synthesize documents." });
+      return;
+    }
+
+    setIsSynthesizing(true);
+    try {
+      const formData = new FormData();
+      formData.append("mode", "synthesis");
+      formData.append("project_id", projectId);
+      formData.append("ai_disclosure_ack", "true");
+      for (const id of synthesisDocIds) formData.append("document_ids", id);
+      for (const file of synthesisFiles) formData.append("file", file);
+
+      const response = await fetch("/api/documents/analyze", { method: "POST", body: formData, cache: "no-store" });
+      if (!response.ok) {
+        const mapped = await parseDocumentApiError(response, "analyze");
+        setFeedback({
+          kind: mapped.kind,
+          message:
+            mapped.code === "document_not_found"
+              ? "A selected document no longer exists. Refresh the list and try again."
+              : mapped.message,
+        });
+        return;
+      }
+      const parsed = SynthesisResponseSchema.safeParse(await response.json());
+      if (!parsed.success) {
+        setFeedback({ kind: "error", message: "Received an unexpected synthesis response. Please try again." });
+        return;
+      }
+      setSynthesisSession(parsed.data);
+    } catch (error) {
+      const online = typeof navigator === "undefined" ? true : navigator.onLine;
+      const mapped = mapDocumentNetworkError(error, online, "Could not synthesize these documents right now. Please try again.");
+      setFeedback({ kind: mapped.kind, message: mapped.message });
+    } finally {
+      setIsSynthesizing(false);
+    }
+  }
+
+  function handleSynthesisApplied(response: SynthesisApplyResponse) {
+    setSynthesisSession(null);
+    setSynthesisDocIds([]);
+    setSynthesisFiles([]);
+    const parts: string[] = [];
+    if (response.applied.created > 0) {
+      parts.push(`${response.applied.created} ${response.applied.created === 1 ? "task" : "tasks"} created`);
+    }
+    if (response.applied.description_updated) parts.push("project description updated");
+    setFeedback({ kind: "success", message: `Synthesis applied: ${parts.join(", ")}.` });
+    void loadDocuments();
+    onProjectTasksChanged();
   }
 
   function handleDisclosureChange(checked: boolean) {
@@ -807,7 +932,15 @@ export function DocumentSyncPanel({
                   className="space-y-2.5 rounded-lg border border-border bg-background/70 p-3"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 space-y-0.5">
+                    <input
+                      type="checkbox"
+                      checked={synthesisDocIds.includes(doc.id)}
+                      disabled={isSynthesizing}
+                      onChange={(event) => toggleSynthesisDoc(doc.id, event.target.checked)}
+                      aria-label={`Include ${doc.filename} in synthesis`}
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-input accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    />
+                    <div className="min-w-0 flex-1 space-y-0.5">
                       <p className="break-words text-xs font-semibold text-foreground">
                         {doc.filename}
                       </p>
@@ -871,6 +1004,128 @@ export function DocumentSyncPanel({
           </ul>
         )}
       </div>
+
+      {/* M6.2 multi-document synthesis */}
+      <section aria-labelledby="project-synthesis-heading" className="space-y-2.5 border-t border-border pt-4">
+        <h3
+          id="project-synthesis-heading"
+          className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+        >
+          Synthesize Across Documents
+        </h3>
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
+          Tick synced documents above and/or add files (added files are read once and not saved).
+          One AI pass proposes new open tasks and an updated project description for your review.
+          Up to {MAX_SYNTHESIS_DOCUMENTS} documents.
+        </p>
+
+        {projectDescription !== undefined ? (
+          <div className="rounded-lg border border-border bg-background/70 px-3 py-2.5 text-xs">
+            <p className="text-[11px] font-medium text-muted-foreground">Project description</p>
+            <p className="mt-1 whitespace-pre-wrap break-words text-foreground">
+              {projectDescription ?? "None yet. A synthesis can propose one."}
+            </p>
+          </div>
+        ) : null}
+
+        <label htmlFor="project-synthesis-file-input" className="sr-only">
+          Add .md, .txt, or .pdf files to the synthesis
+        </label>
+        <input
+          ref={synthesisInputRef}
+          id="project-synthesis-file-input"
+          type="file"
+          multiple
+          accept=".md,.txt,.pdf,text/markdown,text/plain,application/pdf"
+          disabled={isSynthesizing}
+          onChange={(event) => handleSynthesisFiles(event.target.files)}
+          className="sr-only"
+        />
+
+        {synthesisFiles.length > 0 ? (
+          <ul className="space-y-1.5" aria-label="Files added to the synthesis">
+            {synthesisFiles.map((file, index) => (
+              <li
+                key={`${file.name}-${index}`}
+                className="flex items-center justify-between gap-2 rounded-md border border-border bg-secondary/40 px-2.5 py-1.5 text-[11px]"
+              >
+                <span className="min-w-0 truncate text-foreground">
+                  {file.name} · {formatFileSize(file.size)}
+                </span>
+                <button
+                  type="button"
+                  disabled={isSynthesizing}
+                  onClick={() => setSynthesisFiles((files) => files.filter((_, other) => other !== index))}
+                  aria-label={`Remove ${file.name} from the synthesis`}
+                  className="rounded p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <X className="h-3 w-3" aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        {synthesisCount > MAX_SYNTHESIS_DOCUMENTS ? (
+          <p role="alert" className="text-[11px] text-destructive">
+            {synthesisCount} selected. Choose at most {MAX_SYNTHESIS_DOCUMENTS}.
+          </p>
+        ) : null}
+
+        <div className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            disabled={isSynthesizing}
+            onClick={() => synthesisInputRef.current?.click()}
+            className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1.5 text-[11px] font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Upload className="h-3 w-3" aria-hidden="true" />
+            <span>Add files</span>
+          </button>
+          <button
+            type="button"
+            disabled={
+              isSynthesizing ||
+              isAnalyzing ||
+              isOffline ||
+              !disclosureAcked ||
+              synthesisCount === 0 ||
+              synthesisCount > MAX_SYNTHESIS_DOCUMENTS
+            }
+            onClick={() => void handleSynthesize()}
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-[11px] font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isSynthesizing ? (
+              <>
+                <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                <span>Synthesizing…</span>
+              </>
+            ) : (
+              <>
+                <Sparkles className="h-3 w-3" aria-hidden="true" />
+                <span>Synthesize Selected ({synthesisCount})</span>
+              </>
+            )}
+          </button>
+        </div>
+        {!disclosureAcked ? (
+          <p className="text-[11px] text-muted-foreground">Confirm the AI privacy notice above to enable synthesis.</p>
+        ) : null}
+      </section>
+
+      {synthesisSession ? (
+        <SynthesisReviewModal
+          projectId={projectId}
+          analysis={synthesisSession}
+          isOffline={isOffline}
+          onClose={() => setSynthesisSession(null)}
+          onApplied={handleSynthesisApplied}
+          onPartialApply={() => {
+            void loadDocuments();
+            onProjectTasksChanged();
+          }}
+        />
+      ) : null}
 
       {reviewSession ? (
         <SyncReviewModal

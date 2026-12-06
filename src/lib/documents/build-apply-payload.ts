@@ -1,6 +1,10 @@
 import {
   ApplyPayloadSchema,
+  MAX_PROJECT_DESCRIPTION_CHARS,
+  SynthesisApplyPayloadSchema,
   countCodePoints,
+  type SynthesisApplyPayload,
+  type SynthesisResponse,
   type AnalyzeResponse,
   type ApplyPayload,
   type ApplyResponse,
@@ -236,33 +240,12 @@ export function buildApplyPayload(params: {
     switch (proposal.kind) {
       case "CREATE":
       case "AMBIGUOUS": {
-        const rawTitle = selection.title ?? proposal.title;
-        const trimmedTitle = rawTitle.trim();
-        if (trimmedTitle.length === 0) {
-          fieldErrors[proposal.proposal_id] = "Enter a task title before applying.";
+        const create = toCreateAction(proposal, selection);
+        if (typeof create === "string") {
+          fieldErrors[proposal.proposal_id] = create;
           continue;
         }
-        if (countCodePoints(trimmedTitle) > PROPOSAL_TITLE_MAX_CODE_POINTS) {
-          fieldErrors[proposal.proposal_id] =
-            `Task title must be ${PROPOSAL_TITLE_MAX_CODE_POINTS} characters or fewer.`;
-          continue;
-        }
-
-        approved.push({
-          kind: "CREATE",
-          proposal_id: proposal.proposal_id,
-          title: trimmedTitle,
-          status: proposal.status,
-          priority: selection.priority ?? proposal.priority,
-          due_date: proposal.due_date,
-          milestone_label:
-            proposal.milestone_label === null
-              ? null
-              : proposal.milestone_label.trim(),
-          source_fingerprint: proposal.source_fingerprint,
-          source_excerpt: proposal.evidence_quote,
-          source_location: proposal.source_location,
-        });
+        approved.push(create);
         break;
       }
 
@@ -352,6 +335,86 @@ export function buildApplyPayload(params: {
     };
   }
 
+  return { ok: true, payload: parsed.data };
+}
+
+type CreateAction = Extract<ApprovedAction, { kind: "CREATE" }>;
+
+/** The CREATE action for a selected new-task proposal, or a field error message. */
+function toCreateAction(
+  proposal: Extract<ProposalWire, { kind: "CREATE" | "AMBIGUOUS" }>,
+  selection: ProposalSelection,
+): CreateAction | string {
+  const trimmedTitle = (selection.title ?? proposal.title).trim();
+  if (trimmedTitle.length === 0) return "Enter a task title before applying.";
+  if (countCodePoints(trimmedTitle) > PROPOSAL_TITLE_MAX_CODE_POINTS) {
+    return `Task title must be ${PROPOSAL_TITLE_MAX_CODE_POINTS} characters or fewer.`;
+  }
+  return {
+    kind: "CREATE",
+    proposal_id: proposal.proposal_id,
+    title: trimmedTitle,
+    status: proposal.status,
+    priority: selection.priority ?? proposal.priority,
+    due_date: proposal.due_date,
+    milestone_label: proposal.milestone_label === null ? null : proposal.milestone_label.trim(),
+    source_fingerprint: proposal.source_fingerprint,
+    source_excerpt: proposal.evidence_quote,
+    source_location: proposal.source_location,
+  };
+}
+
+export type BuildSynthesisPayloadResult =
+  | { readonly ok: true; readonly payload: SynthesisApplyPayload }
+  | { readonly ok: false; readonly fieldErrors: Readonly<Record<string, string>>; readonly message: string };
+
+/** Key for the description field in `fieldErrors`. */
+export const DESCRIPTION_FIELD_KEY = "description";
+
+/**
+ * M6.2: turns the synthesis review state into the `/apply` payload. Only checked tasks are
+ * sent; the description is sent only when the user ticked it (`expected` = what the AI saw).
+ */
+export function buildSynthesisApplyPayload(params: {
+  readonly projectId: string;
+  readonly analysis: SynthesisResponse;
+  readonly selections: ReviewSelections;
+  readonly description: { readonly selected: boolean; readonly text: string };
+}): BuildSynthesisPayloadResult {
+  const { projectId, analysis, selections, description } = params;
+  const approved: SynthesisApplyPayload["approved"] = [];
+  const fieldErrors: Record<string, string> = {};
+
+  for (const proposal of analysis.proposals) {
+    const selection = selections[proposal.proposal_id];
+    if (!selection?.selected) continue;
+    const create = toCreateAction(proposal, selection);
+    if (typeof create === "string") fieldErrors[proposal.proposal_id] = create;
+    else approved.push({ ...create, status: proposal.status });
+  }
+
+  let descriptionUpdate: SynthesisApplyPayload["description"] = null;
+  if (description.selected) {
+    const next = description.text.trim();
+    if (next.length === 0) fieldErrors[DESCRIPTION_FIELD_KEY] = "Enter a description or untick it.";
+    else if (countCodePoints(next) > MAX_PROJECT_DESCRIPTION_CHARS) {
+      fieldErrors[DESCRIPTION_FIELD_KEY] = `The description must be ${MAX_PROJECT_DESCRIPTION_CHARS} characters or fewer.`;
+    } else descriptionUpdate = { expected: analysis.description.current, next };
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return { ok: false, fieldErrors, message: "Fix the highlighted items before applying." };
+  }
+  if (approved.length === 0 && descriptionUpdate === null) {
+    return { ok: false, fieldErrors, message: "Select at least one task or the description to apply." };
+  }
+  const parsed = SynthesisApplyPayloadSchema.safeParse({
+    mode: "synthesis",
+    project_id: projectId,
+    approved,
+    description: descriptionUpdate,
+  });
+  if (!parsed.success) return { ok: false, fieldErrors, message: "The selection could not be prepared. Please try again." };
   return { ok: true, payload: parsed.data };
 }
 

@@ -123,7 +123,21 @@ const UNSAFE_FILENAME = /[\u0000-\u001F\u007F/\\]/;
 
 /** §8.1 `file` field rules: name 1–255 chars, `.md` / `.txt` / `.pdf`, 1 byte … 10 MB. */
 export async function readUploadedFile(form: FormData): Promise<UploadResult> {
-  const entry = form.get("file");
+  return readUploadEntry(form.get("file"));
+}
+
+/** Every `file` entry (synthesis mode), each checked like `readUploadedFile`; may be empty. */
+export async function readUploadedFiles(form: FormData): Promise<{ ok: true; files: UploadedFile[] } | { ok: false; response: Response }> {
+  const files: UploadedFile[] = [];
+  for (const entry of form.getAll("file")) {
+    const result = await readUploadEntry(entry);
+    if (!result.ok) return result;
+    files.push(result.file);
+  }
+  return { ok: true, files };
+}
+
+async function readUploadEntry(entry: FormDataEntryValue | null): Promise<UploadResult> {
   if (entry === null || typeof entry === "string") {
     return { ok: false, response: errorResponse("invalid_request", "Choose a file to upload.") };
   }

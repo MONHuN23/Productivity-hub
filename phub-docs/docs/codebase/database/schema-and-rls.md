@@ -1,7 +1,7 @@
 # Database Schema, RLS & Generated Types
 
 - **Category:** `database`
-- **Last Updated:** 2026-12-01 — Added `testing/security-verification-scripts.md` (`M5.3` two-account RLS check) to dependent modules; hosted policies and grants re-checked read-only, no drift (schema unchanged since `M0.3`).
+- **Last Updated:** 2026-12-06 — Migration `20261206104800_project_description` (`M6.2`): nullable `projects.description text` (≤ 2000 chars, CHECK), applied to the hosted project; types regenerated (generator now also emits `ComputedFields: never`).
 - **Verified Against:** `Task M0.4`
 
 ## Purpose
@@ -13,6 +13,7 @@ Owns the PostgreSQL schema of Phase 1: the 9 tables, their constraints and index
 | Path | Role |
 | :--- | :--- |
 | `supabase/migrations/20261129205651_initial_schema.sql` | The first migration: `set_updated_at()` trigger function, 9 tables, indexes, `updated_at` triggers, grants and RLS policies. Applied to the hosted project as version `20261129205651` (`initial_schema`). |
+| `supabase/migrations/20261206104800_project_description.sql` | `M6.2`: `alter table public.projects add column description text check (char_length(description) <= 2000)`. Additive, nullable; the existing table-level policies and grants cover it. Applied as version `20261206104800` (`project_description`). |
 | `src/types/database.ts` | Generated `Database` type plus `Tables` / `TablesInsert` / `TablesUpdate` helpers. Never edited by hand. |
 
 ## Entry Points
@@ -29,7 +30,7 @@ Owns the PostgreSQL schema of Phase 1: the 9 tables, their constraints and index
 
 ## Dependent Modules (What Uses This Module)
 
-- [backend/document-sync-api.md](../backend/document-sync-api.md) — `/analyze` and `/export` read `projects`, `project_documents`, `tasks` (paginated) and `user_settings`; `/apply` inserts/updates `project_documents` and `tasks` (never deletes) under RLS, typed with `Database["public"]["Tables"]["tasks"]`.
+- [backend/document-sync-api.md](../backend/document-sync-api.md) — `/analyze` and `/export` read `projects`, `project_documents`, `tasks` (paginated) and `user_settings`; `/apply` inserts/updates `project_documents` and `tasks` (never deletes) under RLS, typed with `Database["public"]["Tables"]["tasks"]`; the M6.2 synthesis branch reads `project_documents.raw_text` and reads/updates `projects.description` (guarded by its previous value).
 - [database/supabase-clients.md](supabase-clients.md) — `client.ts`, `server.ts` and `session.ts` pass `Database` to `createBrowserClient` / `createServerClient`.
 - [frontend/auth-and-settings.md](../frontend/auth-and-settings.md) — `/settings` reads and lazily upserts `public.user_settings` via the typed Supabase clients under RLS.
 - [frontend/goals-and-life-areas.md](../frontend/goals-and-life-areas.md) — `/goals` reads/writes `life_areas` and `goals` and reads `user_settings`, `projects`, `tasks`, `habits`, `habit_goals`, and `habit_logs` under RLS.
@@ -37,7 +38,7 @@ Owns the PostgreSQL schema of Phase 1: the 9 tables, their constraints and index
 - [frontend/calendar.md](../frontend/calendar.md) — `/calendar` reads `tasks`, `habits`, `habit_logs`, `goals`, `projects`, and `user_settings`, and writes `tasks` and `habit_logs`, under RLS.
 - [frontend/dashboard.md](../frontend/dashboard.md) — `/` reads `user_settings`, `life_areas`, `goals`, `projects`, `tasks`, `habits`, `habit_goals`, and `habit_logs`, and writes `tasks` and `habit_logs`, under RLS.
 - [frontend/tasks-and-projects.md](../frontend/tasks-and-projects.md) — `/tasks`, `/projects`, and `/projects/[id]` read/write `tasks` and `projects` and read `user_settings`, `goals`, and `life_areas` under RLS.
-- [frontend/document-sync-ui.md](../frontend/document-sync-ui.md) — `DocumentSyncPanel` reads `project_documents` under RLS (all writes go through `/api/documents/apply`).
+- [frontend/document-sync-ui.md](../frontend/document-sync-ui.md) — `DocumentSyncPanel` reads `project_documents` and `projects.description` under RLS (all writes go through `/api/documents/apply`).
 - [testing/security-verification-scripts.md](../testing/security-verification-scripts.md) — `npm run rls:check` asserts the RLS, grant and composite-FK contract on the hosted project with two test accounts (`42501` / `23503` expected codes).
 
 ## Important Implementation Details & Invariants
