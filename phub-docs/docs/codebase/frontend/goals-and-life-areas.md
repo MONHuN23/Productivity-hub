@@ -1,8 +1,8 @@
 # Life Areas & Goals UI (`/goals`, `/goals/[id]`)
 
 - **Category:** `frontend`
-- **Last Updated:** 2026-12-06 — `M6.3` rolled out `ProgressRing`, overdue `CalendarClock` markers, and directional arrow micro-interactions across `GoalCard.tsx` and `GoalDetailWorkspace.tsx` (dual-meter cards, linked project cards, and linked habit cards).
-- **Verified Against:** `Task M6.3`
+- **Last Updated:** 2026-12-06 — `M6.4` applied progressive disclosure to `GoalDetailWorkspace.tsx` (collapsing the 3 inline "Link existing…" forms behind header `+ Link existing` toggle buttons with `aria-expanded`/`aria-controls`, Escape/Close focus return, and calm empty notices) and simplified `GoalCard.tsx` / `GoalsWorkspace.tsx` by removing the footer `Auto`/`Manual` toggle and inline slider while keeping them on `/goals/[id]` and `GoalModal`.
+- **Verified Against:** `Task M6.4`
 
 ## Purpose
 
@@ -16,9 +16,9 @@ Owns the `/goals` and `/goals/[id]` Desktop workspaces for organizing long-term 
 | `src/app/(app)/goals/loading.tsx` | Skeleton loading state for `/goals` |
 | `src/app/(app)/goals/[id]/page.tsx` | Dynamic Server Component validating `isValidUuid(id)`, running 9 parallel RLS queries (`user_settings`, target `goal`, `life_areas`, `goals`, `projects`, `tasks`, `habits`, all user `habit_goals`, and `habit_logs` ordered `completed_date DESC`), and rendering `<GoalDetailWorkspace />` or `<GoalNotFoundView />` |
 | `src/app/(app)/goals/[id]/loading.tsx` | Skeleton loading state for `/goals/[id]` |
-| `src/components/goals/GoalsWorkspace.tsx` | Client Component orchestrating grouped Life Areas, status filters, starter areas button, reordering, quick progress updates, and modals |
-| `src/components/goals/GoalDetailWorkspace.tsx` | Client Goal Detail Hub rendering Option C dual-meter `ProgressRing` cards (deliverables vs. 7-day habit consistency), overdue `CalendarClock` markers, inline `Auto`/`Manual` controls, quick-add standalone task bar, linked Projects (`ProgressRing` + `Open project →`) / Standalone Tasks / Habits (`ProgressRing` weekly & 7-day rings) sections with link pickers (including move-from-other-goal warning), explicit Unlink actions, and CRUD modals |
-| `src/components/goals/GoalCard.tsx` | Goal card linking to `/goals/[id]` (title + "Open hub" directional arrow), displaying status badge, target date (with overdue `CalendarClock`), accessible `md` `ProgressRing` (`role="progressbar"`), breakdown summary, inline `Auto`/`Manual` toggle, and manual slider |
+| `src/components/goals/GoalsWorkspace.tsx` | Client Component orchestrating grouped Life Areas, status filters, starter areas button, reordering, and CRUD modals |
+| `src/components/goals/GoalDetailWorkspace.tsx` | Client Goal Detail Hub rendering Option C dual-meter `ProgressRing` cards (deliverables vs. 7-day habit consistency), overdue `CalendarClock` markers, inline `Auto`/`Manual` controls, quick-add standalone task bar, linked Projects (`ProgressRing` + `Open project →`) / Standalone Tasks / Habits (`ProgressRing` weekly & 7-day rings) sections with collapsible `+ Link existing` toggle panels (`aria-expanded`/`aria-controls`, move-from-other-goal warning, empty-candidate notice, Escape/Close focus return), explicit Unlink actions, and CRUD modals |
+| `src/components/goals/GoalCard.tsx` | Calmer goal card linking to `/goals/[id]` (title + "Open hub" directional arrow), displaying status badge, target date (with overdue `CalendarClock`), accessible `md` `ProgressRing` (`role="progressbar"`), mode summary (`Automatic progress` / `Manual override`), breakdown text, and Edit/Delete actions (progress mode switching lives on `/goals/[id]` and `GoalModal`) |
 | `src/components/goals/GoalModal.tsx` | Accessible Create/Edit Goal dialog with Zod validation and `auto` vs. `manual` progress controls |
 | `src/components/goals/DeleteGoalDialog.tsx` | Confirmation dialog explaining safe unlink (`set null`) and `habit_goals` link cleanup before deleting a goal |
 | `src/components/life-areas/LifeAreaModal.tsx` | Accessible Create/Edit Life Area dialog with preset swatches, hex color picker, and `sort_order` input |

@@ -27,19 +27,13 @@ import { LifeAreaModal } from "@/components/life-areas/LifeAreaModal";
 import type { LocalDate } from "@/lib/domain/dates";
 import {
   EMPTY_GOAL_PROGRESS_SUMMARY,
-  normalizeGoalRecord,
   type GoalProgressSummary,
   type GoalRecord,
   type LifeAreaRecord,
 } from "@/lib/goals/progress-summary";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
-import {
-  goalProgressUpdateSchema,
-  mapGoalError,
-  type GoalProgressMode,
-  type GoalStatus,
-} from "@/lib/validation/goals";
+import type { GoalStatus } from "@/lib/validation/goals";
 import {
   mapLifeAreaError,
   STARTER_LIFE_AREAS,
@@ -99,9 +93,6 @@ export function GoalsWorkspace({
   const [feedback, setFeedback] = useState<FeedbackBanner>({ kind: "idle" });
   const [isAddingStarters, setIsAddingStarters] = useState(false);
   const [reorderingAreaId, setReorderingAreaId] = useState<string | null>(null);
-  const [updatingGoalIds, setUpdatingGoalIds] = useState<
-    Readonly<Record<string, boolean>>
-  >({});
 
   // Modal states
   const [areaModal, setAreaModal] = useState<{
@@ -333,76 +324,6 @@ export function GoalsWorkspace({
       setLifeAreas(previousAreas);
       setFeedback({ kind: mapped.kind, message: mapped.message });
       setReorderingAreaId(null);
-    }
-  }
-
-  async function handleQuickProgressChange(
-    goal: GoalRecord,
-    nextMode: GoalProgressMode,
-    nextManualProgress: number | null,
-  ) {
-    setFeedback({ kind: "idle" });
-
-    const parsed = goalProgressUpdateSchema.safeParse({
-      progress_mode: nextMode,
-      manual_progress: nextManualProgress,
-    });
-
-    if (!parsed.success) {
-      setFeedback({
-        kind: "error",
-        message:
-          parsed.error.issues[0]?.message ??
-          "Enter a valid progress percentage from 0 to 100.",
-      });
-      return;
-    }
-
-    if (typeof navigator !== "undefined" && !navigator.onLine) {
-      setIsOffline(true);
-      setFeedback({
-        kind: "offline",
-        message:
-          "You appear to be offline. Reconnect to the internet to update goal progress.",
-      });
-      return;
-    }
-
-    setUpdatingGoalIds((prev) => ({ ...prev, [goal.id]: true }));
-    try {
-      const supabase = createBrowserSupabaseClient();
-      const { data, error } = await supabase
-        .from("goals")
-        .update({
-          progress_mode: parsed.data.progress_mode,
-          manual_progress: parsed.data.manual_progress,
-        })
-        .eq("id", goal.id)
-        .select(
-          "id, life_area_id, title, status, target_date, progress_mode, manual_progress, created_at, updated_at",
-        )
-        .single();
-
-      if (error || !data) {
-        const online =
-          typeof navigator === "undefined" ? true : navigator.onLine;
-        const mapped = mapGoalError(error, "progress", online);
-        setFeedback({ kind: mapped.kind, message: mapped.message });
-        setUpdatingGoalIds((prev) => ({ ...prev, [goal.id]: false }));
-        return;
-      }
-
-      const updatedGoal = normalizeGoalRecord(data);
-      setGoals((prev) =>
-        prev.map((item) => (item.id === updatedGoal.id ? updatedGoal : item)),
-      );
-      setUpdatingGoalIds((prev) => ({ ...prev, [goal.id]: false }));
-      router.refresh();
-    } catch (error) {
-      const online = typeof navigator === "undefined" ? true : navigator.onLine;
-      const mapped = mapGoalError(error, "progress", online);
-      setFeedback({ kind: mapped.kind, message: mapped.message });
-      setUpdatingGoalIds((prev) => ({ ...prev, [goal.id]: false }));
     }
   }
 
@@ -921,8 +842,6 @@ export function GoalsWorkspace({
                           summary={progressSummaries[goal.id]}
                           accentColor={area.color}
                           today={today}
-                          isUpdatingProgress={Boolean(updatingGoalIds[goal.id])}
-                          onQuickProgressChange={handleQuickProgressChange}
                           onEdit={(target) =>
                             setGoalModal({
                               open: true,

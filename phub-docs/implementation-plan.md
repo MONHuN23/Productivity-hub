@@ -464,12 +464,12 @@ flowchart TD
 
 #### Task M6.4: Natural Flow Polish (Sidebar Grouping & Progressive Disclosure on Goals)
 - **Priority:** P2 · **Difficulty:** 2 / 5 · **Risk:** Low (UI-only sidebar grouping and progressive disclosure on Goals; no URL, schema, or API changes) · **Owner:** Gemini · **Dependencies:** M6.3
-- **Status:** `PLANNED`
+- **Status:** `IMPLEMENTED_UNVERIFIED` — Gemini (`gemini/m6.4-natural-flow-polish`): `npm run verify` 41 files / 698 passed (0 failed, 0 skipped); `npm run build` OK (Turbopack, 16 routes); `AGENTS.md` §5 checklists completed; awaiting Desktop browser verification.
 - **Skills:** `design:accessibility-review`
 - **Steps:**
-  - [ ] Group `src/components/layout/Sidebar.tsx` into two subtle labeled sections: **Daily** (`Dashboard`, `Calendar`, `Tasks`, `Habits`) and **Plan** (`Goals`, `Projects`), preserving all existing URLs and keyboard/mobile nav.
-  - [ ] Apply progressive disclosure on Goals: collapse the 3 permanent "Link existing…" inline forms in `GoalDetailWorkspace.tsx` behind compact `+ Link existing` toggle buttons in each section header, and remove the permanent `Auto | Manual` segmented toggle from `GoalCard.tsx` footer (keeping it on `/goals/[id]` and `GoalModal`).
-  - [ ] Update affected `phub-docs/docs/codebase/frontend/*`, `INDEX.md`, `implementation-plan.md`, and `report.md`; run `npm run verify` + `npm run build`.
+  - [x] Group `src/components/layout/Sidebar.tsx` into two subtle labeled sections: **Daily** (`Dashboard`, `Calendar`, `Tasks`, `Habits`) and **Plan** (`Goals`, `Projects`), preserving all existing URLs and keyboard/mobile nav.
+  - [x] Apply progressive disclosure on Goals: collapse the 3 permanent "Link existing…" inline forms in `GoalDetailWorkspace.tsx` behind compact `+ Link existing` toggle buttons in each section header, and remove the permanent `Auto | Manual` segmented toggle from `GoalCard.tsx` footer (keeping it on `/goals/[id]` and `GoalModal`).
+  - [x] Update affected `phub-docs/docs/codebase/frontend/*`, `INDEX.md`, `implementation-plan.md`, and `report.md`; run `npm run verify` + `npm run build`.
 - **Device check (user):** Verify Sidebar Daily/Plan grouping and keyboard nav, `/goals` cards without footer Auto/Manual clutter, and `/goals/[id]` `+ Link existing` toggle buttons.
 - **Acceptance Criteria:** Calmer visual hierarchy across navigation and Goals with zero broken links or removed capabilities.
 

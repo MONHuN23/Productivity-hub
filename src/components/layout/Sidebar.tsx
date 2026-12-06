@@ -28,13 +28,31 @@ type NavItem = {
   readonly icon: LucideIcon;
 };
 
-const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
-  { label: "Dashboard", href: "/", icon: LayoutDashboard },
-  { label: "Goals", href: "/goals", icon: Target },
-  { label: "Habits", href: "/habits", icon: Repeat },
-  { label: "Tasks", href: "/tasks", icon: CheckSquare },
-  { label: "Projects", href: "/projects", icon: FolderKanban },
-  { label: "Calendar", href: "/calendar", icon: Calendar },
+type NavGroup = {
+  readonly id: string;
+  readonly label: string;
+  readonly items: readonly NavItem[];
+};
+
+const PRIMARY_NAV_GROUPS: readonly NavGroup[] = [
+  {
+    id: "sidebar-nav-group-daily",
+    label: "Daily",
+    items: [
+      { label: "Dashboard", href: "/", icon: LayoutDashboard },
+      { label: "Calendar", href: "/calendar", icon: Calendar },
+      { label: "Tasks", href: "/tasks", icon: CheckSquare },
+      { label: "Habits", href: "/habits", icon: Repeat },
+    ],
+  },
+  {
+    id: "sidebar-nav-group-plan",
+    label: "Plan",
+    items: [
+      { label: "Goals", href: "/goals", icon: Target },
+      { label: "Projects", href: "/projects", icon: FolderKanban },
+    ],
+  },
 ];
 
 const SETTINGS_NAV_ITEM: NavItem = {
@@ -135,7 +153,19 @@ export function Sidebar({
       </div>
 
       <nav aria-label="Primary" className="flex-1 overflow-y-auto px-3 py-5">
-        <ul className="space-y-1">{PRIMARY_NAV_ITEMS.map(renderNavLink)}</ul>
+        <div className="space-y-5">
+          {PRIMARY_NAV_GROUPS.map((group) => (
+            <div key={group.id} role="group" aria-labelledby={group.id}>
+              <p
+                id={group.id}
+                className="mb-1.5 px-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground"
+              >
+                {group.label}
+              </p>
+              <ul className="space-y-1">{group.items.map(renderNavLink)}</ul>
+            </div>
+          ))}
+        </div>
 
         <div className="my-5 border-t border-border" />
 

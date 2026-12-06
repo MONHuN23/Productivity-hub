@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import {
   Archive,
@@ -9,7 +8,6 @@ import {
   CalendarClock,
   CheckCircle2,
   CircleDot,
-  Loader2,
   Pencil,
   SlidersHorizontal,
   Sparkles,
@@ -27,19 +25,13 @@ import {
   type GoalRecord,
 } from "@/lib/goals/progress-summary";
 import { cn } from "@/lib/utils";
-import type { GoalProgressMode, GoalStatus } from "@/lib/validation/goals";
+import type { GoalStatus } from "@/lib/validation/goals";
 
 interface GoalCardProps {
   readonly goal: GoalRecord;
   readonly summary: GoalProgressSummary | undefined;
   readonly accentColor: string | null;
   readonly today: LocalDate;
-  readonly isUpdatingProgress: boolean;
-  readonly onQuickProgressChange: (
-    goal: GoalRecord,
-    nextMode: GoalProgressMode,
-    nextManualProgress: number | null,
-  ) => Promise<void>;
   readonly onEdit: (goal: GoalRecord) => void;
   readonly onDelete: (goal: GoalRecord) => void;
 }
@@ -113,31 +105,11 @@ export function GoalCard({
   summary: rawSummary,
   accentColor,
   today,
-  isUpdatingProgress,
-  onQuickProgressChange,
   onEdit,
   onDelete,
 }: GoalCardProps) {
   const summary = rawSummary ?? EMPTY_GOAL_PROGRESS_SUMMARY;
-  const savedManual = goal.manual_progress ?? summary.autoPercent;
-  const [draftState, setDraftState] = useState<{
-    readonly base: number;
-    readonly value: number;
-  } | null>(null);
-
-  const draftManual =
-    draftState !== null && draftState.base === savedManual
-      ? draftState.value
-      : savedManual;
-
-  const effectivePercent =
-    goal.progress_mode === "manual"
-      ? draftManual
-      : resolveEffectiveGoalPercent(goal, summary);
-
-  const isManualDirty =
-    goal.progress_mode === "manual" &&
-    draftManual !== (goal.manual_progress ?? 0);
+  const effectivePercent = resolveEffectiveGoalPercent(goal, summary);
 
   const statusMeta = STATUS_META[goal.status];
   const isOverdue =
@@ -255,113 +227,22 @@ export function GoalCard({
         </div>
       </div>
 
-      <div className="space-y-2.5 border-t border-border pt-3">
-        <div className="flex items-center justify-between gap-2">
-          <div
-            className="inline-flex rounded-md border border-border bg-background p-0.5"
-            role="group"
-            aria-label={`Progress mode for ${goal.title}`}
-          >
-            <button
-              type="button"
-              disabled={isUpdatingProgress}
-              aria-pressed={goal.progress_mode === "auto"}
-              onClick={() => {
-                if (goal.progress_mode === "auto") return;
-                void onQuickProgressChange(
-                  goal,
-                  "auto",
-                  goal.manual_progress,
-                );
-              }}
-              className={cn(
-                "rounded px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:opacity-50",
-                goal.progress_mode === "auto"
-                  ? "bg-accent text-foreground"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              Auto
-            </button>
-            <button
-              type="button"
-              disabled={isUpdatingProgress}
-              aria-pressed={goal.progress_mode === "manual"}
-              onClick={() => {
-                if (goal.progress_mode === "manual") return;
-                const seedValue = goal.manual_progress ?? summary.autoPercent;
-                setDraftState({ base: savedManual, value: seedValue });
-                void onQuickProgressChange(goal, "manual", seedValue);
-              }}
-              className={cn(
-                "rounded px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:opacity-50",
-                goal.progress_mode === "manual"
-                  ? "bg-accent text-foreground"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              Manual
-            </button>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            {isUpdatingProgress ? (
-              <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-                <span>Saving…</span>
-              </span>
-            ) : null}
-
-            <Link
-              href={`/goals/${goal.id}`}
-              className="group inline-flex shrink-0 items-center gap-1 rounded-sm text-xs font-medium text-foreground transition-colors hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <span>Open hub</span>
-              <ArrowRight
-                className="h-3.5 w-3.5 motion-safe:transition-transform group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </Link>
-          </div>
-        </div>
-
-        {goal.progress_mode === "manual" ? (
-          <div className="flex items-center gap-2.5">
-            <label
-              htmlFor={`goal-slider-${goal.id}`}
-              className="sr-only"
-            >
-              Manual progress for {goal.title}
-            </label>
-            <input
-              id={`goal-slider-${goal.id}`}
-              type="range"
-              min={0}
-              max={100}
-              step={1}
-              value={draftManual}
-              disabled={isUpdatingProgress}
-              onChange={(event) =>
-                setDraftState({
-                  base: savedManual,
-                  value: Number(event.target.value),
-                })
-              }
-              aria-valuetext={`${draftManual}%`}
-              className="flex-1 cursor-pointer accent-primary disabled:opacity-50"
-            />
-            <button
-              type="button"
-              disabled={isUpdatingProgress || !isManualDirty}
-              onClick={() =>
-                void onQuickProgressChange(goal, "manual", draftManual)
-              }
-              className="shrink-0 rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              Save
-            </button>
-          </div>
-        ) : null}
+      <div className="flex items-center justify-between gap-2 border-t border-border pt-3 text-xs">
+        <span className="text-muted-foreground">
+          {goal.progress_mode === "auto"
+            ? "Projects, tasks & habits"
+            : `Auto progress: ${summary.autoPercent}%`}
+        </span>
+        <Link
+          href={`/goals/${goal.id}`}
+          className="group inline-flex shrink-0 items-center gap-1 rounded-sm font-medium text-foreground transition-colors hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          <span>Open hub</span>
+          <ArrowRight
+            className="h-3.5 w-3.5 motion-safe:transition-transform group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </Link>
       </div>
     </article>
   );

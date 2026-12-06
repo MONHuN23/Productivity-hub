@@ -1,8 +1,8 @@
 # App Shell, Theme & Desktop Sidebar
 
 - **Category:** `frontend`
-- **Last Updated:** 2026-12-06 — Added warm light/dark OKLCH semantic tokens (`--success`, `--warning`, `--ring-track` + `@theme inline` mappings) in `src/app/globals.css` and shared accessible SVG `ProgressRing` (`xs`/`sm`/`md`/`lg`) in `src/components/ui/ProgressRing.tsx` (`M6.3`).
-- **Verified Against:** `Task M6.3`
+- **Last Updated:** 2026-12-06 — Grouped `src/components/layout/Sidebar.tsx` primary navigation into accessible **Daily** (`Dashboard`, `Calendar`, `Tasks`, `Habits`) and **Plan** (`Goals`, `Projects`) sections while keeping `Settings`, signed-in email, and Sign Out intact (`M6.4`).
+- **Verified Against:** `Task M6.4`
 
 ## Purpose
 
@@ -15,7 +15,7 @@ Owns the root Next.js App Router shell, global warm-neutral Tailwind CSS v4 them
 | `src/app/layout.tsx` | Root HTML/body layout with `<html lang="en">` and app metadata |
 | `src/app/globals.css` | Tailwind CSS v4 entry point and warm neutral OKLCH light/dark CSS custom properties (incl. `--success`, `--warning`, `--ring-track` exposed via `@theme inline`) |
 | `src/app/(app)/layout.tsx` | Authenticated Desktop shell (`≥ 1024px`) with defense-in-depth `getUser()` check, skip-to-content link, `<Sidebar />`, and `max-w-6xl` main container |
-| `src/components/layout/Sidebar.tsx` | Persistent left navigation (`Dashboard`, `Goals`, `Habits`, `Tasks`, `Projects`, `Calendar`, `Settings`), active-route indicator, signed-in email, and Sign Out action |
+| `src/components/layout/Sidebar.tsx` | Persistent left navigation grouped into **Daily** (`Dashboard`, `Calendar`, `Tasks`, `Habits`) and **Plan** (`Goals`, `Projects`) via `role="group"` + `aria-labelledby`, plus `Settings`, active-route indicator, signed-in email, and Sign Out action |
 | `src/components/layout/SectionPlaceholder.tsx` | Shared calm empty-state placeholder primitive (no active routes use it after `M5.2`) |
 | `src/components/ui/ProgressRing.tsx` | Reusable lightweight SVG progress ring (`xs` 20px, `sm` 36px, `md` 48px, `lg` 64px) with `role="progressbar"` ARIA attributes, visible percentage/fraction labels, semantic tones + validated hex accent colors, `motion-safe:` transitions, and pure geometry/clamping helpers |
 | `src/lib/utils.ts` | Shared `cn()` helper combining `clsx` and `tailwind-merge` |

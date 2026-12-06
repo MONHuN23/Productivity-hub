@@ -33,6 +33,7 @@ import {
   Trash2,
   Unlink,
   WifiOff,
+  X,
 } from "lucide-react";
 
 import { DeleteGoalDialog } from "@/components/goals/DeleteGoalDialog";
@@ -235,6 +236,15 @@ export function GoalDetailWorkspace({
 }: GoalDetailWorkspaceProps) {
   const router = useRouter();
   const quickTaskTitleRef = useRef<HTMLInputElement>(null);
+  const projectLinkTriggerRef = useRef<HTMLButtonElement>(null);
+  const projectLinkSelectRef = useRef<HTMLSelectElement>(null);
+  const projectLinkCloseRef = useRef<HTMLButtonElement>(null);
+  const taskLinkTriggerRef = useRef<HTMLButtonElement>(null);
+  const taskLinkSelectRef = useRef<HTMLSelectElement>(null);
+  const taskLinkCloseRef = useRef<HTMLButtonElement>(null);
+  const habitLinkTriggerRef = useRef<HTMLButtonElement>(null);
+  const habitLinkSelectRef = useRef<HTMLSelectElement>(null);
+  const habitLinkCloseRef = useRef<HTMLButtonElement>(null);
 
   // Synced client state
   const [goal, setGoal] = useState<GoalRecord>(initialGoal);
@@ -307,12 +317,14 @@ export function GoalDetailWorkspace({
   } | null>(null);
 
   // Quick-link select state
+  const [isProjectLinkOpen, setIsProjectLinkOpen] = useState(false);
   const [selectedLinkProjectId, setSelectedLinkProjectId] = useState("");
   const [isLinkingProject, setIsLinkingProject] = useState(false);
   const [unlinkingProjectIds, setUnlinkingProjectIds] = useState<
     Readonly<Record<string, boolean>>
   >({});
 
+  const [isTaskLinkOpen, setIsTaskLinkOpen] = useState(false);
   const [selectedLinkTaskId, setSelectedLinkTaskId] = useState("");
   const [isLinkingTask, setIsLinkingTask] = useState(false);
   const [togglingTaskIds, setTogglingTaskIds] = useState<
@@ -333,6 +345,7 @@ export function GoalDetailWorkspace({
   const [isQuickAddingTask, setIsQuickAddingTask] = useState(false);
 
   // Habit linking & check-in state
+  const [isHabitLinkOpen, setIsHabitLinkOpen] = useState(false);
   const [selectedLinkHabitId, setSelectedLinkHabitId] = useState("");
   const [isLinkingHabit, setIsLinkingHabit] = useState(false);
   const [togglingHabitIds, setTogglingHabitIds] = useState<
@@ -384,6 +397,21 @@ export function GoalDetailWorkspace({
       window.removeEventListener("offline", syncOnline);
     };
   }, []);
+
+  useEffect(() => {
+    if (!isProjectLinkOpen) return;
+    (projectLinkSelectRef.current ?? projectLinkCloseRef.current)?.focus();
+  }, [isProjectLinkOpen]);
+
+  useEffect(() => {
+    if (!isTaskLinkOpen) return;
+    (taskLinkSelectRef.current ?? taskLinkCloseRef.current)?.focus();
+  }, [isTaskLinkOpen]);
+
+  useEffect(() => {
+    if (!isHabitLinkOpen) return;
+    (habitLinkSelectRef.current ?? habitLinkCloseRef.current)?.focus();
+  }, [isHabitLinkOpen]);
 
   // Derived snapshot & lookup maps
   const snapshot = useMemo(
@@ -760,6 +788,7 @@ export function GoalDetailWorkspace({
         ),
       );
       setSelectedLinkProjectId("");
+      setIsProjectLinkOpen(false);
       setFeedback({
         kind: "success",
         message: wasMove
@@ -1047,6 +1076,7 @@ export function GoalDetailWorkspace({
         prev.map((item) => (item.id === updatedTask.id ? updatedTask : item)),
       );
       setSelectedLinkTaskId("");
+      setIsTaskLinkOpen(false);
       setFeedback({
         kind: "success",
         message: wasMove
@@ -1318,6 +1348,7 @@ export function GoalDetailWorkspace({
         ];
       });
       setSelectedLinkHabitId("");
+      setIsHabitLinkOpen(false);
       setFeedback({
         kind: "success",
         message: `Linked habit "${habitTitle}" to this goal.`,
@@ -2103,111 +2134,187 @@ export function GoalDetailWorkspace({
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() =>
-              setProjectModal((prev) => ({
-                open: true,
-                mode: "create",
-                project: null,
-                openKey: prev.openKey + 1,
-              }))
-            }
-            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>New Project</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              ref={projectLinkTriggerRef}
+              type="button"
+              aria-expanded={isProjectLinkOpen}
+              aria-controls="goal-link-project-panel"
+              aria-label="Link existing project"
+              onClick={() => {
+                setIsProjectLinkOpen((prev) => {
+                  if (prev) setSelectedLinkProjectId("");
+                  return !prev;
+                });
+              }}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                isProjectLinkOpen
+                  ? "border-input bg-accent text-foreground"
+                  : "border-border bg-card text-foreground hover:bg-accent",
+              )}
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Link existing</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                setProjectModal((prev) => ({
+                  open: true,
+                  mode: "create",
+                  project: null,
+                  openKey: prev.openKey + 1,
+                }))
+              }
+              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>New Project</span>
+            </button>
+          </div>
         </div>
 
-        {/* Quick-Link Existing Project */}
-        {snapshot.linkableProjects.length > 0 ? (
-          <form
-            onSubmit={(event) => void handleLinkExistingProject(event)}
-            className="space-y-2.5 rounded-xl border border-border bg-card p-4"
+        {/* Collapsible Quick-Link Existing Project */}
+        {isProjectLinkOpen ? (
+          <div
+            id="goal-link-project-panel"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.stopPropagation();
+                setIsProjectLinkOpen(false);
+                setSelectedLinkProjectId("");
+                projectLinkTriggerRef.current?.focus();
+              }
+            }}
           >
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end">
-              <div className="min-w-0 flex-1 space-y-1">
-                <label
-                  htmlFor="goal-link-project-select"
-                  className="block text-xs font-medium text-foreground"
-                >
-                  Link an existing project
-                </label>
-                <select
-                  id="goal-link-project-select"
-                  value={selectedLinkProjectOption?.project.id ?? ""}
-                  onChange={(event) =>
-                    setSelectedLinkProjectId(event.target.value)
-                  }
-                  disabled={isLinkingProject || isOffline}
-                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:opacity-60"
-                >
-                  <option value="">Choose an existing project…</option>
-                  {snapshot.linkableProjects.map((option) => (
-                    <option key={option.project.id} value={option.project.id}>
-                      {option.project.title}
-                      {option.willMoveFromOtherGoal
-                        ? option.currentGoalTitle
-                          ? ` (in: ${option.currentGoalTitle})`
-                          : " (in another goal)"
-                        : ""}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <button
-                type="submit"
-                disabled={
-                  !selectedLinkProjectOption || isLinkingProject || isOffline
-                }
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md border border-border bg-background px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
+            {snapshot.linkableProjects.length > 0 ? (
+              <form
+                onSubmit={(event) => void handleLinkExistingProject(event)}
+                className="space-y-2.5 rounded-xl border border-border bg-card p-4"
               >
-                {isLinkingProject ? (
-                  <>
-                    <Loader2
-                      className="h-3.5 w-3.5 animate-spin"
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="goal-link-project-select"
+                    className="block text-xs font-medium text-foreground"
+                  >
+                    Link an existing project
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsProjectLinkOpen(false);
+                      setSelectedLinkProjectId("");
+                      projectLinkTriggerRef.current?.focus();
+                    }}
+                    aria-label="Close link existing project form"
+                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Close</span>
+                  </button>
+                </div>
+
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end">
+                  <div className="min-w-0 flex-1">
+                    <select
+                      ref={projectLinkSelectRef}
+                      id="goal-link-project-select"
+                      value={selectedLinkProjectOption?.project.id ?? ""}
+                      onChange={(event) =>
+                        setSelectedLinkProjectId(event.target.value)
+                      }
+                      disabled={isLinkingProject || isOffline}
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:opacity-60"
+                    >
+                      <option value="">Choose an existing project…</option>
+                      {snapshot.linkableProjects.map((option) => (
+                        <option key={option.project.id} value={option.project.id}>
+                          {option.project.title}
+                          {option.willMoveFromOtherGoal
+                            ? option.currentGoalTitle
+                              ? ` (in: ${option.currentGoalTitle})`
+                              : " (in another goal)"
+                            : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={
+                      !selectedLinkProjectOption || isLinkingProject || isOffline
+                    }
+                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md border border-border bg-background px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {isLinkingProject ? (
+                      <>
+                        <Loader2
+                          className="h-3.5 w-3.5 animate-spin"
+                          aria-hidden="true"
+                        />
+                        <span>Linking…</span>
+                      </>
+                    ) : (
+                      <>
+                        <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>
+                          {selectedLinkProjectOption?.willMoveFromOtherGoal
+                            ? "Move & Link"
+                            : "Link Project"}
+                        </span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {selectedLinkProjectOption?.willMoveFromOtherGoal ? (
+                  <div
+                    role="status"
+                    className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-foreground"
+                  >
+                    <AlertTriangle
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-destructive"
                       aria-hidden="true"
                     />
-                    <span>Linking…</span>
-                  </>
-                ) : (
-                  <>
-                    <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>
-                      {selectedLinkProjectOption?.willMoveFromOtherGoal
-                        ? "Move & Link"
-                        : "Link Project"}
-                    </span>
-                  </>
-                )}
-              </button>
-            </div>
-
-            {selectedLinkProjectOption?.willMoveFromOtherGoal ? (
-              <div
-                role="status"
-                className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-foreground"
-              >
-                <AlertTriangle
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-destructive"
-                  aria-hidden="true"
-                />
+                    <p>
+                      This project is currently linked to{" "}
+                      <span className="font-medium">
+                        {selectedLinkProjectOption.currentGoalTitle
+                          ? `"${selectedLinkProjectOption.currentGoalTitle}"`
+                          : "another goal"}
+                      </span>
+                      . Linking it here will move it to{" "}
+                      <span className="font-medium">&ldquo;{goal.title}&rdquo;</span>{" "}
+                      while keeping all of its tasks intact.
+                    </p>
+                  </div>
+                ) : null}
+              </form>
+            ) : (
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
                 <p>
-                  This project is currently linked to{" "}
-                  <span className="font-medium">
-                    {selectedLinkProjectOption.currentGoalTitle
-                      ? `"${selectedLinkProjectOption.currentGoalTitle}"`
-                      : "another goal"}
-                  </span>
-                  . Linking it here will move it to{" "}
-                  <span className="font-medium">&ldquo;{goal.title}&rdquo;</span>{" "}
-                  while keeping all of its tasks intact.
+                  All existing projects are already linked to this goal. Create
+                  a new project to add more deliverables.
                 </p>
+                <button
+                  ref={projectLinkCloseRef}
+                  type="button"
+                  onClick={() => {
+                    setIsProjectLinkOpen(false);
+                    projectLinkTriggerRef.current?.focus();
+                  }}
+                  aria-label="Close link existing project notice"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <X className="h-3 w-3" aria-hidden="true" />
+                  <span>Close</span>
+                </button>
               </div>
-            ) : null}
-          </form>
+            )}
+          </div>
         ) : null}
 
         {snapshot.linkedProjects.length === 0 ? (
@@ -2439,22 +2546,189 @@ export function GoalDetailWorkspace({
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() =>
-              setTaskModal((prev) => ({
-                open: true,
-                mode: "create",
-                task: null,
-                openKey: prev.openKey + 1,
-              }))
-            }
-            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>New Task</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              ref={taskLinkTriggerRef}
+              type="button"
+              aria-expanded={isTaskLinkOpen}
+              aria-controls="goal-link-task-panel"
+              aria-label="Link existing task"
+              onClick={() => {
+                setIsTaskLinkOpen((prev) => {
+                  if (prev) setSelectedLinkTaskId("");
+                  return !prev;
+                });
+              }}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                isTaskLinkOpen
+                  ? "border-input bg-accent text-foreground"
+                  : "border-border bg-card text-foreground hover:bg-accent",
+              )}
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Link existing</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                setTaskModal((prev) => ({
+                  open: true,
+                  mode: "create",
+                  task: null,
+                  openKey: prev.openKey + 1,
+                }))
+              }
+              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>New Task</span>
+            </button>
+          </div>
         </div>
+
+        {/* Collapsible Quick-Link Existing Task */}
+        {isTaskLinkOpen ? (
+          <div
+            id="goal-link-task-panel"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.stopPropagation();
+                setIsTaskLinkOpen(false);
+                setSelectedLinkTaskId("");
+                taskLinkTriggerRef.current?.focus();
+              }
+            }}
+          >
+            {snapshot.linkableTasks.length > 0 ? (
+              <form
+                onSubmit={(event) => void handleLinkExistingTask(event)}
+                className="space-y-2.5 rounded-xl border border-border bg-card p-4"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="goal-link-task-select"
+                    className="block text-xs font-medium text-foreground"
+                  >
+                    Link an existing standalone task
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsTaskLinkOpen(false);
+                      setSelectedLinkTaskId("");
+                      taskLinkTriggerRef.current?.focus();
+                    }}
+                    aria-label="Close link existing task form"
+                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Close</span>
+                  </button>
+                </div>
+
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end">
+                  <div className="min-w-0 flex-1">
+                    <select
+                      ref={taskLinkSelectRef}
+                      id="goal-link-task-select"
+                      value={selectedLinkTaskOption?.task.id ?? ""}
+                      onChange={(event) =>
+                        setSelectedLinkTaskId(event.target.value)
+                      }
+                      disabled={isLinkingTask || isOffline}
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:opacity-60"
+                    >
+                      <option value="">Choose an existing task…</option>
+                      {snapshot.linkableTasks.map((option) => (
+                        <option key={option.task.id} value={option.task.id}>
+                          {option.task.title}
+                          {option.willMoveFromOtherGoal
+                            ? option.currentGoalTitle
+                              ? ` (in: ${option.currentGoalTitle})`
+                              : " (in another goal)"
+                            : ""}
+                          {option.task.status === "done" ? " · Done" : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={
+                      !selectedLinkTaskOption || isLinkingTask || isOffline
+                    }
+                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md border border-border bg-background px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {isLinkingTask ? (
+                      <>
+                        <Loader2
+                          className="h-3.5 w-3.5 animate-spin"
+                          aria-hidden="true"
+                        />
+                        <span>Linking…</span>
+                      </>
+                    ) : (
+                      <>
+                        <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>
+                          {selectedLinkTaskOption?.willMoveFromOtherGoal
+                            ? "Move & Link"
+                            : "Link Task"}
+                        </span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {selectedLinkTaskOption?.willMoveFromOtherGoal ? (
+                  <div
+                    role="status"
+                    className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-foreground"
+                  >
+                    <AlertTriangle
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-destructive"
+                      aria-hidden="true"
+                    />
+                    <p>
+                      This task is currently linked to{" "}
+                      <span className="font-medium">
+                        {selectedLinkTaskOption.currentGoalTitle
+                          ? `"${selectedLinkTaskOption.currentGoalTitle}"`
+                          : "another goal"}
+                      </span>
+                      . Linking it here will move it to{" "}
+                      <span className="font-medium">&ldquo;{goal.title}&rdquo;</span>
+                      .
+                    </p>
+                  </div>
+                ) : null}
+              </form>
+            ) : (
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
+                <p>
+                  No other standalone tasks are available to link right now. Use
+                  quick-add below or create a new task.
+                </p>
+                <button
+                  ref={taskLinkCloseRef}
+                  type="button"
+                  onClick={() => {
+                    setIsTaskLinkOpen(false);
+                    taskLinkTriggerRef.current?.focus();
+                  }}
+                  aria-label="Close link existing task notice"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <X className="h-3 w-3" aria-hidden="true" />
+                  <span>Close</span>
+                </button>
+              </div>
+            )}
+          </div>
+        ) : null}
 
         {/* Project-task rollup summary note */}
         {snapshot.projectTaskRollup.totalCount > 0 ? (
@@ -2579,95 +2853,6 @@ export function GoalDetailWorkspace({
           ) : null}
         </form>
 
-        {/* Quick-Link Existing Task */}
-        {snapshot.linkableTasks.length > 0 ? (
-          <form
-            onSubmit={(event) => void handleLinkExistingTask(event)}
-            className="space-y-2.5 rounded-xl border border-border bg-card p-4"
-          >
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end">
-              <div className="min-w-0 flex-1 space-y-1">
-                <label
-                  htmlFor="goal-link-task-select"
-                  className="block text-xs font-medium text-foreground"
-                >
-                  Link an existing standalone task
-                </label>
-                <select
-                  id="goal-link-task-select"
-                  value={selectedLinkTaskOption?.task.id ?? ""}
-                  onChange={(event) =>
-                    setSelectedLinkTaskId(event.target.value)
-                  }
-                  disabled={isLinkingTask || isOffline}
-                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:opacity-60"
-                >
-                  <option value="">Choose an existing task…</option>
-                  {snapshot.linkableTasks.map((option) => (
-                    <option key={option.task.id} value={option.task.id}>
-                      {option.task.title}
-                      {option.willMoveFromOtherGoal
-                        ? option.currentGoalTitle
-                          ? ` (in: ${option.currentGoalTitle})`
-                          : " (in another goal)"
-                        : ""}
-                      {option.task.status === "done" ? " · Done" : ""}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <button
-                type="submit"
-                disabled={!selectedLinkTaskOption || isLinkingTask || isOffline}
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md border border-border bg-background px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {isLinkingTask ? (
-                  <>
-                    <Loader2
-                      className="h-3.5 w-3.5 animate-spin"
-                      aria-hidden="true"
-                    />
-                    <span>Linking…</span>
-                  </>
-                ) : (
-                  <>
-                    <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>
-                      {selectedLinkTaskOption?.willMoveFromOtherGoal
-                        ? "Move & Link"
-                        : "Link Task"}
-                    </span>
-                  </>
-                )}
-              </button>
-            </div>
-
-            {selectedLinkTaskOption?.willMoveFromOtherGoal ? (
-              <div
-                role="status"
-                className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-foreground"
-              >
-                <AlertTriangle
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-destructive"
-                  aria-hidden="true"
-                />
-                <p>
-                  This task is currently linked to{" "}
-                  <span className="font-medium">
-                    {selectedLinkTaskOption.currentGoalTitle
-                      ? `"${selectedLinkTaskOption.currentGoalTitle}"`
-                      : "another goal"}
-                  </span>
-                  . Linking it here will move it to{" "}
-                  <span className="font-medium">&ldquo;{goal.title}&rdquo;</span>
-                  .
-                </p>
-              </div>
-            ) : null}
-          </form>
-        ) : null}
-
         {snapshot.linkedStandaloneTasks.length === 0 ? (
           <div className="rounded-xl border border-border bg-card px-8 py-10 text-center">
             <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-border bg-secondary text-foreground">
@@ -2745,88 +2930,166 @@ export function GoalDetailWorkspace({
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() =>
-              setHabitModal((prev) => ({
-                open: true,
-                mode: "create",
-                habit: null,
-                openKey: prev.openKey + 1,
-              }))
-            }
-            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>New Habit</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              ref={habitLinkTriggerRef}
+              type="button"
+              aria-expanded={isHabitLinkOpen}
+              aria-controls="goal-link-habit-panel"
+              aria-label="Link existing habit"
+              onClick={() => {
+                setIsHabitLinkOpen((prev) => {
+                  if (prev) setSelectedLinkHabitId("");
+                  return !prev;
+                });
+              }}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                isHabitLinkOpen
+                  ? "border-input bg-accent text-foreground"
+                  : "border-border bg-card text-foreground hover:bg-accent",
+              )}
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Link existing</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                setHabitModal((prev) => ({
+                  open: true,
+                  mode: "create",
+                  habit: null,
+                  openKey: prev.openKey + 1,
+                }))
+              }
+              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>New Habit</span>
+            </button>
+          </div>
         </div>
 
-        {/* Quick-Link Existing Habit */}
-        {snapshot.linkableHabits.length > 0 ? (
-          <form
-            onSubmit={(event) => void handleLinkExistingHabit(event)}
-            className="space-y-2 rounded-xl border border-border bg-card p-4"
+        {/* Collapsible Quick-Link Existing Habit */}
+        {isHabitLinkOpen ? (
+          <div
+            id="goal-link-habit-panel"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.stopPropagation();
+                setIsHabitLinkOpen(false);
+                setSelectedLinkHabitId("");
+                habitLinkTriggerRef.current?.focus();
+              }
+            }}
           >
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end">
-              <div className="min-w-0 flex-1 space-y-1">
-                <label
-                  htmlFor="goal-link-habit-select"
-                  className="block text-xs font-medium text-foreground"
-                >
-                  Link an existing habit
-                </label>
-                <select
-                  id="goal-link-habit-select"
-                  value={selectedLinkHabitOption?.habit.id ?? ""}
-                  onChange={(event) =>
-                    setSelectedLinkHabitId(event.target.value)
-                  }
-                  disabled={isLinkingHabit || isOffline}
-                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:opacity-60"
-                >
-                  <option value="">Choose an existing habit…</option>
-                  {snapshot.linkableHabits.map((option) => (
-                    <option key={option.habit.id} value={option.habit.id}>
-                      {option.habit.title}
-                      {option.otherLinkedGoalCount > 0
-                        ? ` (supports ${option.otherLinkedGoalCount} other ${
-                            option.otherLinkedGoalCount === 1 ? "goal" : "goals"
-                          })`
-                        : ""}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <button
-                type="submit"
-                disabled={
-                  !selectedLinkHabitOption || isLinkingHabit || isOffline
-                }
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md border border-border bg-background px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
+            {snapshot.linkableHabits.length > 0 ? (
+              <form
+                onSubmit={(event) => void handleLinkExistingHabit(event)}
+                className="space-y-2.5 rounded-xl border border-border bg-card p-4"
               >
-                {isLinkingHabit ? (
-                  <>
-                    <Loader2
-                      className="h-3.5 w-3.5 animate-spin"
-                      aria-hidden="true"
-                    />
-                    <span>Linking…</span>
-                  </>
-                ) : (
-                  <>
-                    <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Link Habit</span>
-                  </>
-                )}
-              </button>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Habits can support multiple goals at once—linking a habit here
-              preserves all of its existing goal connections.
-            </p>
-          </form>
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="goal-link-habit-select"
+                    className="block text-xs font-medium text-foreground"
+                  >
+                    Link an existing habit
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsHabitLinkOpen(false);
+                      setSelectedLinkHabitId("");
+                      habitLinkTriggerRef.current?.focus();
+                    }}
+                    aria-label="Close link existing habit form"
+                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Close</span>
+                  </button>
+                </div>
+
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end">
+                  <div className="min-w-0 flex-1">
+                    <select
+                      ref={habitLinkSelectRef}
+                      id="goal-link-habit-select"
+                      value={selectedLinkHabitOption?.habit.id ?? ""}
+                      onChange={(event) =>
+                        setSelectedLinkHabitId(event.target.value)
+                      }
+                      disabled={isLinkingHabit || isOffline}
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:opacity-60"
+                    >
+                      <option value="">Choose an existing habit…</option>
+                      {snapshot.linkableHabits.map((option) => (
+                        <option key={option.habit.id} value={option.habit.id}>
+                          {option.habit.title}
+                          {option.otherLinkedGoalCount > 0
+                            ? ` (supports ${option.otherLinkedGoalCount} other ${
+                                option.otherLinkedGoalCount === 1
+                                  ? "goal"
+                                  : "goals"
+                              })`
+                            : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={
+                      !selectedLinkHabitOption || isLinkingHabit || isOffline
+                    }
+                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md border border-border bg-background px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {isLinkingHabit ? (
+                      <>
+                        <Loader2
+                          className="h-3.5 w-3.5 animate-spin"
+                          aria-hidden="true"
+                        />
+                        <span>Linking…</span>
+                      </>
+                    ) : (
+                      <>
+                        <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Link Habit</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Habits can support multiple goals at once—linking a habit here
+                  preserves all of its existing goal connections.
+                </p>
+              </form>
+            ) : (
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
+                <p>
+                  All active habits are already linked to this goal. Create a
+                  new habit to track another recurring routine.
+                </p>
+                <button
+                  ref={habitLinkCloseRef}
+                  type="button"
+                  onClick={() => {
+                    setIsHabitLinkOpen(false);
+                    habitLinkTriggerRef.current?.focus();
+                  }}
+                  aria-label="Close link existing habit notice"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <X className="h-3 w-3" aria-hidden="true" />
+                  <span>Close</span>
+                </button>
+              </div>
+            )}
+          </div>
         ) : null}
 
         {snapshot.linkedHabits.length === 0 ? (
