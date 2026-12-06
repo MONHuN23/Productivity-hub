@@ -760,7 +760,7 @@ interface ProposalCardProps {
   readonly onChange: (patch: Partial<ProposalSelection>) => void;
 }
 
-function ProposalCard({
+export function ProposalCard({
   proposal,
   selection,
   fieldError,

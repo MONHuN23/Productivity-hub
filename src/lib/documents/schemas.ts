@@ -121,8 +121,10 @@ const NewTaskFields = z.object({
   milestone_label: cpString(80).nullable(),
 });
 
+const CreateProposalSchema = ProposalBase.extend({ kind: z.literal("CREATE"), ...NewTaskFields.shape });
+
 export const ProposalSchema = z.discriminatedUnion("kind", [
-  ProposalBase.extend({ kind: z.literal("CREATE"), ...NewTaskFields.shape }),
+  CreateProposalSchema,
   ProposalBase.extend({ kind: z.literal("COMPLETE"), ...ExistingTaskRef.shape, to_status: z.literal("done") }),
   ProposalBase.extend({ kind: z.literal("UPDATE"), ...ExistingTaskRef.shape, to_status: SyncStatusSchema }),
   ProposalBase.extend({
@@ -207,16 +209,18 @@ const Provenance = z.object({
 });
 const OnExisting = Provenance.extend({ proposal_id: ProposalId, task_id: Uuid, expected_status: TaskStatusSchema });
 
+const CreateActionSchema = Provenance.extend({
+  kind: z.literal("CREATE"),
+  proposal_id: ProposalId,
+  title: trimmedCpString(300, 1),
+  status: SyncStatusSchema,
+  priority: PrioritySchema,
+  due_date: z.iso.date().nullable(),
+  milestone_label: trimmedCpString(80).nullable(),
+});
+
 export const ApprovedActionSchema = z.discriminatedUnion("kind", [
-  Provenance.extend({
-    kind: z.literal("CREATE"),
-    proposal_id: ProposalId,
-    title: trimmedCpString(300, 1),
-    status: SyncStatusSchema,
-    priority: PrioritySchema,
-    due_date: z.iso.date().nullable(),
-    milestone_label: trimmedCpString(80).nullable(),
-  }),
+  CreateActionSchema,
   OnExisting.extend({ kind: z.literal("COMPLETE") }),
   OnExisting.extend({ kind: z.literal("UPDATE"), to_status: SyncStatusSchema }),
   OnExisting.extend({
@@ -301,6 +305,90 @@ export const ApplyResponseSchema = z.object({
   ),
 });
 export type ApplyResponse = z.infer<typeof ApplyResponseSchema>;
+
+// ---------------------------------------------------------------------------
+// M6.2 multi-document synthesis (`mode=synthesis` on /analyze and /apply)
+// ---------------------------------------------------------------------------
+
+/** Stored documents + new uploads read in one synthesis pass. */
+export const MAX_SYNTHESIS_DOCUMENTS = 5;
+/** Same as `MAX_AI_TASKS` (kept local so this file stays free of server imports). */
+export const MAX_SYNTHESIS_TASKS = 100;
+/** `projects.description` CHECK (`char_length <= 2000`). */
+export const MAX_PROJECT_DESCRIPTION_CHARS = 2000;
+
+/** Form fields of a synthesis `/analyze` call other than the repeated `file` entries. */
+export const SynthesisFormSchema = z.object({
+  project_id: Uuid,
+  ai_disclosure_ack: z.literal("true"),
+  document_ids: z.array(Uuid).max(MAX_SYNTHESIS_DOCUMENTS),
+});
+
+const OpenStatusSchema = z.enum(["todo", "in_progress"]);
+
+export const SynthesisResponseSchema = z.object({
+  status: z.literal("ready"),
+  documents: z
+    .array(
+      z.object({
+        id: Uuid.nullable(),
+        filename: cpString(255).pipe(z.string().min(1)),
+        file_type: z.enum(ALLOWED_EXTENSIONS),
+      }),
+    )
+    .min(1)
+    .max(MAX_SYNTHESIS_DOCUMENTS),
+  warnings: z.array(WarningSchema).max(20),
+  /** Open tasks only, none matching an existing project task. */
+  proposals: z.array(CreateProposalSchema.extend({ status: OpenStatusSchema })).max(MAX_SYNTHESIS_TASKS),
+  description: z.object({
+    /** The value the AI saw; `/apply` only writes while the column still holds it. */
+    current: cpString(MAX_PROJECT_DESCRIPTION_CHARS).nullable(),
+    proposed: cpString(MAX_PROJECT_DESCRIPTION_CHARS).nullable(),
+  }),
+  stats: z.object({
+    items_found: z.number().int(),
+    ai_calls: z.union([z.literal(0), z.literal(1)]),
+    dropped_low_confidence: z.number().int(),
+    dropped_unverified_quote: z.number().int(),
+    dropped_existing: z.number().int(),
+    dropped_done: z.number().int(),
+  }),
+});
+export type SynthesisResponse = z.infer<typeof SynthesisResponseSchema>;
+
+export const SynthesisApplyPayloadSchema = z
+  .object({
+    mode: z.literal("synthesis"),
+    project_id: Uuid,
+    approved: z.array(CreateActionSchema.extend({ status: OpenStatusSchema })).max(MAX_SYNTHESIS_TASKS),
+    description: z
+      .object({
+        expected: cpString(MAX_PROJECT_DESCRIPTION_CHARS).nullable(),
+        next: trimmedCpString(MAX_PROJECT_DESCRIPTION_CHARS, 1),
+      })
+      .nullable(),
+  })
+  .superRefine((payload, ctx) => {
+    if (payload.approved.length === 0 && payload.description === null) {
+      ctx.addIssue({ code: "custom", path: ["approved"], message: "Nothing was approved." });
+    }
+    const ids = new Set<string>();
+    payload.approved.forEach((action, index) => {
+      if (ids.has(action.proposal_id)) {
+        ctx.addIssue({ code: "custom", path: ["approved", index, "proposal_id"], message: "Duplicate proposal_id." });
+      }
+      ids.add(action.proposal_id);
+    });
+  });
+export type SynthesisApplyPayload = z.infer<typeof SynthesisApplyPayloadSchema>;
+
+export const SynthesisApplyResponseSchema = z.object({
+  ok: z.boolean(),
+  applied: z.object({ created: z.number().int(), description_updated: z.boolean() }),
+  results: ApplyResponseSchema.shape.results,
+});
+export type SynthesisApplyResponse = z.infer<typeof SynthesisApplyResponseSchema>;
 
 // ---------------------------------------------------------------------------
 // §8.3 GET /api/documents/[id]/export

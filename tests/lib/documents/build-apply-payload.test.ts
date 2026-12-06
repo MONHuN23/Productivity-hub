@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  DESCRIPTION_FIELD_KEY,
   buildApplyPayload,
+  buildSynthesisApplyPayload,
   countSelectedProposals,
   createInitialReviewSelections,
   formatApplySummary,
@@ -11,7 +13,9 @@ import {
 } from "@/lib/documents/build-apply-payload";
 import {
   ApplyPayloadSchema,
+  SynthesisApplyPayloadSchema,
   type AnalyzeResponse,
+  type SynthesisResponse,
   type ProposalWire,
 } from "@/lib/documents/schemas";
 
@@ -551,5 +555,81 @@ describe("formatApplySummary", () => {
         baselines: 0,
       }),
     ).toBe("Document snapshot saved with no task changes.");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// M6.2 buildSynthesisApplyPayload
+// ---------------------------------------------------------------------------
+
+function synthesisAnalysis(current: string | null = "Old"): SynthesisResponse {
+  return {
+    status: "ready",
+    documents: [{ id: DOC_ID, filename: "spec.md", file_type: "md" }],
+    warnings: [],
+    proposals: [
+      {
+        kind: "CREATE",
+        proposal_id: "synth:a",
+        confidence: 0.9,
+        default_selected: true,
+        origin: "ai",
+        evidence_quote: "migrate the blog",
+        source_location: "spec.md, line 3",
+        source_fingerprint: "a".repeat(64),
+        match: null,
+        title: "Migrate the blog",
+        status: "todo",
+        priority: "medium",
+        due_date: null,
+        milestone_label: null,
+      },
+    ],
+    description: { current, proposed: "New" },
+    stats: { items_found: 1, ai_calls: 1, dropped_low_confidence: 0, dropped_unverified_quote: 0, dropped_existing: 0, dropped_done: 0 },
+  };
+}
+
+describe("buildSynthesisApplyPayload", () => {
+  it("sends checked tasks and no description unless it is ticked", () => {
+    const analysis = synthesisAnalysis();
+    const result = buildSynthesisApplyPayload({
+      projectId: PROJECT_ID,
+      analysis,
+      selections: createInitialReviewSelections(analysis.proposals),
+      description: { selected: false, text: "New" },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(SynthesisApplyPayloadSchema.safeParse(result.payload).success).toBe(true);
+    expect(result.payload.approved.map((action) => action.title)).toEqual(["Migrate the blog"]);
+    expect(result.payload.description).toBeNull();
+  });
+
+  it("guards a ticked description with the value the AI saw", () => {
+    const result = buildSynthesisApplyPayload({
+      projectId: PROJECT_ID,
+      analysis: synthesisAnalysis(null),
+      selections: { "synth:a": { selected: false } },
+      description: { selected: true, text: "  Edited  " },
+    });
+    expect(result.ok && result.payload.description).toEqual({ expected: null, next: "Edited" });
+  });
+
+  it("reports an empty ticked description and an empty selection", () => {
+    const empty = buildSynthesisApplyPayload({
+      projectId: PROJECT_ID,
+      analysis: synthesisAnalysis(),
+      selections: { "synth:a": { selected: false } },
+      description: { selected: true, text: " " },
+    });
+    expect(!empty.ok && empty.fieldErrors[DESCRIPTION_FIELD_KEY]).toBeTruthy();
+    const nothing = buildSynthesisApplyPayload({
+      projectId: PROJECT_ID,
+      analysis: synthesisAnalysis(),
+      selections: { "synth:a": { selected: false } },
+      description: { selected: false, text: "" },
+    });
+    expect(nothing.ok).toBe(false);
   });
 });

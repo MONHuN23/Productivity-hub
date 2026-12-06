@@ -184,3 +184,20 @@
 2. Like `/goals` and `/tasks`, the page loads all tasks and habit logs without paging, so the Supabase 1,000-row default would truncate at very large data volumes.
 
 **Verification:** `npx tsc --noEmit`, `eslint .` clean; `vitest run` 40 files / 675 passed, 0 failed (+20: 11 helper, 9 validation); `next build` OK with `/goals/[id]`. No browser check (the user owns it).
+
+## §10 M6.2 multi-document synthesis security self-review (2026-12-06, Claude)
+
+**Scope:** new `mode=synthesis` branches of `/api/documents/{analyze,apply}` (`src/lib/documents/synthesis-handler.ts`), the synthesis orchestrator `src/lib/ai/synthesize-documents.ts`, migration `20261206104800_project_description` (applied to the hosted dev project with the user's OK), `DocumentSyncPanel` / `SynthesisReviewModal` UI.
+
+**Result: no High/Critical findings; nothing to fix.**
+
+**Checked:**
+- **Isolation.** Every read/write uses the user-JWT client under RLS; stored documents are loaded with `.in("id", ids)` **and** `.eq("project_id", …)`, and a count mismatch returns `404 document_not_found` before any AI call (test: another user's document id). The new column is covered by the existing table-level policies and grants; the security advisor shows only the known `B-03`.
+- **Approve-first.** Analyze writes nothing (test asserts zero writes). Apply writes only approved CREATEs (status limited to `todo` / `in_progress`) and the description only when the user ticked it; the description update is guarded by the value the AI saw (`409`, nothing written). Tasks are created unlinked (`source_document_id = null`), so single-document baselines, hash-skip and CRLF-safe export are untouched.
+- **Prompt injection.** Each document in its own `<untrusted_document>`; file names attribute-escaped; `untrusted_document` / `existing_tasks` / `current_description` tags neutralised in every data block; no tools; limit-free wire schema + strict per-task checks; quotes must appear verbatim in the sources.
+- **Output handling.** Titles via `toDisplayTitle`, description CRLF-normalised and control-char-stripped, 2000-char cap in Zod and in the DB CHECK; all rendered as React text. Logs carry error class names / reason enums only.
+- **Limits.** 1–5 documents, existing 24 MiB request cap and 10 MB per file, one AI call with the 120 000-char budget split across sources.
+
+**Nice (not changed):** a partial apply (description saved, task insert failed) is reported and locks the modal, but is not rolled back; Phase 1 has no transactions or RPCs by design.
+
+**Verification:** `npm run verify` 42 files / 706 passed, 0 failed; `npm run build` OK; `npm run audit:bundle` PASS. No browser or live Gemini check (the user owns it).

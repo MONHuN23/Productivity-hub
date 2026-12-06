@@ -1,8 +1,8 @@
 # Document Sync API Routes (`/api/documents/*`)
 
 - **Category:** `backend`
-- **Last Updated:** 2026-12-01 — Added the `analyze`, `apply` and `[id]/export` Route Handlers, their §8 Zod contract and RLS data helpers in `M4.1`.
-- **Verified Against:** `Task M4.1`
+- **Last Updated:** 2026-12-06 — Added the M6.2 `mode=synthesis` branches of `analyze` / `apply` (`synthesis-handler.ts`, synthesis Zod contract, `loadProject` / `fetchDocumentTexts`, `readUploadedFiles`).
+- **Verified Against:** `Task M6.2`
 
 ## Purpose
 
@@ -19,12 +19,15 @@ The three HTTP endpoints of document sync (design doc §8). `analyze` turns one 
 | `src/lib/documents/http.ts` | Error/JSON responses (`no-store`, `nosniff`), fixed messages, `readMultipart`, `readUploadedFile`, `zodDetails`, `logRouteError`, `attachmentDisposition`, `filenameStem`. No Next imports. |
 | `src/lib/documents/data.ts` | RLS reads: `getAuthenticatedUserId`, `projectExists`, paginated `fetchProjectTasks`, `loadUserSettings`, `findDocumentByName`, `effectiveBaseHash`, `toIsoTimestamp`. Server-only. |
 | `src/lib/documents/{analyze,apply,export}-handler.ts` | `handleAnalyze`, `handleApply`, `handleExport`. Server-only. |
+| `src/lib/documents/synthesis-handler.ts` | M6.2 `handleSynthesisAnalyze` / `handleSynthesisApply`, dispatched from `handleAnalyze` (`mode=synthesis` form field) and `handleApply` (`payload.mode === "synthesis"`). Server-only. |
 
 ## Entry Points
 
 - `POST /api/documents/analyze` — multipart `file`, `project_id`, `ai_disclosure_ack='true'`, optional `force`. Returns `AnalyzeResponse` (`ready` | `unchanged`). Errors: 400 (`invalid_request`, `disclosure_required`, `file_too_large`, `unsupported_file_type`, `invalid_encoding`, `too_many_items`, `pdf_*`), 401, 404 `project_not_found`, 503 `ai_unavailable` (PDF only), 500 `internal`.
 - `POST /api/documents/apply` — multipart: the same `file` again plus `payload` (JSON string, `ApplyPayloadSchema`). Returns `ApplyResponse` (HTTP 200; `ok:false` + per-action `results` on partial failure). Errors: 400, 401, 404, 409 `stale_proposal`.
 - `GET /api/documents/[id]/export` — `text/markdown` attachment (`<stem>.updated.md` with `X-Synced-At`, or `<stem>.progress.md`). Errors: 400 (bad id), 401, 404 `document_not_found`, 409 `managed_block_malformed`, 500 with no body on `PatchIntegrityError`.
+- `POST /api/documents/analyze` with `mode=synthesis` — multipart `project_id`, `ai_disclosure_ack='true'`, repeated `document_ids` (stored docs of this project) and/or repeated `file`; 1–5 in total. Returns `SynthesisResponse` (`documents`, `proposals` = open CREATEs, `description: { current, proposed }`, `stats`). Errors: 400, 401, 404 `project_not_found` / `document_not_found` (also for another user's or another project's document), 503 `ai_unavailable`. Writes nothing.
+- `POST /api/documents/apply` with `payload.mode = "synthesis"` (no file) — `SynthesisApplyPayloadSchema`: approved CREATEs (status `todo` / `in_progress` only, ≤ 100) + optional `description: { expected, next }`. Returns `SynthesisApplyResponse` (`applied: { created, description_updated }`, per-task `results`). `409 stale_proposal` when the description no longer equals `expected` (nothing written).
 - Handler seams for tests: `getSupabase()` (route passes `createServerSupabaseClient`), `analyzeDocument?`, `now?`.
 
 ## Dependencies (What This Module Uses)
@@ -63,4 +66,5 @@ The three HTTP endpoints of document sync (design doc §8). `analyze` turns one 
 - **After `ok:false` the UI must re-run `/analyze`.** Resending the same payload can duplicate CREATEs that already succeeded, and finished actions now fail their status guard.
 - **No delete path.** MISSING `archive` sets `status = 'archived'`. `keep_detached` nulls the five provenance columns. `keep_app` sets only `last_synced_status` + provenance.
 - **Export** patches the stored snapshot (`raw_text`), not the user's newest file. `X-Synced-At` is omitted while the document was never synced. `Content-Disposition` has an ASCII-whitelisted `filename` plus RFC 5987 `filename*`.
+- **Synthesis (M6.2) is separate from per-document sync.** It reads stored `raw_text` snapshots (`.in("id", ids)` + `project_id` filter under RLS) and transient uploads (never stored), and writes no `project_documents` row, so the single-document hash-skip, baselines and CRLF-safe export are untouched. Apply order: (1) description update guarded by `.eq("description", expected)` / `.is("description", null)` — 0 rows → `409`, nothing written; (2) one insert of the approved tasks with `source_document_id = null`, `last_synced_status = null` but `source_fingerprint` / `source_excerpt` / `source_location` kept, so a later single-document sync adopts the task (exact-fingerprint pass on unlinked tasks) instead of re-creating it. Titles go through `toDisplayTitle`; the description is CRLF-normalised and stripped of control characters. `projects.description` is never written by AI without this approved apply.
 - **Error bodies** use fixed messages from `DEFAULT_MESSAGES` or hard-coded parser/AI messages. Zod `details` carry only paths and messages, never input values. Logs carry the error class name only.
