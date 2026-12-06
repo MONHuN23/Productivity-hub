@@ -2,13 +2,18 @@
 
 import Link from "next/link";
 import {
-  AlertTriangle,
   ArrowRight,
+  CalendarClock,
+  ChevronRight,
   Flame,
   FolderKanban,
   Target,
 } from "lucide-react";
 
+import {
+  ProgressRing,
+  type ProgressRingTone,
+} from "@/components/ui/ProgressRing";
 import type {
   DashboardActiveProjectItem,
   DashboardGoalOverview,
@@ -16,7 +21,6 @@ import type {
 } from "@/lib/dashboard/dashboard-helpers";
 import { isLocalDate } from "@/lib/domain/dates";
 import { formatLocalDateDisplay } from "@/lib/goals/progress-summary";
-import { cn } from "@/lib/utils";
 import { normalizeHexColor } from "@/lib/validation/life-areas";
 
 interface ProgressOverviewProps {
@@ -27,6 +31,13 @@ interface ProgressOverviewProps {
 
 const MAX_HABIT_BREAKDOWN_ROWS = 6;
 const MAX_ACTIVE_PROJECT_CARDS = 6;
+
+function resolveConsistencyTone(percent: number | null): ProgressRingTone {
+  if (percent === null) return "muted";
+  if (percent >= 80) return "success";
+  if (percent >= 50) return "warning";
+  return "primary";
+}
 
 export function ProgressOverview({
   goalOverview,
@@ -42,6 +53,8 @@ export function ProgressOverview({
 
   const visibleProjects = activeProjects.slice(0, MAX_ACTIVE_PROJECT_CARDS);
   const hiddenProjectCount = activeProjects.length - visibleProjects.length;
+
+  const averageGoalPercent = goalOverview.averagePercent ?? 0;
 
   return (
     <section
@@ -82,10 +95,13 @@ export function ProgressOverview({
             </div>
             <Link
               href="/goals"
-              className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="group inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              Goals
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Goals</span>
+              <ArrowRight
+                className="h-3.5 w-3.5 motion-safe:transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </Link>
           </div>
 
@@ -103,35 +119,44 @@ export function ProgressOverview({
                 </p>
                 <Link
                   href="/goals"
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+                  className="group mt-3 inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
                 >
                   <Target className="h-3.5 w-3.5" aria-hidden="true" />
-                  Set up Goals
+                  <span>Set up Goals</span>
+                  <ArrowRight
+                    className="h-3 w-3 motion-safe:transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </Link>
               </div>
             ) : (
               <>
-                <div className="flex items-baseline justify-between gap-2">
-                  <div>
-                    <p className="text-2xl font-semibold tracking-tight text-foreground">
-                      {goalOverview.averagePercent ?? 0}%
+                <div className="flex items-center gap-4">
+                  <ProgressRing
+                    size="lg"
+                    value={averageGoalPercent}
+                    tone={averageGoalPercent === 100 ? "success" : "primary"}
+                    ariaLabel="Average active goal progress"
+                  />
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="text-sm font-medium text-foreground">
+                      {goalOverview.activeGoalCount} active{" "}
+                      {goalOverview.activeGoalCount === 1 ? "goal" : "goals"}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      Average across {goalOverview.activeGoalCount} active goal
-                      {goalOverview.activeGoalCount === 1 ? "" : "s"}
+                      Average progress across Life Areas
                     </p>
+                    {goalOverview.completedGoalCount > 0 ? (
+                      <span className="inline-flex items-center rounded-full border border-success/25 bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success">
+                        {goalOverview.completedGoalCount} completed
+                      </span>
+                    ) : null}
                   </div>
-                  {goalOverview.completedGoalCount > 0 ? (
-                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                      {goalOverview.completedGoalCount} completed
-                    </span>
-                  ) : null}
                 </div>
 
-                <div className="space-y-4">
+                <div className="space-y-4 border-t border-border/70 pt-3.5">
                   {goalOverview.groups.map((group) => {
-                    const dotColor =
-                      normalizeHexColor(group.lifeArea.color) ?? "#6b7280";
+                    const dotColor = normalizeHexColor(group.lifeArea.color);
 
                     return (
                       <div key={group.lifeArea.id} className="space-y-2">
@@ -139,49 +164,54 @@ export function ProgressOverview({
                           <div className="flex min-w-0 items-center gap-2">
                             <span
                               className="h-2.5 w-2.5 shrink-0 rounded-full"
-                              style={{ backgroundColor: dotColor }}
+                              style={{
+                                backgroundColor:
+                                  dotColor ?? "var(--muted-foreground)",
+                              }}
                               aria-hidden="true"
                             />
                             <span className="truncate text-xs font-semibold text-foreground">
                               {group.lifeArea.name}
                             </span>
                           </div>
-                          <span className="shrink-0 text-xs font-medium text-muted-foreground">
+                          <span className="shrink-0 text-xs font-medium tabular-nums text-muted-foreground">
                             {group.averagePercent}%
                           </span>
                         </div>
 
-                        <ul className="space-y-2 pl-4">
+                        <ul className="space-y-1.5 pl-4">
                           {group.goals.map(({ goal, summary }) => (
-                            <li key={goal.id} className="space-y-1">
-                              <div className="flex items-center justify-between gap-2 text-xs">
+                            <li
+                              key={goal.id}
+                              className="flex items-center justify-between gap-2.5 text-xs"
+                            >
+                              <div className="flex min-w-0 flex-1 items-center gap-2">
+                                <ProgressRing
+                                  size="xs"
+                                  value={summary.percent}
+                                  color={dotColor}
+                                  tone={
+                                    summary.percent === 100
+                                      ? "success"
+                                      : "primary"
+                                  }
+                                  ariaLabel={`${goal.title} progress`}
+                                />
                                 <Link
                                   href={`/goals/${goal.id}`}
-                                  className="truncate text-foreground transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                                  className="group inline-flex min-w-0 items-center gap-1 text-foreground transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                                   title={goal.title}
                                 >
-                                  {goal.title}
+                                  <span className="truncate">{goal.title}</span>
+                                  <ChevronRight
+                                    className="h-3 w-3 shrink-0 text-muted-foreground opacity-0 motion-safe:transition-all group-hover:translate-x-0.5 group-hover:opacity-100"
+                                    aria-hidden="true"
+                                  />
                                 </Link>
-                                <span className="shrink-0 font-medium tabular-nums text-muted-foreground">
-                                  {summary.percent}%
-                                </span>
                               </div>
-                              <div
-                                role="progressbar"
-                                aria-label={`${goal.title} progress`}
-                                aria-valuenow={summary.percent}
-                                aria-valuemin={0}
-                                aria-valuemax={100}
-                                className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
-                              >
-                                <div
-                                  className="h-full rounded-full transition-all duration-300"
-                                  style={{
-                                    width: `${summary.percent}%`,
-                                    backgroundColor: dotColor,
-                                  }}
-                                />
-                              </div>
+                              <span className="shrink-0 font-medium tabular-nums text-muted-foreground">
+                                {summary.percent}%
+                              </span>
                             </li>
                           ))}
                         </ul>
@@ -214,10 +244,13 @@ export function ProgressOverview({
             </div>
             <Link
               href="/habits"
-              className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="group inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              Habits
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Habits</span>
+              <ArrowRight
+                className="h-3.5 w-3.5 motion-safe:transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </Link>
           </div>
 
@@ -233,100 +266,87 @@ export function ProgressOverview({
                 </p>
                 <Link
                   href="/habits"
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+                  className="group mt-3 inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
                 >
                   <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-                  Add a Habit
+                  <span>Add a Habit</span>
+                  <ArrowRight
+                    className="h-3 w-3 motion-safe:transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </Link>
               </div>
             ) : (
               <>
-                <div className="space-y-2">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <p className="text-2xl font-semibold tracking-tight text-foreground">
-                      {habitConsistency.averagePercent !== null
+                <div className="flex items-center gap-4">
+                  <ProgressRing
+                    size="lg"
+                    value={habitConsistency.averagePercent ?? 0}
+                    valueText={
+                      habitConsistency.averagePercent !== null
                         ? `${habitConsistency.averagePercent}%`
-                        : "—"}
-                    </p>
-                    <span className="text-xs text-muted-foreground">
+                        : "—"
+                    }
+                    tone={resolveConsistencyTone(
+                      habitConsistency.averagePercent,
+                    )}
+                    ariaLabel="Overall 7-day habit consistency"
+                    ariaValueText={
+                      habitConsistency.averagePercent !== null
+                        ? `${habitConsistency.averagePercent}% (${habitConsistency.totalCompleted} of ${habitConsistency.totalPossible} check-ins)`
+                        : "Waiting for first scheduled day"
+                    }
+                  />
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="text-sm font-medium text-foreground">
                       {habitConsistency.measurableHabitCount > 0
                         ? `${habitConsistency.totalCompleted} / ${habitConsistency.totalPossible} check-ins`
                         : "Waiting for first scheduled day"}
-                    </span>
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Across {habitConsistency.measurableHabitCount} of{" "}
+                      {habitConsistency.activeHabitCount} active{" "}
+                      {habitConsistency.activeHabitCount === 1
+                        ? "habit"
+                        : "habits"}{" "}
+                      in the last 7 days
+                    </p>
                   </div>
-
-                  {habitConsistency.averagePercent !== null ? (
-                    <div
-                      role="progressbar"
-                      aria-label="Overall 7-day habit consistency"
-                      aria-valuenow={habitConsistency.averagePercent}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      className="h-2 w-full overflow-hidden rounded-full bg-muted"
-                    >
-                      <div
-                        className={cn(
-                          "h-full rounded-full transition-all duration-300",
-                          habitConsistency.averagePercent >= 80
-                            ? "bg-emerald-600 dark:bg-emerald-500"
-                            : habitConsistency.averagePercent >= 50
-                              ? "bg-amber-500"
-                              : "bg-foreground/70",
-                        )}
-                        style={{
-                          width: `${habitConsistency.averagePercent}%`,
-                        }}
-                      />
-                    </div>
-                  ) : null}
-
-                  <p className="text-xs text-muted-foreground">
-                    Across {habitConsistency.measurableHabitCount} of{" "}
-                    {habitConsistency.activeHabitCount} active habit
-                    {habitConsistency.activeHabitCount === 1 ? "" : "s"} in the
-                    last 7 days
-                  </p>
                 </div>
 
                 <ul
-                  className="space-y-2.5 border-t border-border/70 pt-3"
+                  className="space-y-2 border-t border-border/70 pt-3.5"
                   aria-label="Per-habit 7-day consistency"
                 >
                   {visibleHabitBreakdown.map((item) => (
-                    <li key={item.habitId} className="space-y-1">
-                      <div className="flex items-center justify-between gap-2 text-xs">
+                    <li
+                      key={item.habitId}
+                      className="flex items-center justify-between gap-2.5 text-xs"
+                    >
+                      <div className="flex min-w-0 flex-1 items-center gap-2">
+                        <ProgressRing
+                          size="xs"
+                          value={item.percent ?? 0}
+                          tone={resolveConsistencyTone(item.percent)}
+                          ariaLabel={`${item.title} 7-day consistency`}
+                          ariaValueText={
+                            item.percent !== null
+                              ? `${item.percent}% (${item.completed} of ${item.possible})`
+                              : "Pending today"
+                          }
+                        />
                         <span
                           className="truncate text-foreground"
                           title={item.title}
                         >
                           {item.title}
                         </span>
-                        <span className="shrink-0 tabular-nums text-muted-foreground">
-                          {item.percent !== null
-                            ? `${item.percent}% (${item.completed}/${item.possible})`
-                            : "Pending today"}
-                        </span>
                       </div>
-                      <div
-                        role="progressbar"
-                        aria-label={`${item.title} 7-day consistency`}
-                        aria-valuenow={item.percent ?? 0}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
-                      >
-                        <div
-                          className={cn(
-                            "h-full rounded-full transition-all duration-300",
-                            item.percent === null
-                              ? "bg-muted-foreground/30"
-                              : item.percent >= 80
-                                ? "bg-emerald-600 dark:bg-emerald-500"
-                                : "bg-foreground/70",
-                          )}
-                          style={{ width: `${item.percent ?? 0}%` }}
-                        />
-                      </div>
+                      <span className="shrink-0 tabular-nums text-muted-foreground">
+                        {item.percent !== null
+                          ? `${item.percent}% (${item.completed}/${item.possible})`
+                          : "Pending"}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -334,10 +354,16 @@ export function ProgressOverview({
                 {hiddenHabitCount > 0 ? (
                   <Link
                     href="/habits"
-                    className="inline-block text-xs font-medium text-muted-foreground hover:text-foreground"
+                    className="group inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    +{hiddenHabitCount} more habit
-                    {hiddenHabitCount === 1 ? "" : "s"} in Habits
+                    <span>
+                      +{hiddenHabitCount} more{" "}
+                      {hiddenHabitCount === 1 ? "habit" : "habits"} in Habits
+                    </span>
+                    <ArrowRight
+                      className="h-3 w-3 motion-safe:transition-transform group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                   </Link>
                 ) : null}
               </>
@@ -363,17 +389,20 @@ export function ProgressOverview({
                 Active Projects
               </h3>
               {activeProjects.length > 0 ? (
-                <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
                   {activeProjects.length}
                 </span>
               ) : null}
             </div>
             <Link
               href="/projects"
-              className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="group inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              Projects
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Projects</span>
+              <ArrowRight
+                className="h-3.5 w-3.5 motion-safe:transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </Link>
           </div>
 
@@ -389,15 +418,19 @@ export function ProgressOverview({
                 </p>
                 <Link
                   href="/projects"
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+                  className="group mt-3 inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
                 >
                   <FolderKanban className="h-3.5 w-3.5" aria-hidden="true" />
-                  Create a Project
+                  <span>Create a Project</span>
+                  <ArrowRight
+                    className="h-3 w-3 motion-safe:transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </Link>
               </div>
             ) : (
               <>
-                <ul className="space-y-3" aria-label="Active projects">
+                <ul className="space-y-2.5" aria-label="Active projects">
                   {visibleProjects.map((item) => {
                     const dotColor = normalizeHexColor(item.lifeAreaColor);
 
@@ -405,16 +438,33 @@ export function ProgressOverview({
                       <li key={item.project.id}>
                         <Link
                           href={`/projects/${item.project.id}`}
-                          className="block space-y-2 rounded-lg border border-border bg-background p-3 transition-colors hover:border-foreground/30 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className="group flex items-center gap-3 rounded-lg border border-border bg-background p-3 transition-colors hover:border-foreground/30 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0 space-y-0.5">
+                          <ProgressRing
+                            size="sm"
+                            value={item.stats.percent}
+                            color={dotColor}
+                            tone={
+                              item.stats.percent === 100 ? "success" : "primary"
+                            }
+                            ariaLabel={`${item.project.title} completion`}
+                          />
+
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <div className="flex items-center justify-between gap-1.5">
                               <p
                                 className="truncate text-sm font-medium text-foreground"
                                 title={item.project.title}
                               >
                                 {item.project.title}
                               </p>
+                              <ChevronRight
+                                className="h-3.5 w-3.5 shrink-0 text-muted-foreground motion-safe:transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
+                                aria-hidden="true"
+                              />
+                            </div>
+
+                            {item.lifeAreaName || item.goalTitle ? (
                               <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
                                 {item.lifeAreaName ? (
                                   <span className="inline-flex items-center gap-1">
@@ -435,56 +485,34 @@ export function ProgressOverview({
                                   </span>
                                 ) : null}
                               </div>
-                            </div>
+                            ) : null}
 
-                            <span className="shrink-0 text-xs font-semibold tabular-nums text-foreground">
-                              {item.stats.percent}%
-                            </span>
-                          </div>
-
-                          <div
-                            role="progressbar"
-                            aria-label={`${item.project.title} completion`}
-                            aria-valuenow={item.stats.percent}
-                            aria-valuemin={0}
-                            aria-valuemax={100}
-                            className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
-                          >
-                            <div
-                              className={cn(
-                                "h-full rounded-full transition-all duration-300",
-                                item.stats.percent === 100
-                                  ? "bg-emerald-600 dark:bg-emerald-500"
-                                  : "bg-foreground/80",
-                              )}
-                              style={{ width: `${item.stats.percent}%` }}
-                            />
-                          </div>
-
-                          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
-                            <span>
-                              {item.stats.doneCount} / {item.stats.totalCount}{" "}
-                              task{item.stats.totalCount === 1 ? "" : "s"} done
-                            </span>
-                            <div className="flex items-center gap-2">
-                              {item.overdueTaskCount > 0 ? (
-                                <span className="inline-flex items-center gap-0.5 font-medium text-amber-700 dark:text-amber-400">
-                                  <AlertTriangle
-                                    className="h-3 w-3"
-                                    aria-hidden="true"
-                                  />
-                                  {item.overdueTaskCount} overdue
-                                </span>
-                              ) : null}
-                              {item.project.target_date &&
-                              isLocalDate(item.project.target_date) ? (
-                                <span>
-                                  Target{" "}
-                                  {formatLocalDateDisplay(
-                                    item.project.target_date,
-                                  )}
-                                </span>
-                              ) : null}
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                              <span className="tabular-nums">
+                                {item.stats.doneCount} / {item.stats.totalCount}{" "}
+                                {item.stats.totalCount === 1 ? "task" : "tasks"}{" "}
+                                done
+                              </span>
+                              <div className="flex items-center gap-2">
+                                {item.overdueTaskCount > 0 ? (
+                                  <span className="inline-flex items-center gap-1 font-medium text-destructive">
+                                    <CalendarClock
+                                      className="h-3 w-3"
+                                      aria-hidden="true"
+                                    />
+                                    {item.overdueTaskCount} overdue
+                                  </span>
+                                ) : null}
+                                {item.project.target_date &&
+                                isLocalDate(item.project.target_date) ? (
+                                  <span>
+                                    Target{" "}
+                                    {formatLocalDateDisplay(
+                                      item.project.target_date,
+                                    )}
+                                  </span>
+                                ) : null}
+                              </div>
                             </div>
                           </div>
                         </Link>
@@ -496,10 +524,16 @@ export function ProgressOverview({
                 {hiddenProjectCount > 0 ? (
                   <Link
                     href="/projects"
-                    className="inline-block text-xs font-medium text-muted-foreground hover:text-foreground"
+                    className="group inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    +{hiddenProjectCount} more active project
-                    {hiddenProjectCount === 1 ? "" : "s"}
+                    <span>
+                      +{hiddenProjectCount} more active{" "}
+                      {hiddenProjectCount === 1 ? "project" : "projects"}
+                    </span>
+                    <ArrowRight
+                      className="h-3 w-3 motion-safe:transition-transform group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                   </Link>
                 ) : null}
               </>

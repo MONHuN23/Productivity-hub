@@ -1,8 +1,8 @@
 # Habits UI & Daily Check-In (`/habits`)
 
 - **Category:** `frontend`
-- **Last Updated:** 2026-12-01 — Updated `HabitCard` linked goal pills to navigate directly to `/goals/[id]`, added `habitGoalLinkSchema` in `src/lib/validation/habits.ts`, and added `frontend/goals-and-life-areas.md` as a dependent module for the `M5.5` Goal Detail Hub.
-- **Verified Against:** `Task M5.5`
+- **Last Updated:** 2026-12-06 — `M6.3` upgraded `HabitCard.tsx` with `ProgressRing` (`md` weekly target ring + `sm` 7-day consistency ring) and directional `ChevronRight` micro-interactions on linked goal pills.
+- **Verified Against:** `Task M6.3`
 
 ## Purpose
 
@@ -15,7 +15,7 @@ Owns the `/habits` Desktop workspace for building and tracking daily and weekly-
 | `src/app/(app)/habits/page.tsx` | Server Component loading `user_settings`, `habits`, `habit_goals`, `habit_logs`, `goals`, and `life_areas` via `createServerSupabaseClient()` |
 | `src/app/(app)/habits/loading.tsx` | Skeleton loading state for `/habits` |
 | `src/components/habits/HabitsWorkspace.tsx` | Client Component orchestrating active/archived views, schedule & goal filters, today check-in toggles, archive/restore, and modals |
-| `src/components/habits/HabitCard.tsx` | Habit card displaying single-click today check-in toggle, schedule/rest-day badges, live streak badge, 7-day consistency, accessible weekly progress bar, and linked goal badges linking directly to `/goals/[id]` |
+| `src/components/habits/HabitCard.tsx` | Habit card displaying single-click today check-in toggle, schedule/rest-day badges, live streak badge, `md` weekly-target `ProgressRing` + `sm` 7-day consistency `ProgressRing`, and linked goal pills with directional `ChevronRight` linking directly to `/goals/[id]` |
 | `src/components/habits/HabitModal.tsx` | Accessible Create/Edit Habit dialog with `fixed_days` / `weekly_target` schedule controls, Life-Area-grouped multi-goal checkboxes, and safe M:N link syncing |
 | `src/components/habits/DeleteHabitDialog.tsx` | Confirmation dialog explaining permanent deletion of habit, goal links, and check-in history before deleting |
 | `src/lib/validation/habits.ts` | Zod `habitSchema` (discriminated union matching DB CHECKs), `habitLogToggleSchema`, `habitGoalLinkSchema`, `isDuplicateKeyError()`, and `mapHabitError()` |
@@ -33,7 +33,7 @@ Owns the `/habits` Desktop workspace for building and tracking daily and weekly-
 ## Dependencies (What This Module Uses)
 
 - **Internal modules:**
-  - [frontend/app-shell.md](app-shell.md) — Renders inside `AppShellLayout`, uses theme tokens and `cn()` from `src/lib/utils.ts`.
+  - [frontend/app-shell.md](app-shell.md) — Renders inside `AppShellLayout`, uses `ProgressRing`, theme tokens, and `cn()` from `src/lib/utils.ts`.
   - [frontend/goals-and-life-areas.md](goals-and-life-areas.md) — Reuses `ModalDialog` (`src/components/ui/ModalDialog.tsx`), `normalizeGoalStatus` (`src/lib/validation/goals.ts`), and `isLikelyNetworkFailure` / `MappedCrudError` (`src/lib/validation/life-areas.ts`).
   - [backend/auth-proxy.md](../backend/auth-proxy.md) — `HabitsPage` imports `LOGIN_PATH` from `src/lib/auth/routes.ts`.
   - [database/supabase-clients.md](../database/supabase-clients.md) — `HabitsPage` calls `createServerSupabaseClient()`; `HabitsWorkspace`, `HabitModal`, and `DeleteHabitDialog` call `createBrowserSupabaseClient()`.

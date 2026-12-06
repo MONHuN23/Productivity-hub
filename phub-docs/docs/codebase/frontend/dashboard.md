@@ -1,8 +1,8 @@
 # Dashboard Overview UI (`/`)
 
 - **Category:** `frontend`
-- **Last Updated:** 2026-12-01 — Updated `ProgressOverview` goal titles and `TodayPanel` task goal badges to link directly to `/goals/[id]` in `M5.5`.
-- **Verified Against:** `Task M5.5`
+- **Last Updated:** 2026-12-06 — `M6.3` rolled out `ProgressRing` (`lg`/`sm`/`xs`), semantic `--success`/`--warning` tokens, overdue `CalendarClock` markers, and directional arrow micro-interactions across `ProgressOverview.tsx`.
+- **Verified Against:** `Task M6.3`
 
 ## Purpose
 
@@ -16,7 +16,7 @@ Owns the authenticated Desktop Dashboard (`/`) that surfaces overdue and due-tod
 | `src/app/(app)/loading.tsx` | Skeleton loading state matching the Dashboard Today + 3-card Progress Overview layout |
 | `src/components/dashboard/DashboardWorkspace.tsx` | Client container managing live `tasks` and `habitLogs` state, single-click RLS toggles, live progress recomputation, onboarding empty state, error Retry card, and offline detection |
 | `src/components/dashboard/TodayPanel.tsx` | Today section displaying overdue + due-today tasks (quick complete via `buildQuickToggleUpdate`, with project badges linking to `/projects/[id]` and goal badges linking to `/goals/[id]`) and today's `fixed_days` + `weekly_target` habits (quick check-in via `habit_logs`) |
-| `src/components/dashboard/ProgressOverview.tsx` | Three-card Desktop overview rendering Life Areas & Goals progress bars (with goal titles linking directly to `/goals/[id]`), 7-day habit consistency breakdown, and Active Projects cards linking to `/projects/[id]` (without nested links) |
+| `src/components/dashboard/ProgressOverview.tsx` | Three-card Desktop overview rendering Life Areas & Goals (`lg` + `xs` `ProgressRing`, goal links to `/goals/[id]`), 7-day habit consistency (`lg` + `xs` `ProgressRing` with semantic tones), and Active Projects (`sm` `ProgressRing`, overdue `CalendarClock`, directional arrows linking to `/projects/[id]` without nested links) |
 | `src/lib/dashboard/dashboard-helpers.ts` | Pure grouping, filtering, sorting, and metric roll-up helpers (`selectDashboardTodayTasks`, `selectDashboardTodayHabits`, `computeOverallHabitConsistency7d`, `buildDashboardGoalOverview`, `buildDashboardActiveProjects`, `isDashboardEmpty`) |
 
 ## Entry Points
@@ -28,7 +28,7 @@ Owns the authenticated Desktop Dashboard (`/`) that surfaces overdue and due-tod
 ## Dependencies (What This Module Uses)
 
 - **Internal modules:**
-  - [frontend/app-shell.md](app-shell.md) — Renders inside `AppShellLayout` and uses `cn()` and shared theme tokens.
+  - [frontend/app-shell.md](app-shell.md) — Renders inside `AppShellLayout` and uses `ProgressRing`, `cn()`, and shared theme tokens.
   - [frontend/goals-and-life-areas.md](goals-and-life-areas.md) — Uses `buildGoalProgressSummaries()`, `normalizeGoalRecord()`, `formatLocalDateDisplay()`, `EMPTY_GOAL_PROGRESS_SUMMARY`, and `normalizeHexColor()`.
   - [frontend/habits.md](habits.md) — Uses `computeHabitMetrics()`, `toHabitSchedule()`, `normalizeHabitRecord()`, `formatLongLocalDate()`, `habitLogToggleSchema`, `isDuplicateKeyError()`, and `mapHabitError()`.
   - [frontend/tasks-and-projects.md](tasks-and-projects.md) — Uses `computeProjectCompletionStats()`, `sortProjects()`, `normalizeProjectRecord()`, `normalizeTaskRecord()`, `buildQuickToggleUpdate()`, and `mapTaskError()`.

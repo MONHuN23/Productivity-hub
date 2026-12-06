@@ -11,9 +11,11 @@ import {
   ArrowLeft,
   ArrowRight,
   Calendar,
+  CalendarClock,
   CalendarDays,
   Check,
   CheckCircle2,
+  ChevronRight,
   Circle,
   CircleDot,
   Flame,
@@ -42,6 +44,10 @@ import { ProjectModal } from "@/components/projects/ProjectModal";
 import { DeleteTaskDialog } from "@/components/tasks/DeleteTaskDialog";
 import { TaskModal } from "@/components/tasks/TaskModal";
 import { TaskRow } from "@/components/tasks/TaskRow";
+import {
+  ProgressRing,
+  type ProgressRingTone,
+} from "@/components/ui/ProgressRing";
 import {
   compareDates,
   isLocalDate,
@@ -1702,11 +1708,15 @@ export function GoalDetailWorkspace({
                   className={cn(
                     "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5",
                     isGoalPastTarget
-                      ? "border-destructive/35 bg-destructive/10 font-medium text-foreground"
+                      ? "border-destructive/35 bg-destructive/10 font-medium text-destructive"
                       : "border-border bg-card text-muted-foreground",
                   )}
                 >
-                  <Calendar className="h-3 w-3" aria-hidden="true" />
+                  {isGoalPastTarget ? (
+                    <CalendarClock className="h-3 w-3" aria-hidden="true" />
+                  ) : (
+                    <Calendar className="h-3 w-3" aria-hidden="true" />
+                  )}
                   <span>
                     Target {formatLocalDateDisplay(goal.target_date)}
                     {isGoalPastTarget ? " · Past target" : ""}
@@ -1760,55 +1770,42 @@ export function GoalDetailWorkspace({
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {/* Card 1: Deliverable Progress */}
           <div className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5">
-            <div className="space-y-3">
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-sm font-semibold text-foreground">
-                      Deliverable Progress
-                    </h2>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary px-2 py-0.5 text-[11px] font-medium text-foreground">
-                      {goal.progress_mode === "auto" ? (
-                        <Sparkles className="h-3 w-3" aria-hidden="true" />
-                      ) : (
-                        <SlidersHorizontal
-                          className="h-3 w-3"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span>
-                        {goal.progress_mode === "auto" ? "Auto" : "Manual"}
-                      </span>
-                    </span>
-                  </div>
-                  <p className="text-xs leading-relaxed text-muted-foreground">
-                    {deliverableBreakdown}
-                  </p>
-                </div>
-
-                <span className="text-2xl font-semibold tabular-nums text-foreground">
-                  {effectiveDeliverablePercent}%
-                </span>
-              </div>
-
-              <div
-                role="progressbar"
-                aria-label={`${goal.title} deliverable progress`}
-                aria-valuenow={effectiveDeliverablePercent}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuetext={`${effectiveDeliverablePercent}% (${
+            <div className="flex items-center gap-4">
+              <ProgressRing
+                size="lg"
+                value={effectiveDeliverablePercent}
+                color={accentColor}
+                tone={
+                  effectiveDeliverablePercent === 100 ? "success" : "primary"
+                }
+                ariaLabel={`${goal.title} deliverable progress`}
+                ariaValueText={`${effectiveDeliverablePercent}% (${
                   goal.progress_mode === "auto" ? "Automatic" : "Manual"
                 })`}
-                className="h-2.5 w-full overflow-hidden rounded-full bg-secondary"
-              >
-                <div
-                  className="h-full rounded-full transition-[width] duration-300"
-                  style={{
-                    width: `${effectiveDeliverablePercent}%`,
-                    backgroundColor: accentColor ?? "var(--primary)",
-                  }}
-                />
+              />
+
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-sm font-semibold text-foreground">
+                    Deliverable Progress
+                  </h2>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary px-2 py-0.5 text-[11px] font-medium text-foreground">
+                    {goal.progress_mode === "auto" ? (
+                      <Sparkles className="h-3 w-3" aria-hidden="true" />
+                    ) : (
+                      <SlidersHorizontal
+                        className="h-3 w-3"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>
+                      {goal.progress_mode === "auto" ? "Auto" : "Manual"}
+                    </span>
+                  </span>
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {deliverableBreakdown}
+                </p>
               </div>
             </div>
 
@@ -1914,53 +1911,26 @@ export function GoalDetailWorkspace({
 
           {/* Card 2: 7-Day Habit Consistency */}
           <div className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5">
-            <div className="space-y-3">
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-sm font-semibold text-foreground">
-                      7-Day Habit Consistency
-                    </h2>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary px-2 py-0.5 text-[11px] font-medium text-foreground">
-                      <Flame className="h-3 w-3" aria-hidden="true" />
-                      <span>
-                        {snapshot.summary.linkedHabitsCount === 0
-                          ? "No linked habits"
-                          : snapshot.summary.habitConsistency7d === null
-                            ? "Pending"
-                            : `${snapshot.summary.linkedHabitsCount} active ${
-                                snapshot.summary.linkedHabitsCount === 1
-                                  ? "habit"
-                                  : "habits"
-                              }`}
-                      </span>
-                    </span>
-                  </div>
-                  <p className="text-xs leading-relaxed text-muted-foreground">
-                    {snapshot.summary.linkedHabitsCount > 0
-                      ? `Average completion across ${snapshot.summary.linkedHabitsCount} active linked ${
-                          snapshot.summary.linkedHabitsCount === 1
-                            ? "habit"
-                            : "habits"
-                        } over the last 7 days.`
-                      : "No active habits are linked to this goal yet."}
-                  </p>
-                </div>
-
-                <span className="text-2xl font-semibold tabular-nums text-foreground">
-                  {snapshot.summary.habitConsistency7d !== null
+            <div className="flex items-center gap-4">
+              <ProgressRing
+                size="lg"
+                value={snapshot.summary.habitConsistency7d ?? 0}
+                valueText={
+                  snapshot.summary.habitConsistency7d !== null
                     ? `${snapshot.summary.habitConsistency7d}%`
-                    : "—"}
-                </span>
-              </div>
-
-              <div
-                role="progressbar"
-                aria-label={`${goal.title} 7-day habit consistency`}
-                aria-valuenow={snapshot.summary.habitConsistency7d ?? 0}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuetext={
+                    : "—"
+                }
+                tone={
+                  snapshot.summary.habitConsistency7d === null
+                    ? "muted"
+                    : snapshot.summary.habitConsistency7d >= 80
+                      ? "success"
+                      : snapshot.summary.habitConsistency7d >= 50
+                        ? "warning"
+                        : "primary"
+                }
+                ariaLabel={`${goal.title} 7-day habit consistency`}
+                ariaValueText={
                   snapshot.summary.habitConsistency7d !== null
                     ? `${snapshot.summary.habitConsistency7d}% across ${snapshot.summary.linkedHabitsCount} active linked ${
                         snapshot.summary.linkedHabitsCount === 1
@@ -1971,14 +1941,37 @@ export function GoalDetailWorkspace({
                       ? "No linked habits yet"
                       : "Pending check-in data"
                 }
-                className="h-2.5 w-full overflow-hidden rounded-full bg-secondary"
-              >
-                <div
-                  className="h-full rounded-full bg-primary transition-[width] duration-300"
-                  style={{
-                    width: `${snapshot.summary.habitConsistency7d ?? 0}%`,
-                  }}
-                />
+              />
+
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-sm font-semibold text-foreground">
+                    7-Day Habit Consistency
+                  </h2>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary px-2 py-0.5 text-[11px] font-medium text-foreground">
+                    <Flame className="h-3 w-3" aria-hidden="true" />
+                    <span>
+                      {snapshot.summary.linkedHabitsCount === 0
+                        ? "No linked habits"
+                        : snapshot.summary.habitConsistency7d === null
+                          ? "Pending"
+                          : `${snapshot.summary.linkedHabitsCount} active ${
+                              snapshot.summary.linkedHabitsCount === 1
+                                ? "habit"
+                                : "habits"
+                            }`}
+                    </span>
+                  </span>
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {snapshot.summary.linkedHabitsCount > 0
+                    ? `Average completion across ${snapshot.summary.linkedHabitsCount} active linked ${
+                        snapshot.summary.linkedHabitsCount === 1
+                          ? "habit"
+                          : "habits"
+                      } over the last 7 days.`
+                    : "No active habits are linked to this goal yet."}
+                </p>
               </div>
             </div>
 
@@ -2313,14 +2306,21 @@ export function GoalDetailWorkspace({
                               className={cn(
                                 "inline-flex items-center gap-1 rounded-full border px-2 py-0.5",
                                 isProjectOverdue
-                                  ? "border-destructive/35 bg-destructive/10 font-medium text-foreground"
+                                  ? "border-destructive/35 bg-destructive/10 font-medium text-destructive"
                                   : "border-border bg-background text-muted-foreground",
                               )}
                             >
-                              <Calendar
-                                className="h-3 w-3"
-                                aria-hidden="true"
-                              />
+                              {isProjectOverdue ? (
+                                <CalendarClock
+                                  className="h-3 w-3"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <Calendar
+                                  className="h-3 w-3"
+                                  aria-hidden="true"
+                                />
+                              )}
                               <span>
                                 Target{" "}
                                 {formatLocalDateDisplay(project.target_date)}
@@ -2368,9 +2368,17 @@ export function GoalDetailWorkspace({
                       </div>
                     </div>
 
-                    <div className="space-y-1.5 pt-1">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-muted-foreground">
+                    <div className="flex items-center gap-3.5 pt-1">
+                      <ProgressRing
+                        size="md"
+                        value={stats.percent}
+                        color={accentColor}
+                        tone={stats.percent === 100 ? "success" : "primary"}
+                        ariaLabel={`${project.title} completion`}
+                        ariaValueText={`${stats.percent}% (${stats.doneCount} of ${stats.totalCount} active tasks done)`}
+                      />
+                      <div className="min-w-0 flex-1 space-y-0.5 text-xs">
+                        <p className="font-medium text-foreground">
                           {stats.totalCount > 0
                             ? `${stats.doneCount} / ${stats.totalCount} ${
                                 stats.totalCount === 1 ? "task" : "tasks"
@@ -2378,30 +2386,12 @@ export function GoalDetailWorkspace({
                             : project.status === "completed"
                               ? "Marked completed"
                               : "No active tasks yet"}
-                        </span>
-                        <span className="font-semibold tabular-nums text-foreground">
-                          {stats.percent}%
-                        </span>
-                      </div>
-
-                      <div
-                        role="progressbar"
-                        aria-label={`${project.title} completion`}
-                        aria-valuenow={stats.percent}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-valuetext={`${stats.percent}% (${stats.doneCount} of ${stats.totalCount} active tasks done)`}
-                        className="h-2 w-full overflow-hidden rounded-full bg-secondary"
-                      >
-                        <div
-                          className="h-full rounded-full bg-primary transition-[width] duration-300"
-                          style={{
-                            width: `${stats.percent}%`,
-                            ...(accentColor
-                              ? { backgroundColor: accentColor }
-                              : {}),
-                          }}
-                        />
+                        </p>
+                        <p className="text-muted-foreground">
+                          {stats.archivedCount > 0
+                            ? `${stats.archivedCount} archived excluded from progress`
+                            : "Automatic completion from active tasks"}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -2414,10 +2404,13 @@ export function GoalDetailWorkspace({
                     </span>
                     <Link
                       href={`/projects/${project.id}`}
-                      className="inline-flex items-center gap-1 font-medium text-foreground transition-colors hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      className="group inline-flex items-center gap-1 font-medium text-foreground transition-colors hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
-                      <span>Open hub</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Open project</span>
+                      <ArrowRight
+                        className="h-3.5 w-3.5 motion-safe:transition-transform group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
                     </Link>
                   </div>
                 </article>
@@ -3032,52 +3025,73 @@ export function GoalDetailWorkspace({
                       </div>
                     </div>
 
-                    {/* Streak & 7-day consistency */}
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span
-                        className={cn(
-                          "inline-flex items-center gap-1 rounded-md border px-2.5 py-1 font-medium",
-                          metrics.currentStreak > 0
-                            ? "border-primary/30 bg-primary/10 text-foreground"
-                            : "border-border bg-background text-muted-foreground",
-                        )}
-                      >
-                        <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{metrics.streakLabel}</span>
-                      </span>
-
-                      <span className="inline-flex items-center rounded-md border border-border bg-background px-2.5 py-1 text-muted-foreground">
-                        {metrics.consistency7d.percent !== null
-                          ? `7-day consistency: ${metrics.consistency7d.percent}%`
-                          : "7-day consistency: Pending"}
-                      </span>
-                    </div>
-
-                    {/* Weekly Progress Bar */}
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="text-muted-foreground">This week</span>
-                        <span className="font-medium tabular-nums text-foreground">
-                          {metrics.weeklyCompleted}/{metrics.weeklyTarget}
-                          {metrics.weeklyMet ? " · Target met" : ""}
-                        </span>
-                      </div>
-                      <div
-                        role="progressbar"
-                        aria-label={`${habit.title} weekly progress`}
-                        aria-valuemin={0}
-                        aria-valuemax={Math.max(metrics.weeklyTarget, 1)}
-                        aria-valuenow={Math.min(
-                          metrics.weeklyCompleted,
-                          Math.max(metrics.weeklyTarget, 1),
-                        )}
-                        aria-valuetext={`${metrics.weeklyCompleted} of ${metrics.weeklyTarget} this week`}
-                        className="h-2 w-full overflow-hidden rounded-full bg-muted"
-                      >
-                        <div
-                          className="h-full rounded-full bg-primary transition-[width] duration-300"
-                          style={{ width: `${metrics.weeklyPercent}%` }}
+                    {/* Weekly Target & 7-Day Consistency Rings + Streak */}
+                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border/70 bg-background/50 px-3.5 py-3">
+                      <div className="flex items-center gap-3">
+                        <ProgressRing
+                          size="md"
+                          value={metrics.weeklyPercent}
+                          valueText={`${metrics.weeklyCompleted}/${metrics.weeklyTarget}`}
+                          tone={metrics.weeklyMet ? "success" : "primary"}
+                          ariaLabel={`${habit.title} weekly progress`}
+                          ariaValueText={`${metrics.weeklyCompleted} of ${metrics.weeklyTarget} this week`}
                         />
+                        <div className="space-y-1 text-xs">
+                          <p className="font-medium text-foreground">
+                            This week
+                            {metrics.weeklyMet ? (
+                              <span className="ml-1.5 text-success">
+                                · Target met
+                              </span>
+                            ) : null}
+                          </p>
+                          <span
+                            className={cn(
+                              "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-medium",
+                              metrics.currentStreak > 0
+                                ? "border-primary/30 bg-primary/10 text-foreground"
+                                : "border-border bg-card text-muted-foreground",
+                            )}
+                          >
+                            <Flame className="h-3 w-3" aria-hidden="true" />
+                            <span>{metrics.streakLabel}</span>
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2.5 text-xs">
+                        <ProgressRing
+                          size="sm"
+                          value={metrics.consistency7d.percent ?? 0}
+                          valueText={
+                            metrics.consistency7d.percent !== null
+                              ? `${metrics.consistency7d.percent}%`
+                              : "—"
+                          }
+                          tone={
+                            (metrics.consistency7d.percent === null
+                              ? "muted"
+                              : metrics.consistency7d.percent >= 80
+                                ? "success"
+                                : metrics.consistency7d.percent >= 50
+                                  ? "warning"
+                                  : "primary") satisfies ProgressRingTone
+                          }
+                          ariaLabel={`${habit.title} 7-day consistency`}
+                          ariaValueText={
+                            metrics.consistency7d.percent !== null
+                              ? `${metrics.consistency7d.percent}% over the last 7 days`
+                              : "Pending check-in data"
+                          }
+                        />
+                        <div className="space-y-0.5">
+                          <p className="font-medium text-foreground">7-day</p>
+                          <p className="text-[11px] text-muted-foreground">
+                            {metrics.consistency7d.percent !== null
+                              ? "Consistency"
+                              : "Pending"}
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -3097,7 +3111,7 @@ export function GoalDetailWorkspace({
                           <Link
                             key={otherGoal.id}
                             href={`/goals/${otherGoal.id}`}
-                            className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-0.5 text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                            className="group inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-0.5 text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                           >
                             <span
                               className="h-2 w-2 shrink-0 rounded-full border border-border/60"
@@ -3109,6 +3123,10 @@ export function GoalDetailWorkspace({
                             <span className="max-w-[180px] truncate">
                               {otherGoal.title}
                             </span>
+                            <ChevronRight
+                              className="h-3 w-3 shrink-0 text-muted-foreground motion-safe:transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
+                              aria-hidden="true"
+                            />
                           </Link>
                         );
                       })}

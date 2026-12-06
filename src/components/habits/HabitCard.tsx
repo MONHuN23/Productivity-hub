@@ -6,6 +6,7 @@ import {
   ArchiveRestore,
   CalendarDays,
   Check,
+  ChevronRight,
   Circle,
   Flame,
   Link2,
@@ -14,6 +15,11 @@ import {
   Repeat,
   Trash2,
 } from "lucide-react";
+
+import {
+  ProgressRing,
+  type ProgressRingTone,
+} from "@/components/ui/ProgressRing";
 
 import type {
   GoalOption,
@@ -54,6 +60,15 @@ export function HabitCard({
     : metrics.isCompletedToday
       ? `Mark "${habit.title}" as not done today`
       : `Check in "${habit.title}" for today`;
+
+  const consistencyTone: ProgressRingTone =
+    metrics.consistency7d.percent === null
+      ? "muted"
+      : metrics.consistency7d.percent >= 80
+        ? "success"
+        : metrics.consistency7d.percent >= 50
+          ? "warning"
+          : "primary";
 
   return (
     <article
@@ -175,52 +190,63 @@ export function HabitCard({
           </div>
         </div>
 
-        {/* Streak & 7-day Consistency Row */}
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span
-            className={cn(
-              "inline-flex items-center gap-1 rounded-md border px-2.5 py-1 font-medium",
-              metrics.currentStreak > 0
-                ? "border-primary/30 bg-primary/10 text-foreground"
-                : "border-border bg-background text-muted-foreground",
-            )}
-          >
-            <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{metrics.streakLabel}</span>
-          </span>
-
-          <span className="inline-flex items-center rounded-md border border-border bg-background px-2.5 py-1 text-muted-foreground">
-            {metrics.consistency7d.percent !== null
-              ? `7-day consistency: ${metrics.consistency7d.percent}%`
-              : "7-day consistency: Pending"}
-          </span>
-        </div>
-
-        {/* Weekly Counter & Progress Bar */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="text-muted-foreground">This week</span>
-            <span className="font-medium text-foreground">
-              {metrics.weeklyCompleted}/{metrics.weeklyTarget}
-              {metrics.weeklyMet ? " · Target met" : ""}
-            </span>
-          </div>
-          <div
-            role="progressbar"
-            aria-label={`${habit.title} weekly progress`}
-            aria-valuemin={0}
-            aria-valuemax={Math.max(metrics.weeklyTarget, 1)}
-            aria-valuenow={Math.min(
-              metrics.weeklyCompleted,
-              Math.max(metrics.weeklyTarget, 1),
-            )}
-            aria-valuetext={`${metrics.weeklyCompleted} of ${metrics.weeklyTarget} this week`}
-            className="h-2 w-full overflow-hidden rounded-full bg-muted"
-          >
-            <div
-              className="h-full rounded-full bg-primary transition-[width] duration-300"
-              style={{ width: `${metrics.weeklyPercent}%` }}
+        {/* Weekly Target & 7-Day Consistency Rings + Streak */}
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border/70 bg-background/50 px-3.5 py-3">
+          <div className="flex items-center gap-3">
+            <ProgressRing
+              size="md"
+              value={metrics.weeklyPercent}
+              valueText={`${metrics.weeklyCompleted}/${metrics.weeklyTarget}`}
+              tone={metrics.weeklyMet ? "success" : "primary"}
+              ariaLabel={`${habit.title} weekly progress`}
+              ariaValueText={`${metrics.weeklyCompleted} of ${metrics.weeklyTarget} this week`}
             />
+            <div className="space-y-1 text-xs">
+              <p className="font-medium text-foreground">
+                This week
+                {metrics.weeklyMet ? (
+                  <span className="ml-1.5 text-success">· Target met</span>
+                ) : null}
+              </p>
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-medium",
+                  metrics.currentStreak > 0
+                    ? "border-primary/30 bg-primary/10 text-foreground"
+                    : "border-border bg-card text-muted-foreground",
+                )}
+              >
+                <Flame className="h-3 w-3" aria-hidden="true" />
+                <span>{metrics.streakLabel}</span>
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 text-xs">
+            <ProgressRing
+              size="sm"
+              value={metrics.consistency7d.percent ?? 0}
+              valueText={
+                metrics.consistency7d.percent !== null
+                  ? `${metrics.consistency7d.percent}%`
+                  : "—"
+              }
+              tone={consistencyTone}
+              ariaLabel={`${habit.title} 7-day consistency`}
+              ariaValueText={
+                metrics.consistency7d.percent !== null
+                  ? `${metrics.consistency7d.percent}% over the last 7 days`
+                  : "Pending check-in data"
+              }
+            />
+            <div className="space-y-0.5">
+              <p className="font-medium text-foreground">7-day</p>
+              <p className="text-[11px] text-muted-foreground">
+                {metrics.consistency7d.percent !== null
+                  ? "Consistency"
+                  : "Pending"}
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -233,7 +259,7 @@ export function HabitCard({
               <Link
                 key={goal.id}
                 href={`/goals/${goal.id}`}
-                className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-0.5 text-xs text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="group inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-0.5 text-xs text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <span
                   className="h-2 w-2 shrink-0 rounded-full border border-border"
@@ -243,6 +269,10 @@ export function HabitCard({
                   aria-hidden="true"
                 />
                 <span className="truncate">{goal.title}</span>
+                <ChevronRight
+                  className="h-3 w-3 shrink-0 text-muted-foreground motion-safe:transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
+                  aria-hidden="true"
+                />
               </Link>
             ))}
           </div>

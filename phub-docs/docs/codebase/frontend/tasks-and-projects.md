@@ -1,8 +1,8 @@
 # Tasks & Projects UI (`/tasks`, `/projects`, `/projects/[id]`)
 
 - **Category:** `frontend`
-- **Last Updated:** 2026-12-06 — `M6.1` Project Detail & Tasks UX Overhaul: added `status: "open"` filter support, `isOpenTaskStatus()`, `splitTasksByCompletion()`, and `groupTasksByProject()` in `project-helpers.ts`; updated `/projects/[id]` with `Goals › [Goal] › [Project]` breadcrumb (or `Projects › [Project]` fallback), 2-row Quick-add bar with visible labels, and collapsed-by-default `Completed (N)` / `Archived (N)` disclosures; updated `/tasks` to default to `Open`, group project tasks into collapsible project accordions with sibling `Open project` links, separate `Standalone Tasks`, quiet down `TaskRow` into calm inline metadata + subtle clickable context chips, and match `tasks/loading.tsx` to the grouped layout.
-- **Verified Against:** `Task M6.1`
+- **Last Updated:** 2026-12-06 — `M6.3` rolled out `ProgressRing` (`md` on `ProjectCard`, `lg` in `ProjectDetailWorkspace` completion header), overdue `CalendarClock` markers, and `Open project →` directional arrow micro-interaction on `ProjectCard` (preserving all `M6.1` layout/accordion/quick-add improvements and leaving `DocumentSyncPanel` untouched).
+- **Verified Against:** `Task M6.3`
 
 ## Purpose
 
@@ -21,12 +21,12 @@ Owns the `/tasks`, `/projects`, and `/projects/[id]` Desktop workspaces backed b
 | `src/app/(app)/projects/page.tsx` | Server Component loading `user_settings`, `projects`, project-linked `tasks`, `goals`, and `life_areas` under RLS |
 | `src/app/(app)/projects/loading.tsx` | Skeleton loading state for `/projects` |
 | `src/components/projects/ProjectsWorkspace.tsx` | Client workspace with status, life area, and goal filters, project cards, and CRUD modals |
-| `src/components/projects/ProjectCard.tsx` | Project card linking to `/projects/[id]` (and linked goal badge to `/goals/[id]`) with status, life area, goal, target date, and accessible completion progress bar |
+| `src/components/projects/ProjectCard.tsx` | Project card linking to `/projects/[id]` (title + `Open project →` directional arrow; linked goal badge to `/goals/[id]`) with status, life area, goal, target date (with overdue `CalendarClock`), and accessible `md` completion `ProgressRing` |
 | `src/components/projects/ProjectModal.tsx` | Accessible Create/Edit Project dialog reusing `ModalDialog` with Zod validation and optional goal/life-area links (plus optional `defaultGoalId`/`defaultLifeAreaId` create-mode defaults) |
 | `src/components/projects/DeleteProjectDialog.tsx` | Confirmation dialog (*Delete Project*) explaining `tasks.project_id` set-null unlink and `project_documents` cascade delete |
 | `src/app/(app)/projects/[id]/page.tsx` | Dynamic Server Component validating `id` UUID, loading the project, its tasks, goals, projects, life areas, and `timezone`, or rendering a safe not-found state |
 | `src/app/(app)/projects/[id]/loading.tsx` | Skeleton loading state for `/projects/[id]` |
-| `src/components/projects/ProjectDetailWorkspace.tsx` | Client hub displaying `Goals › [Goal] › [Project]` breadcrumb (or `Projects › [Project]` fallback), project completion bar, linked goal badge (`/goals/[id]`), 2-row inline quick-add task bar with visible labels, open milestone-grouped task sections (+ `Ungrouped`), collapsed-by-default `Completed (N)` and `Archived (N)` disclosure sections, and `DocumentSyncPanel` |
+| `src/components/projects/ProjectDetailWorkspace.tsx` | Client hub displaying `Goals › [Goal] › [Project]` breadcrumb (or `Projects › [Project]` fallback), overdue `CalendarClock` badge, `lg` project completion `ProgressRing` header, linked goal badge (`/goals/[id]`), 2-row inline quick-add task bar with visible labels, open milestone-grouped task sections (+ `Ungrouped`), collapsed-by-default `Completed (N)` and `Archived (N)` disclosure sections, and `DocumentSyncPanel` |
 | `src/lib/validation/tasks.ts` | Zod `taskSchema`, `quickProjectTaskSchema`, `quickGoalTaskSchema`, & `taskGoalLinkSchema`, status/priority normalizers, `resolveTaskCompletedAt()`, `buildQuickToggleUpdate()`, and `mapTaskError()` |
 | `src/lib/validation/projects.ts` | Zod `projectSchema` & `projectGoalLinkSchema`, `isValidUuid()`, `optionalUuidSchema`, `normalizeProjectStatus()`, and `mapProjectError()` |
 | `src/lib/projects/project-helpers.ts` | Pure row normalizers, `isOpenTaskStatus()`, `sortTasks()`, `sortProjects()`, `filterTasks()` (incl. `status: "open"`), `splitTasksByCompletion()`, `groupTasksByProject()`, `computeProjectCompletionStats()`, `buildProjectCompletionMap()`, `groupTasksByMilestone()`, and `extractMilestoneLabels()` |
@@ -43,7 +43,7 @@ Owns the `/tasks`, `/projects`, and `/projects/[id]` Desktop workspaces backed b
 ## Dependencies (What This Module Uses)
 
 - **Internal modules:**
-  - [frontend/app-shell.md](app-shell.md) — Renders inside `AppShellLayout` and uses `cn()` and shared theme tokens.
+  - [frontend/app-shell.md](app-shell.md) — Renders inside `AppShellLayout` and uses `ProgressRing`, `cn()`, and shared theme tokens.
   - [frontend/goals-and-life-areas.md](goals-and-life-areas.md) — Reuses `ModalDialog`, `formatLocalDateDisplay()`, `normalizeGoalStatus()`, `normalizeHexColor()`, and `isLikelyNetworkFailure()` / `MappedCrudError`.
   - [frontend/document-sync-ui.md](document-sync-ui.md) — `ProjectDetailWorkspace` mounts `DocumentSyncPanel` in the right column of `/projects/[id]` and refreshes project tasks when a sync apply succeeds or partially applies.
   - [backend/auth-proxy.md](../backend/auth-proxy.md) — All three Server Component pages import `LOGIN_PATH` from `src/lib/auth/routes.ts`.

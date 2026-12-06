@@ -7,6 +7,7 @@ import {
   AlertCircle,
   Archive,
   Calendar,
+  CalendarClock,
   CheckCircle2,
   ChevronRight,
   CircleDot,
@@ -27,6 +28,7 @@ import { ProjectModal } from "@/components/projects/ProjectModal";
 import { DeleteTaskDialog } from "@/components/tasks/DeleteTaskDialog";
 import { TaskModal } from "@/components/tasks/TaskModal";
 import { TaskRow } from "@/components/tasks/TaskRow";
+import { ProgressRing } from "@/components/ui/ProgressRing";
 import { compareDates, isLocalDate, type LocalDate } from "@/lib/domain/dates";
 import type { ProjectStatus } from "@/lib/domain/goal-progress";
 import { formatLocalDateDisplay } from "@/lib/goals/progress-summary";
@@ -526,11 +528,15 @@ export function ProjectDetailWorkspace({
                   className={cn(
                     "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5",
                     isOverdue
-                      ? "border-destructive/35 bg-destructive/10 font-medium text-foreground"
+                      ? "border-destructive/35 bg-destructive/10 font-medium text-destructive"
                       : "border-border bg-card text-muted-foreground",
                   )}
                 >
-                  <Calendar className="h-3 w-3" aria-hidden="true" />
+                  {isOverdue ? (
+                    <CalendarClock className="h-3 w-3" aria-hidden="true" />
+                  ) : (
+                    <Calendar className="h-3 w-3" aria-hidden="true" />
+                  )}
                   <span>
                     Target {formatLocalDateDisplay(project.target_date)}
                     {isOverdue ? " · Overdue" : ""}
@@ -560,43 +566,35 @@ export function ProjectDetailWorkspace({
           </div>
         </header>
 
-        <div className="rounded-xl border border-border bg-card p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-            <div className="space-y-0.5">
-              <p className="font-medium text-foreground">Project completion</p>
-              <p className="text-xs text-muted-foreground">
-                {stats.totalCount > 0
-                  ? `${stats.doneCount} of ${stats.totalCount} active ${
-                      stats.totalCount === 1 ? "task" : "tasks"
-                    } completed`
-                  : project.status === "completed"
-                    ? "Project is marked completed (100%)."
-                    : "Add tasks below to start tracking progress."}
-                {stats.archivedCount > 0
-                  ? ` · ${stats.archivedCount} archived (excluded from progress)`
-                  : ""}
-              </p>
-            </div>
-            <span className="text-lg font-semibold tabular-nums text-foreground">
-              {stats.percent}%
-            </span>
-          </div>
-
-          <div
-            role="progressbar"
-            aria-label={`${project.title} overall completion`}
-            aria-valuenow={stats.percent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-secondary"
-          >
-            <div
-              className="h-full rounded-full bg-primary transition-[width] duration-300"
-              style={{
-                width: `${stats.percent}%`,
-                ...(accentColor ? { backgroundColor: accentColor } : {}),
-              }}
-            />
+        <div className="flex items-center gap-4 rounded-xl border border-border bg-card p-4">
+          <ProgressRing
+            size="lg"
+            value={stats.percent}
+            color={accentColor}
+            tone={stats.percent === 100 ? "success" : "primary"}
+            ariaLabel={`${project.title} overall completion`}
+            ariaValueText={
+              stats.totalCount > 0
+                ? `${stats.percent}% (${stats.doneCount} of ${stats.totalCount} active tasks completed)`
+                : `${stats.percent}%`
+            }
+          />
+          <div className="min-w-0 flex-1 space-y-1">
+            <p className="text-sm font-semibold text-foreground">
+              Project completion
+            </p>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {stats.totalCount > 0
+                ? `${stats.doneCount} of ${stats.totalCount} active ${
+                    stats.totalCount === 1 ? "task" : "tasks"
+                  } completed`
+                : project.status === "completed"
+                  ? "Project is marked completed (100%)."
+                  : "Add tasks below to start tracking progress."}
+              {stats.archivedCount > 0
+                ? ` · ${stats.archivedCount} archived (excluded from progress)`
+                : ""}
+            </p>
           </div>
         </div>
       </div>

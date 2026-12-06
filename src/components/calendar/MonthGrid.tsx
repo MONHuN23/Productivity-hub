@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, type KeyboardEvent } from "react";
-import { CalendarCheck, ChevronLeft, ChevronRight, Repeat } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import { ProgressRing } from "@/components/ui/ProgressRing";
 import {
   buildMonthMatrix,
   formatMonthLabel,
@@ -13,7 +14,10 @@ import {
 } from "@/lib/calendar/calendar-helpers";
 import {
   addDays,
+  compareDates,
   getOrderedWeekdays,
+  getWeekRange,
+  getWeekStart,
   type LocalDate,
   type WeekStartsOn,
 } from "@/lib/domain/dates";
@@ -32,11 +36,21 @@ interface MonthGridProps {
   readonly onGoToToday: () => void;
 }
 
-function describeDay(date: LocalDate, summary: DaySummary | undefined): string {
+function describeDay(
+  date: LocalDate,
+  today: LocalDate,
+  summary: DaySummary | undefined,
+): string {
   const parts: string[] = [formatLongLocalDate(date)];
+  if (date === today) {
+    parts.push("today");
+  }
   if (summary && summary.tasksDue > 0) {
+    const overdue = compareDates(date, today) < 0 && summary.tasksOpen > 0;
     parts.push(
-      `${summary.tasksDue} ${summary.tasksDue === 1 ? "task" : "tasks"} due, ${summary.tasksOpen} open`,
+      overdue
+        ? `${summary.tasksDue} ${summary.tasksDue === 1 ? "task" : "tasks"} due, ${summary.tasksOpen} overdue`
+        : `${summary.tasksDue} ${summary.tasksDue === 1 ? "task" : "tasks"} due, ${summary.tasksOpen} open`,
     );
   }
   if (summary && summary.habitsScheduled > 0) {
@@ -44,7 +58,9 @@ function describeDay(date: LocalDate, summary: DaySummary | undefined): string {
       `${summary.habitsDone} of ${summary.habitsScheduled} habits checked in`,
     );
   }
-  if (parts.length === 1) parts.push("nothing scheduled");
+  if (parts.length === 1 || (parts.length === 2 && date === today)) {
+    parts.push("nothing scheduled");
+  }
   return parts.join(", ");
 }
 
@@ -65,7 +81,10 @@ export function MonthGrid({
     () => buildMonthMatrix(monthKey, weekStartsOn),
     [monthKey, weekStartsOn],
   );
-  const weekdays = useMemo(() => getOrderedWeekdays(weekStartsOn), [weekStartsOn]);
+  const weekdays = useMemo(
+    () => getOrderedWeekdays(weekStartsOn),
+    [weekStartsOn],
+  );
   const monthLabel = formatMonthLabel(monthKey);
 
   // The roving tab stop is the selected day when visible, otherwise the first
@@ -90,7 +109,10 @@ export function MonthGrid({
     onSelectDate(next);
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, date: LocalDate) {
+  function handleKeyDown(
+    event: KeyboardEvent<HTMLButtonElement>,
+    date: LocalDate,
+  ) {
     switch (event.key) {
       case "ArrowLeft":
         event.preventDefault();
@@ -107,6 +129,14 @@ export function MonthGrid({
       case "ArrowDown":
         event.preventDefault();
         moveSelection(addDays(date, 7));
+        break;
+      case "Home":
+        event.preventDefault();
+        moveSelection(getWeekStart(date, weekStartsOn));
+        break;
+      case "End":
+        event.preventDefault();
+        moveSelection(getWeekRange(date, weekStartsOn).end);
         break;
       case "PageUp":
       case "PageDown": {
@@ -125,8 +155,8 @@ export function MonthGrid({
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
+    <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 px-5 py-3.5">
         <h2
           id="calendar-month-heading"
           aria-live="polite"
@@ -134,27 +164,32 @@ export function MonthGrid({
         >
           {monthLabel}
         </h2>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onGoToToday}
-            className="rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            Today
-          </button>
+
+        <div
+          role="group"
+          aria-label="Month navigation"
+          className="inline-flex items-center overflow-hidden rounded-lg border border-border/80 bg-background"
+        >
           <button
             type="button"
             onClick={() => onChangeMonth(shiftMonth(monthKey, -1))}
             aria-label="Previous month"
-            className="rounded-md border border-border bg-background p-1.5 text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex h-8 w-8 items-center justify-center text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
           <button
             type="button"
+            onClick={onGoToToday}
+            className="inline-flex h-8 items-center border-x border-border/70 px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          >
+            Today
+          </button>
+          <button
+            type="button"
             onClick={() => onChangeMonth(shiftMonth(monthKey, 1))}
             aria-label="Next month"
-            className="rounded-md border border-border bg-background p-1.5 text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex h-8 w-8 items-center justify-center text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -175,7 +210,7 @@ export function MonthGrid({
                 role="columnheader"
                 scope="col"
                 abbr={WEEKDAY_LABELS[weekday].full}
-                className="border-b border-border px-2 py-2 text-center text-xs font-medium text-muted-foreground"
+                className="border-b border-border/60 bg-muted/25 px-2 py-2.5 text-center text-[11px] font-medium uppercase tracking-wider text-muted-foreground"
               >
                 {WEEKDAY_LABELS[weekday].short}
               </th>
@@ -183,74 +218,190 @@ export function MonthGrid({
           </tr>
         </thead>
         <tbody>
-          {weeks.map((week) => (
-            <tr key={week[0]?.date} role="row">
-              {week.map((cell) => {
-                const summary = summaries.get(cell.date);
-                const isSelected = cell.date === selectedDate;
-                const isToday = cell.date === today;
-                return (
-                  <td
-                    key={cell.date}
-                    role="gridcell"
-                    aria-selected={isSelected}
-                    className="border-b border-r border-border p-0 last:border-r-0"
-                  >
-                    <button
-                      type="button"
-                      data-date={cell.date}
-                      tabIndex={cell.date === tabStopDate ? 0 : -1}
-                      aria-label={describeDay(cell.date, summary)}
-                      aria-pressed={isSelected}
-                      aria-current={isToday ? "date" : undefined}
-                      onClick={() => onSelectDate(cell.date)}
-                      onKeyDown={(event) => handleKeyDown(event, cell.date)}
+          {weeks.map((week, weekIndex) => {
+            const isLastWeek = weekIndex === weeks.length - 1;
+            return (
+              <tr key={week[0]?.date} role="row">
+                {week.map((cell) => {
+                  const summary = summaries.get(cell.date);
+                  const isSelected = cell.date === selectedDate;
+                  const isToday = cell.date === today;
+
+                  const hasHabits = Boolean(
+                    summary && summary.habitsScheduled > 0,
+                  );
+                  const habitPercent =
+                    summary && summary.habitsScheduled > 0
+                      ? Math.round(
+                          (summary.habitsDone / summary.habitsScheduled) * 100,
+                        )
+                      : 0;
+                  const allHabitsDone = Boolean(
+                    summary &&
+                      summary.habitsScheduled > 0 &&
+                      summary.habitsDone >= summary.habitsScheduled,
+                  );
+
+                  const hasTasks = Boolean(summary && summary.tasksDue > 0);
+                  const isPastDay = compareDates(cell.date, today) < 0;
+                  const hasOverdueTasks = Boolean(
+                    summary && summary.tasksOpen > 0 && isPastDay,
+                  );
+                  const hasOpenTasks = Boolean(
+                    summary && summary.tasksOpen > 0,
+                  );
+
+                  return (
+                    <td
+                      key={cell.date}
+                      role="gridcell"
+                      aria-selected={isSelected}
                       className={cn(
-                        "flex h-24 w-full flex-col items-start gap-1.5 p-2 text-left transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-                        isSelected && "bg-accent ring-2 ring-inset ring-primary",
-                        !cell.inMonth && "text-muted-foreground",
+                        "border-r border-border/50 p-0 align-top last:border-r-0",
+                        !isLastWeek && "border-b border-border/50",
                       )}
                     >
-                      <span
+                      <button
+                        type="button"
+                        data-date={cell.date}
+                        tabIndex={cell.date === tabStopDate ? 0 : -1}
+                        aria-label={describeDay(cell.date, today, summary)}
+                        aria-pressed={isSelected}
+                        aria-current={isToday ? "date" : undefined}
+                        onClick={() => onSelectDate(cell.date)}
+                        onKeyDown={(event) => handleKeyDown(event, cell.date)}
                         className={cn(
-                          "inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-xs font-medium",
-                          isToday
-                            ? "bg-primary text-primary-foreground"
-                            : cell.inMonth
-                              ? "text-foreground"
-                              : "text-muted-foreground",
+                          "flex h-28 w-full flex-col justify-between p-2.5 text-left transition-colors hover:bg-accent/45 focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                          isSelected &&
+                            "bg-accent/70 ring-1 ring-inset ring-primary/55",
+                          !cell.inMonth &&
+                            !isSelected &&
+                            "opacity-45 hover:opacity-75",
                         )}
                       >
-                        {Number(cell.date.slice(8, 10))}
-                      </span>
-                      <span className="flex flex-col items-start gap-0.5 text-[11px] leading-tight text-foreground">
-                        {summary && summary.tasksDue > 0 ? (
-                          <span className="inline-flex items-center gap-1 rounded bg-secondary px-1.5 py-0.5">
-                            <CalendarCheck className="h-3 w-3" aria-hidden="true" />
-                            {summary.tasksOpen > 0
-                              ? `${summary.tasksOpen} due`
-                              : `${summary.tasksDue} done`}
+                        <div className="flex w-full items-center justify-between gap-1">
+                          <span
+                            className={cn(
+                              "inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs tabular-nums",
+                              isToday
+                                ? "bg-primary font-semibold text-primary-foreground ring-2 ring-primary/20"
+                                : cell.inMonth
+                                  ? "font-medium text-foreground"
+                                  : "font-normal text-muted-foreground",
+                            )}
+                          >
+                            {Number(cell.date.slice(8, 10))}
                           </span>
+                        </div>
+
+                        {hasHabits || hasTasks ? (
+                          <div
+                            aria-hidden="true"
+                            className="flex w-full items-center justify-between gap-1.5"
+                          >
+                            {hasHabits && summary ? (
+                              <span
+                                title={`${summary.habitsDone} of ${summary.habitsScheduled} habits done`}
+                                className="inline-flex min-w-0 items-center"
+                              >
+                                <ProgressRing
+                                  size="xs"
+                                  value={habitPercent}
+                                  tone={allHabitsDone ? "success" : "primary"}
+                                  showValue
+                                  valueText={`${summary.habitsDone}/${summary.habitsScheduled}`}
+                                  ariaLabel={`${summary.habitsDone} of ${summary.habitsScheduled} habits done`}
+                                  valueClassName={cn(
+                                    "text-[11px]",
+                                    allHabitsDone
+                                      ? "font-medium text-success"
+                                      : "text-muted-foreground",
+                                  )}
+                                />
+                              </span>
+                            ) : (
+                              <span />
+                            )}
+
+                            {hasTasks && summary ? (
+                              <span
+                                title={
+                                  hasOverdueTasks
+                                    ? `${summary.tasksOpen} overdue ${summary.tasksOpen === 1 ? "task" : "tasks"}`
+                                    : hasOpenTasks
+                                      ? `${summary.tasksOpen} open ${summary.tasksOpen === 1 ? "task" : "tasks"}`
+                                      : `All ${summary.tasksDue} ${summary.tasksDue === 1 ? "task" : "tasks"} done`
+                                }
+                                className={cn(
+                                  "inline-flex shrink-0 items-center gap-1 text-[11px] tabular-nums",
+                                  hasOverdueTasks
+                                    ? "font-semibold text-destructive"
+                                    : hasOpenTasks
+                                      ? "font-medium text-foreground"
+                                      : "text-muted-foreground",
+                                )}
+                              >
+                                <span
+                                  className={cn(
+                                    "h-1.5 w-1.5 shrink-0 rounded-full",
+                                    hasOverdueTasks
+                                      ? "bg-destructive"
+                                      : hasOpenTasks
+                                        ? "bg-warning"
+                                        : "bg-success",
+                                  )}
+                                />
+                                <span>
+                                  {hasOpenTasks
+                                    ? summary.tasksOpen
+                                    : summary.tasksDue}
+                                </span>
+                              </span>
+                            ) : null}
+                          </div>
                         ) : null}
-                        {summary && summary.habitsScheduled > 0 ? (
-                          <span className="inline-flex items-center gap-1 rounded bg-secondary px-1.5 py-0.5">
-                            <Repeat className="h-3 w-3" aria-hidden="true" />
-                            {summary.habitsDone}/{summary.habitsScheduled}
-                          </span>
-                        ) : null}
-                      </span>
-                    </button>
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
+                      </button>
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
-      <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
-        Use arrow keys to move between days, Page Up / Page Down to change
-        month.
-      </p>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 bg-muted/15 px-5 py-2.5 text-[11px] text-muted-foreground">
+        <span>
+          Arrow keys move days · Home / End jump week · Page Up / Down change
+          month.
+        </span>
+        <div
+          className="flex items-center gap-3"
+          aria-label="Calendar cue legend"
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-full border-2 border-success"
+              aria-hidden="true"
+            />
+            <span>Habits</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              className="inline-block h-1.5 w-1.5 rounded-full bg-warning"
+              aria-hidden="true"
+            />
+            <span>Open tasks</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              className="inline-block h-1.5 w-1.5 rounded-full bg-destructive"
+              aria-hidden="true"
+            />
+            <span>Overdue</span>
+          </span>
+        </div>
+      </div>
     </div>
   );
 }

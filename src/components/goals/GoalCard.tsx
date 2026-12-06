@@ -6,6 +6,7 @@ import {
   Archive,
   ArrowRight,
   Calendar,
+  CalendarClock,
   CheckCircle2,
   CircleDot,
   Loader2,
@@ -14,6 +15,8 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
+
+import { ProgressRing } from "@/components/ui/ProgressRing";
 
 import { compareDates, type LocalDate } from "@/lib/domain/dates";
 import {
@@ -183,7 +186,11 @@ export function GoalCard({
                       : "border-border bg-background text-muted-foreground",
                   )}
                 >
-                  <Calendar className="h-3 w-3" aria-hidden="true" />
+                  {isOverdue ? (
+                    <CalendarClock className="h-3 w-3" aria-hidden="true" />
+                  ) : (
+                    <Calendar className="h-3 w-3" aria-hidden="true" />
+                  )}
                   <span>
                     {formatLocalDateDisplay(goal.target_date)}
                     {isOverdue ? " (Past target)" : ""}
@@ -213,42 +220,38 @@ export function GoalCard({
           </div>
         </div>
 
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="font-semibold tabular-nums text-foreground">
-              {effectivePercent}%
-            </span>
-            <span className="inline-flex items-center gap-1 text-muted-foreground">
-              {goal.progress_mode === "auto" ? (
-                <Sparkles className="h-3 w-3" aria-hidden="true" />
-              ) : (
-                <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
-              )}
-              <span>{goal.progress_mode === "auto" ? "Auto" : "Manual"}</span>
-            </span>
-          </div>
-
-          <div
-            role="progressbar"
-            aria-label={`Progress for ${goal.title}`}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={effectivePercent}
-            aria-valuetext={`${effectivePercent}% (${
+        <div className="flex items-center gap-3.5 pt-1">
+          <ProgressRing
+            size="md"
+            value={effectivePercent}
+            color={accentColor}
+            tone={effectivePercent === 100 ? "success" : "primary"}
+            ariaLabel={`Progress for ${goal.title}`}
+            ariaValueText={`${effectivePercent}% (${
               goal.progress_mode === "auto" ? "Automatic" : "Manual"
             })`}
-            className="h-2 w-full overflow-hidden rounded-full bg-muted"
-          >
-            <div
-              className="h-full rounded-full transition-[width] duration-200"
-              style={{
-                width: `${effectivePercent}%`,
-                backgroundColor: accentColor ?? "var(--primary)",
-              }}
-            />
-          </div>
+          />
 
-          <p className="text-xs text-muted-foreground">{breakdownText}</p>
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              {goal.progress_mode === "auto" ? (
+                <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+              ) : (
+                <SlidersHorizontal
+                  className="h-3 w-3 shrink-0"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="font-medium text-foreground">
+                {goal.progress_mode === "auto"
+                  ? "Automatic progress"
+                  : "Manual override"}
+              </span>
+            </div>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {breakdownText}
+            </p>
+          </div>
         </div>
       </div>
 
@@ -311,10 +314,13 @@ export function GoalCard({
 
             <Link
               href={`/goals/${goal.id}`}
-              className="inline-flex shrink-0 items-center gap-1 rounded-sm text-xs font-medium text-foreground transition-colors hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="group inline-flex shrink-0 items-center gap-1 rounded-sm text-xs font-medium text-foreground transition-colors hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <span>Open hub</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowRight
+                className="h-3.5 w-3.5 motion-safe:transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </Link>
           </div>
         </div>

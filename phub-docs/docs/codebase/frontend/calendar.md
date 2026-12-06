@@ -1,22 +1,22 @@
 # Calendar UI (`/calendar`)
 
 - **Category:** `frontend`
-- **Last Updated:** 2026-12-01 — Implemented the desktop month grid, selected-day panel, pure calendar helpers and all 4 UI states on `/calendar` in `M5.1`.
-- **Verified Against:** `Task M5.1`
+- **Last Updated:** 2026-12-06 — `M6.3` Calendar Redesign: upgraded `MonthGrid` to hairline grid borders, `opacity-45` out-of-month cells, unified segmented Previous/Today/Next stepper, max 2 compact cell cues (`xs` habit `ProgressRing` + task dot/count), and `Home`/`End` week-jump navigation; upgraded `SelectedDayPanel` with a day summary header (`sm` `ProgressRing`), calmer toggle rows, overdue `CalendarClock` markers, clickable Project (`/projects/[id]`) & Goal (`/goals/[id]`) micro-chips, `sm` `ProgressRing` weekly target rows, and a live `Open Habits →` link; updated `calendar/loading.tsx` skeleton to match.
+- **Verified Against:** `Task M6.3`
 
 ## Purpose
 
-Owns the `/calendar` Desktop workspace: a month grid (honouring `user_settings.week_starts_on`) with per-day badges for due tasks and `fixed_days` habit check-ins, plus a right-hand panel for the selected day (tasks due, clickable `fixed_days` habits, weekly-target progress bars, quick-add task). All calendar days are `YYYY-MM-DD` strings handled by `src/lib/domain/dates.ts`; no `date-fns` is needed.
+Owns the `/calendar` Desktop workspace: a hairline month grid (honouring `user_settings.week_starts_on`) with at most 2 compact per-day cues (an `xs` habit `ProgressRing` and a task dot/count), plus a right-hand Selected Day panel featuring a day summary header (`sm` `ProgressRing`), due tasks with clickable Project/Goal micro-chips, clickable `fixed_days` habits, weekly-target progress rings with a live `Open Habits →` link, and inline task quick-add. All calendar days are `YYYY-MM-DD` strings handled by `src/lib/domain/dates.ts`; no `date-fns` is needed.
 
 ## Actual File Locations
 
 | Path | Role |
 | :--- | :--- |
 | `src/app/(app)/calendar/page.tsx` | Server Component: `getUser()`, then RLS reads of `user_settings`, due-dated `tasks`, `habits`, `habit_logs`, `goals`, `projects`; computes `today` with `getTodayLocal(timezone)` |
-| `src/app/(app)/calendar/loading.tsx` | Skeleton loading state |
-| `src/components/calendar/CalendarWorkspace.tsx` | Client orchestrator: month/selection state, banners (offline, error, success), task toggle, quick-add insert, habit check-in toggle, `TaskModal` host |
-| `src/components/calendar/MonthGrid.tsx` | Accessible `role="grid"` month table with prev/next/Today controls, roving tab stop and arrow / Page Up / Page Down navigation |
-| `src/components/calendar/SelectedDayPanel.tsx` | Selected-day tasks, habit checkboxes, weekly-target progress bars, quick-add form |
+| `src/app/(app)/calendar/loading.tsx` | Skeleton loading state matching the hairline month grid, segmented stepper, and day summary panel |
+| `src/components/calendar/CalendarWorkspace.tsx` | Client orchestrator: month/selection state, goal/project lookup maps, banners (offline, error, success), task toggle, quick-add insert, habit check-in toggle, `TaskModal` host |
+| `src/components/calendar/MonthGrid.tsx` | Accessible `role="grid"` hairline month table with unified segmented prev/Today/next stepper, `opacity-45` out-of-month cells, max 2 compact cell cues (`xs` habit `ProgressRing` + task dot/count), roving tab stop, and Arrow / Home / End / Page Up / Page Down navigation |
+| `src/components/calendar/SelectedDayPanel.tsx` | Selected-day summary header (`sm` `ProgressRing`), due tasks with overdue `CalendarClock` and clickable Project/Goal micro-chips, habit checkboxes, weekly-target `ProgressRing` rows with live `Open Habits →` link, and quick-add form |
 | `src/lib/calendar/calendar-helpers.ts` | Pure helpers: month keys, `buildMonthMatrix`, `groupTasksByDueDate`, `getFixedDayHabitsForDate`, `getWeeklyTargetProgress`, `buildDaySummaries`, `getHabitStartDate`, label formatters |
 
 ## Entry Points
@@ -28,7 +28,7 @@ Owns the `/calendar` Desktop workspace: a month grid (honouring `user_settings.w
 ## Dependencies (What This Module Uses)
 
 - **Internal modules:**
-  - [frontend/app-shell.md](app-shell.md) — Renders inside `AppShellLayout`; uses `cn()` and theme tokens.
+  - [frontend/app-shell.md](app-shell.md) — Renders inside `AppShellLayout`; uses `ProgressRing`, `cn()`, and theme tokens (`--success`, `--warning`, `--ring-track`).
   - [frontend/habits.md](habits.md) — Reuses `HabitRecord`/`HabitLogRecord`, `normalizeHabitRecord`, `formatHabitSchedule`, `formatLongLocalDate`, `habitLogToggleSchema`, `isDuplicateKeyError`, `mapHabitError`.
   - [frontend/tasks-and-projects.md](tasks-and-projects.md) — Reuses `TaskModal` (new optional `defaultDueDate` prop), `taskSchema`, `buildQuickToggleUpdate`, `mapTaskError`, and the task/goal/project normalizers and `sortTasks`.
   - [backend/auth-proxy.md](../backend/auth-proxy.md) — `LOGIN_PATH`.

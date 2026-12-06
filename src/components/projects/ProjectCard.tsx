@@ -5,12 +5,15 @@ import {
   Archive,
   ArrowRight,
   Calendar,
+  CalendarClock,
   CheckCircle2,
   CircleDot,
   Pencil,
   Target,
   Trash2,
 } from "lucide-react";
+
+import { ProgressRing } from "@/components/ui/ProgressRing";
 
 import { compareDates, isLocalDate, type LocalDate } from "@/lib/domain/dates";
 import type { ProjectStatus } from "@/lib/domain/goal-progress";
@@ -140,11 +143,15 @@ export function ProjectCard({
                   className={cn(
                     "inline-flex items-center gap-1 rounded-full border px-2 py-0.5",
                     isOverdue
-                      ? "border-destructive/35 bg-destructive/10 font-medium text-foreground"
+                      ? "border-destructive/35 bg-destructive/10 font-medium text-destructive"
                       : "border-border bg-background text-muted-foreground",
                   )}
                 >
-                  <Calendar className="h-3 w-3" aria-hidden="true" />
+                  {isOverdue ? (
+                    <CalendarClock className="h-3 w-3" aria-hidden="true" />
+                  ) : (
+                    <Calendar className="h-3 w-3" aria-hidden="true" />
+                  )}
                   <span>
                     Target {formatLocalDateDisplay(project.target_date)}
                     {isOverdue ? " · Overdue" : ""}
@@ -174,9 +181,21 @@ export function ProjectCard({
           </div>
         </div>
 
-        <div className="space-y-1.5 pt-1">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-muted-foreground">
+        <div className="flex items-center gap-3.5 pt-1">
+          <ProgressRing
+            size="md"
+            value={stats.percent}
+            color={accentColor}
+            tone={stats.percent === 100 ? "success" : "primary"}
+            ariaLabel={`${project.title} completion`}
+            ariaValueText={
+              stats.totalCount > 0
+                ? `${stats.percent}% (${stats.doneCount} of ${stats.totalCount} active tasks done)`
+                : `${stats.percent}%`
+            }
+          />
+          <div className="min-w-0 flex-1 space-y-0.5 text-xs">
+            <p className="font-medium text-foreground">
               {stats.totalCount > 0
                 ? `${stats.doneCount} / ${stats.totalCount} ${
                     stats.totalCount === 1 ? "task" : "tasks"
@@ -184,27 +203,12 @@ export function ProjectCard({
                 : project.status === "completed"
                   ? "Marked completed"
                   : "No active tasks yet"}
-            </span>
-            <span className="font-semibold tabular-nums text-foreground">
-              {stats.percent}%
-            </span>
-          </div>
-
-          <div
-            role="progressbar"
-            aria-label={`${project.title} completion`}
-            aria-valuenow={stats.percent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            className="h-2 w-full overflow-hidden rounded-full bg-secondary"
-          >
-            <div
-              className="h-full rounded-full bg-primary transition-[width] duration-300"
-              style={{
-                width: `${stats.percent}%`,
-                ...(accentColor ? { backgroundColor: accentColor } : {}),
-              }}
-            />
+            </p>
+            <p className="text-muted-foreground">
+              {stats.archivedCount > 0
+                ? `${stats.archivedCount} archived excluded from progress`
+                : "Automatic completion from active tasks"}
+            </p>
           </div>
         </div>
       </div>
@@ -217,10 +221,13 @@ export function ProjectCard({
         </span>
         <Link
           href={`/projects/${project.id}`}
-          className="inline-flex items-center gap-1 font-medium text-foreground transition-colors hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="group inline-flex items-center gap-1 font-medium text-foreground transition-colors hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          <span>Open hub</span>
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Open project</span>
+          <ArrowRight
+            className="h-3.5 w-3.5 motion-safe:transition-transform group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
         </Link>
       </div>
     </article>

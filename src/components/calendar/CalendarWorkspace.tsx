@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
+  ArrowRight,
   CalendarDays,
   CheckCircle2,
   RefreshCw,
@@ -187,6 +188,15 @@ export function CalendarWorkspace({
         weekStartsOn,
       }),
     [initialHabits, habitLogs, selectedDate, weekStartsOn],
+  );
+
+  const goalsById = useMemo(
+    () => new Map(goals.map((goal) => [goal.id, goal])),
+    [goals],
+  );
+  const projectsById = useMemo(
+    () => new Map(projects.map((project) => [project.id, project])),
+    [projects],
   );
 
   const hasAnyContent =
@@ -618,21 +628,29 @@ export function CalendarWorkspace({
               <div className="flex gap-2">
                 <Link
                   href="/tasks"
-                  className="rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="group inline-flex items-center gap-1 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
-                  Go to Tasks
+                  <span>Go to Tasks</span>
+                  <ArrowRight
+                    className="h-3 w-3 motion-safe:transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </Link>
                 <Link
                   href="/habits"
-                  className="rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="group inline-flex items-center gap-1 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
-                  Go to Habits
+                  <span>Go to Habits</span>
+                  <ArrowRight
+                    className="h-3 w-3 motion-safe:transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </Link>
               </div>
             </div>
           ) : null}
 
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_23.5rem]">
             <MonthGrid
               monthKey={monthKey}
               weekStartsOn={weekStartsOn}
@@ -650,6 +668,8 @@ export function CalendarWorkspace({
               tasks={selectedTasks}
               dayHabits={selectedHabits}
               weeklyProgress={weeklyProgress}
+              goalsById={goalsById}
+              projectsById={projectsById}
               togglingTaskIds={togglingTaskIds}
               togglingHabitIds={togglingHabitIds}
               isOffline={isOffline}

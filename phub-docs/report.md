@@ -1,6 +1,6 @@
 # ProductivityHub — Findings & Device Verification Report
 
-- **Last Updated:** 2026-12-06 — Added `M6.1` device-check row (`IMPLEMENTED_UNVERIFIED` on `gemini/m6.1-projects-tasks-ux`).
+- **Last Updated:** 2026-12-06 — Added `M6.3` device-check row (`IMPLEMENTED_UNVERIFIED` on `gemini/m6.3-calendar-progress-rings`).
 
 ---
 
@@ -48,3 +48,4 @@
 | `M5.4` | End-to-end smoke test on deployed Vercel Hobby URL in Desktop browser ([checklist](docs/verification/m5.4-vercel-deploy-and-smoke-checklist.md) §5). | `PENDING` (Claude part done 2026-12-02: `npm run verify` 40 files / 682 passed, `npm run build` OK, `npm run audit:bundle` PASS; not deployed yet: waiting for your push OK and Vercel/Supabase dashboard steps) | — |
 | `M5.5` | `/goals/[id]`: open from *Open hub* and goal chips; link / move / unlink a project, task and habit; quick-add a task; toggle a check-in; progress updates; unlinked items still exist; random id → *Goal not found*. | `IMPLEMENTED_UNVERIFIED` (40 files / 675 passed, 0 failed; 20 new tests; `npm run build` OK; Claude integration review History §9: no High/Critical, 1 Should fixed (unlink guarded by current goal); no Desktop browser check yet) | — |
 | `M6.1` | `/projects/[id]` (with mostly-done tasks) & `/tasks`: confirm `max-w-6xl` workspace, `Goals › [Goal] › [Project]` breadcrumb, 2-row Quick-add (non-truncated date field), open tasks leading with collapsed *Completed (N)* / *Archived (N)* sections, `/tasks` defaulting to `Open`, collapsible project accordions with sibling *Open project* links, separated *Standalone Tasks*, and calmer `TaskRow` metadata. | `IMPLEMENTED_UNVERIFIED` (40 files / 690 passed, 0 failed, +8 new `project-helpers` tests; `npm run build` OK on `gemini/m6.1-projects-tasks-ux`; `AGENTS.md` §5 accessibility/security/UX copy checklists completed; no Desktop browser check yet) | — |
+| `M6.3` | `/calendar`, `/`, `/goals`, `/goals/[id]`, `/projects`, `/projects/[id]`, and `/habits` (light & dark themes): confirm hairline calendar grid, `opacity-45` out-of-month cells, unified segmented stepper, max 2 cell cues (`xs` habit ring + task dot/count), day summary header, Project/Goal micro-chips, live *Open Habits →* link, keyboard grid nav, and `ProgressRing` + overdue `CalendarClock` + directional arrow rollout across overview cards. | `IMPLEMENTED_UNVERIFIED` (41 files / 698 passed, 0 failed, +8 new `ProgressRing` tests; `npm run build` OK on `gemini/m6.3-calendar-progress-rings`; `AGENTS.md` §5 accessibility/security/UX copy checklists completed; no Desktop browser check yet) | — |

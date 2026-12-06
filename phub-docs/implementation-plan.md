@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-12-06 — Added Milestone M6 (`M6.1`–`M6.4`: UX polish, multi-doc AI + project context, calendar & circular progress visuals, natural flow polish), applied M5.4 review decisions (habit roll-up → `DEFERRED`, recurring-vs-habits rule folded into `DEFERRED`), and started `M6.1` on `gemini/m6.1-projects-tasks-ux`.
+- **Last Updated:** 2026-12-06 — Completed implementation of `M6.3` Calendar Redesign & Circular Progress Visuals on `gemini/m6.3-calendar-progress-rings` (`IMPLEMENTED_UNVERIFIED`, 41 files / 698 tests).
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -452,13 +452,13 @@ flowchart TD
 
 #### Task M6.3: Calendar Redesign (`/calendar`) & Circular Progress Visuals
 - **Priority:** P2 · **Difficulty:** 3 / 5 · **Risk:** Low (UI/CSS redesign + lightweight reusable SVG ring component on existing M1.1/M5.1 data) · **Owner:** Gemini · **Dependencies:** M5.1, M5.2, M6.1
-- **Status:** `PLANNED`
+- **Status:** `IMPLEMENTED_UNVERIFIED` — Gemini (`gemini/m6.3-calendar-progress-rings`): `npm run verify` 41 files / 698 passed (0 failed, +8 new `ProgressRing` unit tests in `tests/components/ui/progress-ring.test.tsx`); `npm run build` OK (Turbopack, 16 routes); `AGENTS.md` §5 checklists completed; awaiting Desktop browser verification.
 - **Skills:** `design:accessibility-review`
 - **Steps:**
-  - [ ] Add light/dark semantic tokens `--success`, `--warning`, `--ring-track` in `src/app/globals.css`, and build a reusable lightweight SVG **`ProgressRing`** (`xs`/`sm`/`md`/`lg`) component with accessible `role="progressbar"` + visible percentage/fraction text and unit tests.
-  - [ ] Re-imagine `/calendar` (`CalendarWorkspace`, `MonthGrid`, `SelectedDayPanel`, `calendar/loading.tsx`): calmer hairline grid, `opacity-45` out-of-month cells, unified segmented prev/next stepper, max 2 compact cell cues (`xs` habit ring + task dot/count), day summary header, cleaner toggle rows, clickable Project/Goal micro-chips on due tasks, and live `Open Habits →` link on weekly targets while preserving all keyboard/ARIA grid navigation.
-  - [ ] Roll out `ProgressRing`, overdue `CalendarClock` icon, and consistent directional arrows (`ArrowRight`/`ChevronRight` micro-interactions) across `ProgressOverview`, `GoalCard`, `GoalDetailWorkspace`, `ProjectCard`, `ProjectDetailWorkspace`, and `HabitCard`.
-  - [ ] Update `phub-docs/docs/codebase/frontend/*`, `testing/vitest-pipeline.md`, `INDEX.md`, `implementation-plan.md`, and `report.md`; run `npm run verify` + `npm run build`.
+  - [x] Add light/dark semantic tokens `--success`, `--warning`, `--ring-track` in `src/app/globals.css`, and build a reusable lightweight SVG **`ProgressRing`** (`xs`/`sm`/`md`/`lg`) component with accessible `role="progressbar"` + visible percentage/fraction text and unit tests.
+  - [x] Re-imagine `/calendar` (`CalendarWorkspace`, `MonthGrid`, `SelectedDayPanel`, `calendar/loading.tsx`): calmer hairline grid, `opacity-45` out-of-month cells, unified segmented prev/next stepper, max 2 compact cell cues (`xs` habit ring + task dot/count), day summary header, cleaner toggle rows, clickable Project/Goal micro-chips on due tasks, and live `Open Habits →` link on weekly targets while preserving all keyboard/ARIA grid navigation.
+  - [x] Roll out `ProgressRing`, overdue `CalendarClock` icon, and consistent directional arrows (`ArrowRight`/`ChevronRight` micro-interactions) across `ProgressOverview`, `GoalCard`, `GoalDetailWorkspace`, `ProjectCard`, `ProjectDetailWorkspace`, and `HabitCard`.
+  - [x] Update `phub-docs/docs/codebase/frontend/*`, `testing/vitest-pipeline.md`, `INDEX.md`, `implementation-plan.md`, and `report.md`; run `npm run verify` + `npm run build`.
 - **Device check (user):** Inspect `/calendar`, `/`, `/goals`, `/goals/[id]`, `/projects`, `/projects/[id]`, and `/habits` in Desktop browser (light & dark themes) and confirm the visual refresh feels cleaner, calmer, and easier to scan.
 - **Acceptance Criteria:** Calendar and progress visuals look cohesive and scannable in both themes while preserving keyboard navigation and local-date accuracy.
 

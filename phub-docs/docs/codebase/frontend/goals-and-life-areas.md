@@ -1,8 +1,8 @@
 # Life Areas & Goals UI (`/goals`, `/goals/[id]`)
 
 - **Category:** `frontend`
-- **Last Updated:** 2026-12-01 — Added the Goal Detail Hub (`/goals/[id]`) with `GoalDetailWorkspace`, `goal-detail-helpers.ts`, Option C dual-meter progress card, and goal-side linking/unlinking for projects, standalone tasks, and habits in `M5.5`; updated `GoalCard` to link directly to `/goals/[id]`.
-- **Verified Against:** `Task M5.5`
+- **Last Updated:** 2026-12-06 — `M6.3` rolled out `ProgressRing`, overdue `CalendarClock` markers, and directional arrow micro-interactions across `GoalCard.tsx` and `GoalDetailWorkspace.tsx` (dual-meter cards, linked project cards, and linked habit cards).
+- **Verified Against:** `Task M6.3`
 
 ## Purpose
 
@@ -17,8 +17,8 @@ Owns the `/goals` and `/goals/[id]` Desktop workspaces for organizing long-term 
 | `src/app/(app)/goals/[id]/page.tsx` | Dynamic Server Component validating `isValidUuid(id)`, running 9 parallel RLS queries (`user_settings`, target `goal`, `life_areas`, `goals`, `projects`, `tasks`, `habits`, all user `habit_goals`, and `habit_logs` ordered `completed_date DESC`), and rendering `<GoalDetailWorkspace />` or `<GoalNotFoundView />` |
 | `src/app/(app)/goals/[id]/loading.tsx` | Skeleton loading state for `/goals/[id]` |
 | `src/components/goals/GoalsWorkspace.tsx` | Client Component orchestrating grouped Life Areas, status filters, starter areas button, reordering, quick progress updates, and modals |
-| `src/components/goals/GoalDetailWorkspace.tsx` | Client Goal Detail Hub rendering Option C dual-meter progress card (deliverables vs. 7-day habit consistency), inline `Auto`/`Manual` controls, quick-add standalone task bar, linked Projects / Standalone Tasks / Habits sections with link pickers (including move-from-other-goal warning), explicit Unlink actions, and CRUD modals |
-| `src/components/goals/GoalCard.tsx` | Goal card linking to `/goals/[id]` (title + "Open hub"), displaying status badge, target date, accessible progress bar (`role="progressbar"`), breakdown summary, inline `Auto`/`Manual` toggle, and manual slider |
+| `src/components/goals/GoalDetailWorkspace.tsx` | Client Goal Detail Hub rendering Option C dual-meter `ProgressRing` cards (deliverables vs. 7-day habit consistency), overdue `CalendarClock` markers, inline `Auto`/`Manual` controls, quick-add standalone task bar, linked Projects (`ProgressRing` + `Open project →`) / Standalone Tasks / Habits (`ProgressRing` weekly & 7-day rings) sections with link pickers (including move-from-other-goal warning), explicit Unlink actions, and CRUD modals |
+| `src/components/goals/GoalCard.tsx` | Goal card linking to `/goals/[id]` (title + "Open hub" directional arrow), displaying status badge, target date (with overdue `CalendarClock`), accessible `md` `ProgressRing` (`role="progressbar"`), breakdown summary, inline `Auto`/`Manual` toggle, and manual slider |
 | `src/components/goals/GoalModal.tsx` | Accessible Create/Edit Goal dialog with Zod validation and `auto` vs. `manual` progress controls |
 | `src/components/goals/DeleteGoalDialog.tsx` | Confirmation dialog explaining safe unlink (`set null`) and `habit_goals` link cleanup before deleting a goal |
 | `src/components/life-areas/LifeAreaModal.tsx` | Accessible Create/Edit Life Area dialog with preset swatches, hex color picker, and `sort_order` input |
@@ -43,7 +43,7 @@ Owns the `/goals` and `/goals/[id]` Desktop workspaces for organizing long-term 
 ## Dependencies (What This Module Uses)
 
 - **Internal modules:**
-  - [frontend/app-shell.md](app-shell.md) — Renders inside `AppShellLayout`, uses theme tokens and `cn()` from `src/lib/utils.ts`.
+  - [frontend/app-shell.md](app-shell.md) — Renders inside `AppShellLayout`, uses `ProgressRing`, theme tokens, and `cn()` from `src/lib/utils.ts`.
   - [frontend/tasks-and-projects.md](tasks-and-projects.md) — `/goals/[id]` reuses `ProjectModal`, `DeleteProjectDialog`, `TaskModal`, `TaskRow`, `DeleteTaskDialog`, `isValidUuid`, `projectGoalLinkSchema`, `taskGoalLinkSchema`, `quickGoalTaskSchema`, `buildQuickToggleUpdate`, `mapProjectError`, `mapTaskError`, and `src/lib/projects/project-helpers.ts`.
   - [frontend/habits.md](habits.md) — `/goals/[id]` reuses `HabitModal`, `DeleteHabitDialog`, `habitGoalLinkSchema`, `habitLogToggleSchema`, `isDuplicateKeyError`, `mapHabitError`, `computeHabitMetrics`, and `normalizeHabitRecord`.
   - [backend/auth-proxy.md](../backend/auth-proxy.md) — `GoalsPage` and `GoalDetailPage` import `LOGIN_PATH` from `src/lib/auth/routes.ts`.
@@ -56,6 +56,7 @@ Owns the `/goals` and `/goals/[id]` Desktop workspaces for organizing long-term 
 
 ## Dependent Modules (What Uses This Module)
 
+- [frontend/app-shell.md](app-shell.md) — `ProgressRing` (`src/components/ui/ProgressRing.tsx`) uses `normalizeHexColor()` from `src/lib/validation/life-areas.ts`.
 - [frontend/habits.md](habits.md) — `HabitModal` and `DeleteHabitDialog` reuse `ModalDialog`; `/habits` uses `normalizeGoalStatus` (`src/lib/validation/goals.ts`) and `isLikelyNetworkFailure` / `MappedCrudError` (`src/lib/validation/life-areas.ts`), and `HabitCard` links linked-goal pills to `/goals/[id]`.
 - [frontend/tasks-and-projects.md](tasks-and-projects.md) — `TaskModal`, `DeleteTaskDialog`, `ProjectModal`, and `DeleteProjectDialog` reuse `ModalDialog`; `/tasks`, `/projects`, and `/projects/[id]` reuse `formatLocalDateDisplay`, `normalizeGoalStatus`, `normalizeHexColor`, and `isLikelyNetworkFailure` / `MappedCrudError`, and link goal badges to `/goals/[id]`.
 - [frontend/document-sync-ui.md](document-sync-ui.md) — `SyncReviewModal` reuses `ModalDialog` and `formatLocalDateDisplay`.

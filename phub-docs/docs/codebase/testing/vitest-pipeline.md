@@ -1,8 +1,8 @@
 # Vitest, Lint & Verify Pipeline
 
 - **Category:** `testing`
-- **Last Updated:** 2026-12-06 — `M6.1` added 8 unit tests in `tests/lib/projects/project-helpers.test.ts` (16 total) covering `status: "open"`, `splitTasksByCompletion()`, and `groupTasksByProject()`, and ignored `.agents/**` in `eslint.config.mjs`; `npm run verify`: 40 files / 690 tests.
-- **Verified Against:** `Task M6.1`
+- **Last Updated:** 2026-12-06 — `M6.3` added `tests/components/ui/progress-ring.test.tsx` (8 tests covering `ProgressRing` dimensions, clamping, geometry, hex validation, `role="progressbar"` ARIA attributes, visible labels, and `motion-safe:` classes via `renderToStaticMarkup`); `npm run verify`: 41 files / 698 tests.
+- **Verified Against:** `Task M6.3`
 
 ## Purpose
 
@@ -14,6 +14,7 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 | :--- | :--- |
 | `vitest.config.mts` | ESM Vitest configuration (`node` environment, `tests/**/*.test.ts(x)`, `@` path alias to `src/`) |
 | `tests/smoke.test.ts` | Initial bootstrap smoke test verifying Vitest runner wiring and `@/lib/utils` |
+| `tests/components/ui/progress-ring.test.tsx` | M6.3 `ProgressRing` unit suite (8 tests): `xs`/`sm`/`md`/`lg` SVG dimensions (`20`/`36`/`48`/`64`), clamping (`<0`, `>100`, `NaN`, non-finite), stroke geometry, semantic tone + hex color validation, `role="progressbar"` ARIA markup, visible percentage/fraction labels, and `motion-safe:` transition classes via `renderToStaticMarkup` |
 | `tests/spikes/remark-crlf.test.ts` | M0.2 spike: remark-gfm checkbox offsets on LF vs CRLF (4 tests) |
 | `tests/lib/env.test.ts` | Public env validation, the `getPublicEnv` read of `process.env`, no values in errors |
 | `tests/lib/server-env.test.ts` | Server env rules (provider/key pairing, blanks) and the browser `window` guard |
@@ -61,7 +62,7 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 ## Dependencies (What This Module Uses)
 
 - **Internal modules:**
-  - [frontend/app-shell.md](../frontend/app-shell.md) — `tests/smoke.test.ts` imports `cn` from `src/lib/utils.ts`; boundary test checks `Sidebar.tsx`.
+  - [frontend/app-shell.md](../frontend/app-shell.md) — `tests/smoke.test.ts` imports `cn` from `src/lib/utils.ts`; `tests/components/ui/progress-ring.test.tsx` tests `src/components/ui/ProgressRing.tsx`; boundary test checks `Sidebar.tsx` and all client components importing `ProgressRing.tsx`.
   - [frontend/auth-and-settings.md](../frontend/auth-and-settings.md) — validation suites import `src/lib/validation/{auth,settings}.ts`; boundary test checks `LoginForm.tsx`, `SignupForm.tsx`, and `SettingsForm.tsx`.
   - [frontend/goals-and-life-areas.md](../frontend/goals-and-life-areas.md) — validation and progress suites import `src/lib/validation/{life-areas,goals}.ts` and `src/lib/goals/progress-summary.ts`; boundary test checks all 7 `"use client"` components (`GoalsWorkspace`, `GoalCard`, `GoalModal`, `DeleteGoalDialog`, `LifeAreaModal`, `DeleteLifeAreaDialog`, `ModalDialog`).
   - [frontend/habits.md](../frontend/habits.md) — validation, sync-helper, and metrics suites import `src/lib/validation/habits.ts` and `src/lib/habits/{sync-helpers,habit-metrics}.ts`; boundary test checks all 4 `"use client"` components (`HabitsWorkspace`, `HabitCard`, `HabitModal`, `DeleteHabitDialog`).
