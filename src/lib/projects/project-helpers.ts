@@ -80,8 +80,10 @@ export interface MilestoneTaskGroup {
   readonly percent: number;
 }
 
+export type TaskStatusFilter = "open" | "all" | TaskStatus;
+
 export interface TaskFilterState {
-  readonly status: "all" | TaskStatus;
+  readonly status: TaskStatusFilter;
   readonly priority: "all" | TaskPriority;
   /** `"all"`, `"none"` (no direct goal link), or a specific goal UUID. */
   readonly goalId: string;
@@ -89,8 +91,41 @@ export interface TaskFilterState {
   readonly projectId: string;
 }
 
+export interface SplitTasksByCompletion {
+  readonly open: readonly TaskRecord[];
+  readonly completed: readonly TaskRecord[];
+  readonly archived: readonly TaskRecord[];
+}
+
+export interface ProjectTaskGroup {
+  readonly projectId: string;
+  readonly project: ProjectOption | null;
+  readonly projectTitle: string;
+  readonly tasks: readonly TaskRecord[];
+  /** Count of open (`todo` or `in_progress`) tasks for this project. */
+  readonly openCount: number;
+  /** Count of completed (`done`) tasks for this project. */
+  readonly doneCount: number;
+  /** Count of non-archived (`todo`, `in_progress`, `done`) tasks for this project. */
+  readonly totalCount: number;
+  /** Count of archived tasks for this project. */
+  readonly archivedCount: number;
+  /** 0–100 completion percentage computed via `getProjectCompletion`. */
+  readonly percent: number;
+}
+
+export interface GroupedTasksByProject {
+  readonly projectGroups: readonly ProjectTaskGroup[];
+  readonly standaloneTasks: readonly TaskRecord[];
+}
+
 export const UNGROUPED_MILESTONE_KEY = "__ungrouped__";
 export const UNGROUPED_MILESTONE_LABEL = "Ungrouped";
+export const UNKNOWN_PROJECT_LABEL = "Unknown project";
+
+export function isOpenTaskStatus(status: TaskStatus): boolean {
+  return status === "todo" || status === "in_progress";
+}
 
 const TASK_STATUS_RANK: Record<TaskStatus, number> = {
   in_progress: 0,
@@ -239,14 +274,17 @@ export function sortProjects(
 }
 
 /**
- * Filters a task list by status, priority, direct goal link, and project link.
+ * Filters a task list by status (including `"open"` for `todo` + `in_progress`),
+ * priority, direct goal link, and project link.
  */
 export function filterTasks(
   tasks: readonly TaskRecord[],
   filters: TaskFilterState,
 ): TaskRecord[] {
   return tasks.filter((task) => {
-    if (filters.status !== "all" && task.status !== filters.status) {
+    if (filters.status === "open") {
+      if (!isOpenTaskStatus(task.status)) return false;
+    } else if (filters.status !== "all" && task.status !== filters.status) {
       return false;
     }
     if (filters.priority !== "all" && task.priority !== filters.priority) {
@@ -267,6 +305,124 @@ export function filterTasks(
     }
     return true;
   });
+}
+
+/**
+ * Partitions tasks into `open` (`todo` + `in_progress`), `completed` (`done`),
+ * and `archived` (`archived`) buckets while preserving the relative order of
+ * the input array.
+ */
+export function splitTasksByCompletion(
+  tasks: readonly TaskRecord[],
+): SplitTasksByCompletion {
+  const open: TaskRecord[] = [];
+  const completed: TaskRecord[] = [];
+  const archived: TaskRecord[] = [];
+
+  for (const task of tasks) {
+    if (task.status === "done") {
+      completed.push(task);
+    } else if (task.status === "archived") {
+      archived.push(task);
+    } else {
+      open.push(task);
+    }
+  }
+
+  return { open, completed, archived };
+}
+
+/**
+ * Groups project-linked tasks by `project_id` with completion progress metadata
+ * and separates standalone tasks (`project_id === null`).
+ *
+ * Pass `progressSourceTasks` (e.g. the full unfiltered task list) when `tasks`
+ * is already status-filtered so each project header still reflects accurate
+ * project-wide open/done/percent totals. When omitted, stats are computed from
+ * the grouped `tasks` themselves.
+ */
+export function groupTasksByProject(
+  tasks: readonly TaskRecord[],
+  projects: readonly ProjectOption[],
+  progressSourceTasks?: readonly Pick<TaskRecord, "project_id" | "status">[],
+): GroupedTasksByProject {
+  const projectsById = new Map(projects.map((project) => [project.id, project]));
+  const tasksByProjectId = new Map<string, TaskRecord[]>();
+  const standalone: TaskRecord[] = [];
+
+  for (const task of tasks) {
+    if (task.project_id === null) {
+      standalone.push(task);
+    } else {
+      const list = tasksByProjectId.get(task.project_id) ?? [];
+      list.push(task);
+      tasksByProjectId.set(task.project_id, list);
+    }
+  }
+
+  const statsTasksByProjectId = new Map<
+    string,
+    { readonly status: TaskStatus }[]
+  >();
+  if (progressSourceTasks) {
+    for (const task of progressSourceTasks) {
+      if (!task.project_id) continue;
+      const list = statsTasksByProjectId.get(task.project_id) ?? [];
+      list.push({ status: task.status });
+      statsTasksByProjectId.set(task.project_id, list);
+    }
+  }
+
+  const projectGroups: ProjectTaskGroup[] = [];
+  for (const [projectId, groupTasks] of tasksByProjectId.entries()) {
+    const project = projectsById.get(projectId) ?? null;
+    const sorted = sortTasks(groupTasks);
+    const statsSource = progressSourceTasks
+      ? (statsTasksByProjectId.get(projectId) ?? sorted)
+      : sorted;
+
+    const stats = computeProjectCompletionStats(
+      project?.status ?? "active",
+      statsSource,
+    );
+    let openCount = 0;
+    for (const item of statsSource) {
+      if (isOpenTaskStatus(item.status)) {
+        openCount += 1;
+      }
+    }
+
+    projectGroups.push({
+      projectId,
+      project,
+      projectTitle: project?.title ?? UNKNOWN_PROJECT_LABEL,
+      tasks: sorted,
+      openCount,
+      doneCount: stats.doneCount,
+      totalCount: stats.totalCount,
+      archivedCount: stats.archivedCount,
+      percent: stats.percent,
+    });
+  }
+
+  projectGroups.sort((a, b) => {
+    const aKnown = a.project !== null;
+    const bKnown = b.project !== null;
+    if (aKnown !== bKnown) return aKnown ? -1 : 1;
+
+    const titleDiff = a.projectTitle.localeCompare(b.projectTitle, undefined, {
+      numeric: true,
+      sensitivity: "base",
+    });
+    if (titleDiff !== 0) return titleDiff;
+
+    return a.projectId.localeCompare(b.projectId);
+  });
+
+  return {
+    projectGroups,
+    standaloneTasks: sortTasks(standalone),
+  };
 }
 
 /**

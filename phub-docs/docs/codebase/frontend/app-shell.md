@@ -1,8 +1,8 @@
 # App Shell, Theme & Desktop Sidebar
 
 - **Category:** `frontend`
-- **Last Updated:** 2026-12-01 — `/` is now the live Dashboard (`frontend/dashboard.md`, `M5.2`); no placeholder routes remain in `(app)`.
-- **Verified Against:** `Task M2.3`
+- **Last Updated:** 2026-12-06 — Widened `AppShellLayout` main content container from `max-w-4xl` to `max-w-6xl` (`M6.1`).
+- **Verified Against:** `Task M6.1`
 
 ## Purpose
 
@@ -14,7 +14,7 @@ Owns the root Next.js App Router shell, global warm-neutral Tailwind CSS v4 them
 | :--- | :--- |
 | `src/app/layout.tsx` | Root HTML/body layout with `<html lang="en">` and app metadata |
 | `src/app/globals.css` | Tailwind CSS v4 entry point and warm neutral OKLCH light/dark CSS custom properties |
-| `src/app/(app)/layout.tsx` | Authenticated Desktop shell (`≥ 1024px`) with defense-in-depth `getUser()` check, skip-to-content link, and `<Sidebar />` |
+| `src/app/(app)/layout.tsx` | Authenticated Desktop shell (`≥ 1024px`) with defense-in-depth `getUser()` check, skip-to-content link, `<Sidebar />`, and `max-w-6xl` main container |
 | `src/components/layout/Sidebar.tsx` | Persistent left navigation (`Dashboard`, `Goals`, `Habits`, `Tasks`, `Projects`, `Calendar`, `Settings`), active-route indicator, signed-in email, and Sign Out action |
 | `src/components/layout/SectionPlaceholder.tsx` | Shared calm empty-state placeholder primitive (no active routes use it after `M5.2`) |
 | `src/lib/utils.ts` | Shared `cn()` helper combining `clsx` and `tailwind-merge` |

@@ -30,7 +30,7 @@ export default async function AppShellLayout({
       <Sidebar userEmail={user.email ?? null} />
 
       <main id="main-content" className="min-w-0 flex-1 px-12 py-10">
-        <div className="mx-auto w-full max-w-4xl">{children}</div>
+        <div className="mx-auto w-full max-w-6xl">{children}</div>
       </main>
     </div>
   );

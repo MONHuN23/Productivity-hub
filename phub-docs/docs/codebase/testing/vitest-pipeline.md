@@ -1,8 +1,8 @@
 # Vitest, Lint & Verify Pipeline
 
 - **Category:** `testing`
-- **Last Updated:** 2026-12-01 — Merged `M5.5` (`tests/lib/goals/goal-detail-helpers.test.ts`, 11 tests + 9 link-schema validation tests) with the `M5.3` B-04 AI schema tests (+7); merged `npm run verify`: 40 files / 682 tests.
-- **Verified Against:** `Task M5.5`
+- **Last Updated:** 2026-12-06 — `M6.1` added 8 unit tests in `tests/lib/projects/project-helpers.test.ts` (16 total) covering `status: "open"`, `splitTasksByCompletion()`, and `groupTasksByProject()`, and ignored `.agents/**` in `eslint.config.mjs`; `npm run verify`: 40 files / 690 tests.
+- **Verified Against:** `Task M6.1`
 
 ## Purpose
 
@@ -28,7 +28,7 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 | `tests/lib/habits/habit-metrics.test.ts` | `computeHabitMetrics()`, `formatHabitSchedule()`, `normalizeHabitRecord()`, and UTC-safe `formatLongLocalDate()` across `week_starts_on` `0` and `1` |
 | `tests/lib/validation/tasks.test.ts` | Tasks Zod schemas (`taskSchema`, `quickProjectTaskSchema`), DB CHECK limits, `resolveTaskCompletedAt()`, `buildQuickToggleUpdate()`, and `mapTaskError()` |
 | `tests/lib/validation/projects.test.ts` | Projects Zod schema (`projectSchema`), `isValidUuid()`, `normalizeProjectStatus()`, and `mapProjectError()` |
-| `tests/lib/projects/project-helpers.test.ts` | `groupTasksByMilestone()`, `extractMilestoneLabels()`, `computeProjectCompletionStats()`, `buildProjectCompletionMap()`, Goal `auto` roll-up consistency, `filterTasks()`, and sorting |
+| `tests/lib/projects/project-helpers.test.ts` | `groupTasksByMilestone()`, `extractMilestoneLabels()`, `computeProjectCompletionStats()`, `buildProjectCompletionMap()`, Goal `auto` roll-up consistency, `filterTasks()` (incl. `status: "open"`), `splitTasksByCompletion()`, `groupTasksByProject()`, and sorting (16 tests) |
 | `tests/proxy.test.ts` | `src/proxy.ts` with a fake `@supabase/ssr` client: redirects, fail-closed cases, refreshed/cleared cookies on redirects, `getClaims`-only, matcher |
 | `tests/proxy.real-client.test.ts` | `src/proxy.ts` with the real `@supabase/ssr` client and `fetch` stubbed to fail: logged-out redirects need no network |
 | `tests/domain/{dates,habit-streaks,goal-progress}.test.ts` | M1.1 focused checks of the trickiest rules (DST `getTodayLocal`, mid-day grace, Mon/Sun weeks, consistency denominator, goal roll-up dedupe) |
@@ -47,7 +47,7 @@ Owns the automated local and CI verification pipeline (`npm run verify`) that en
 | `tests/lib/goals/goal-detail-helpers.test.ts` | M5.5 goal hub helpers (11 tests): `detectGoalMove` (unlinked / same goal / known and unknown source goal), project and task link partitions with move ordering and the project→task double-count guard (active + archived linked projects), project task roll-up, habit partitions (active before archived, deduped links), live linked-habit metrics, and `buildGoalDetailSnapshot` recomputing `auto` vs `manual` progress, link/unlink and check-in toggles |
 | `tests/architecture/domain-purity.test.ts` | Static guard for Core Invariant 3: every import in `src/lib/domain/*` (type-only included) is a domain file, `@/types/sync`, or an allowed package (`date-fns`, `@date-fns/tz`, `zod`, `remark`, `remark-gfm`, `unist-util-visit`, `mdast`, `unpdf`, `node:crypto`); `src/types/sync.ts` may import only `zod` |
 | `tests/architecture/server-only-boundary.test.ts` | Static import-graph guard: no `"use client"` file, `env.ts` or `supabase/client.ts` may reach a server-only module (incl. the M4.1 document handlers and `lib/documents/data.ts`) |
-| `eslint.config.mjs` | ESLint v9 flat config combining `eslint-config-next/core-web-vitals` and `typescript` |
+| `eslint.config.mjs` | ESLint v9 flat config combining `eslint-config-next/core-web-vitals` and `typescript` (ignores build/coverage outputs and local `.agents/**` skill directories) |
 | `.github/workflows/ci.yml` | Free GitHub Actions CI workflow running `npm ci` and `npm run verify` on push/PR |
 | `package.json` | Defines `typecheck`, `lint`, `test`, and composite `verify` npm scripts (the network-using `rls:check` / `audit:bundle` scripts are documented in [security-verification-scripts.md](security-verification-scripts.md) and are not part of `verify`) |
 

@@ -6,7 +6,6 @@ import {
   Calendar,
   Check,
   CheckCircle2,
-  Circle,
   Clock,
   Flag,
   FolderKanban,
@@ -19,7 +18,6 @@ import {
 } from "lucide-react";
 
 import { compareDates, isLocalDate, type LocalDate } from "@/lib/domain/dates";
-import type { TaskStatus } from "@/lib/domain/goal-progress";
 import { formatLocalDateDisplay } from "@/lib/goals/progress-summary";
 import type {
   GoalOption,
@@ -45,44 +43,10 @@ interface TaskRowProps {
   readonly onDelete: (task: TaskRecord) => void;
 }
 
-const STATUS_META: Record<
-  TaskStatus,
-  { readonly label: string; readonly badgeClass: string }
-> = {
-  todo: {
-    label: "To do",
-    badgeClass: "border-border bg-secondary text-foreground",
-  },
-  in_progress: {
-    label: "In progress",
-    badgeClass: "border-primary/35 bg-primary/10 text-foreground",
-  },
-  done: {
-    label: "Done",
-    badgeClass: "border-primary/25 bg-accent text-foreground",
-  },
-  archived: {
-    label: "Archived",
-    badgeClass: "border-border bg-muted text-muted-foreground",
-  },
-};
-
-const PRIORITY_META: Record<
-  TaskPriority,
-  { readonly label: string; readonly badgeClass: string }
-> = {
-  high: {
-    label: "High priority",
-    badgeClass: "border-destructive/30 bg-destructive/10 text-foreground",
-  },
-  medium: {
-    label: "Medium priority",
-    badgeClass: "border-border bg-secondary/70 text-foreground",
-  },
-  low: {
-    label: "Low priority",
-    badgeClass: "border-border bg-muted/60 text-muted-foreground",
-  },
+const PRIORITY_LABEL: Record<TaskPriority, string> = {
+  high: "High priority",
+  medium: "Medium",
+  low: "Low",
 };
 
 export function TaskRow({
@@ -102,8 +66,7 @@ export function TaskRow({
 }: TaskRowProps) {
   const isDone = task.status === "done";
   const isArchived = task.status === "archived";
-  const statusMeta = STATUS_META[task.status];
-  const priorityMeta = PRIORITY_META[task.priority];
+  const isInProgress = task.status === "in_progress";
 
   const hasValidDueDate = task.due_date !== null && isLocalDate(task.due_date);
   const dueComparison =
@@ -116,7 +79,7 @@ export function TaskRow({
   return (
     <article
       className={cn(
-        "flex items-start justify-between gap-4 rounded-xl border border-border bg-card px-4 py-3.5 transition-colors hover:border-input",
+        "flex items-start justify-between gap-4 rounded-xl border border-border bg-card px-4 py-3 transition-colors hover:border-input",
         isArchived && "opacity-75",
       )}
     >
@@ -151,56 +114,55 @@ export function TaskRow({
           )}
         </button>
 
-        <div className="min-w-0 flex-1 space-y-2">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <h3
-              className={cn(
-                "text-sm font-medium leading-snug text-foreground",
-                isDone && "text-muted-foreground line-through",
-              )}
-            >
-              {task.title}
-            </h3>
-          </div>
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <h3
+            className={cn(
+              "text-sm font-medium leading-snug text-foreground",
+              isDone && "text-muted-foreground line-through",
+            )}
+          >
+            {task.title}
+          </h3>
 
-          <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <span
-              className={cn(
-                "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium",
-                statusMeta.badgeClass,
-              )}
-            >
-              {task.status === "done" ? (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            {isInProgress ? (
+              <span className="inline-flex items-center gap-1 font-medium text-foreground">
+                <Clock
+                  className="h-3 w-3 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <span>In progress</span>
+              </span>
+            ) : isDone ? (
+              <span className="inline-flex items-center gap-1 text-muted-foreground">
                 <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-              ) : task.status === "in_progress" ? (
-                <Clock className="h-3 w-3" aria-hidden="true" />
-              ) : task.status === "archived" ? (
+                <span>Done</span>
+              </span>
+            ) : isArchived ? (
+              <span className="inline-flex items-center gap-1 text-muted-foreground">
                 <Archive className="h-3 w-3" aria-hidden="true" />
-              ) : (
-                <Circle className="h-3 w-3" aria-hidden="true" />
-              )}
-              <span>{statusMeta.label}</span>
-            </span>
+                <span>Archived</span>
+              </span>
+            ) : null}
 
-            <span
-              className={cn(
-                "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium",
-                priorityMeta.badgeClass,
-              )}
-            >
-              <Flag className="h-3 w-3" aria-hidden="true" />
-              <span>{priorityMeta.label}</span>
-            </span>
+            {task.priority === "high" ? (
+              <span className="inline-flex items-center gap-1 font-medium text-destructive">
+                <Flag className="h-3 w-3" aria-hidden="true" />
+                <span>{PRIORITY_LABEL.high}</span>
+              </span>
+            ) : (
+              <span>{PRIORITY_LABEL[task.priority]}</span>
+            )}
 
             {hasValidDueDate && task.due_date ? (
               <span
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-full border px-2 py-0.5",
+                  "inline-flex items-center gap-1",
                   isOverdue
-                    ? "border-destructive/35 bg-destructive/10 font-medium text-foreground"
+                    ? "font-medium text-destructive"
                     : isDueToday
-                      ? "border-primary/35 bg-primary/10 font-medium text-foreground"
-                      : "border-border bg-background text-muted-foreground",
+                      ? "font-medium text-foreground"
+                      : "text-muted-foreground",
                 )}
               >
                 <Calendar className="h-3 w-3" aria-hidden="true" />
@@ -211,10 +173,19 @@ export function TaskRow({
               </span>
             ) : null}
 
+            {showMilestoneBadge && task.milestone_label ? (
+              <span className="inline-flex items-center gap-1 text-muted-foreground">
+                <Milestone className="h-3 w-3" aria-hidden="true" />
+                <span className="max-w-[180px] truncate">
+                  {task.milestone_label}
+                </span>
+              </span>
+            ) : null}
+
             {showProjectLink && project ? (
               <Link
                 href={`/projects/${project.id}`}
-                className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2 py-0.5 text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="inline-flex items-center gap-1 rounded-md border border-border/80 bg-background/80 px-2 py-0.5 text-foreground/90 transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <FolderKanban
                   className="h-3 w-3 text-muted-foreground"
@@ -227,7 +198,7 @@ export function TaskRow({
             {showGoalLink && goal ? (
               <Link
                 href={`/goals/${goal.id}`}
-                className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2 py-0.5 text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="inline-flex items-center gap-1 rounded-md border border-border/80 bg-background/80 px-2 py-0.5 text-foreground/90 transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <Target
                   className="h-3 w-3 text-muted-foreground"
@@ -235,15 +206,6 @@ export function TaskRow({
                 />
                 <span className="max-w-[180px] truncate">{goal.title}</span>
               </Link>
-            ) : null}
-
-            {showMilestoneBadge && task.milestone_label ? (
-              <span className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary/50 px-2 py-0.5 text-muted-foreground">
-                <Milestone className="h-3 w-3" aria-hidden="true" />
-                <span className="max-w-[180px] truncate">
-                  {task.milestone_label}
-                </span>
-              </span>
             ) : null}
           </div>
         </div>

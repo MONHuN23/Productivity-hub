@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   Archive,
-  ArrowLeft,
   Calendar,
   CheckCircle2,
+  ChevronRight,
   CircleDot,
   Layers,
   Loader2,
@@ -36,6 +36,7 @@ import {
   groupTasksByMilestone,
   normalizeTaskRecord,
   sortTasks,
+  splitTasksByCompletion,
   type GoalOption,
   type LifeAreaOption,
   type ProjectOption,
@@ -127,6 +128,8 @@ export function ProjectDetailWorkspace({
   const [togglingTaskIds, setTogglingTaskIds] = useState<
     Readonly<Record<string, boolean>>
   >({});
+  const [showCompleted, setShowCompleted] = useState(false);
+  const [showArchived, setShowArchived] = useState(false);
 
   // Modals
   const [editProjectOpen, setEditProjectOpen] = useState(false);
@@ -184,7 +187,21 @@ export function ProjectDetailWorkspace({
     [project.status, tasks],
   );
 
-  const milestoneGroups = useMemo(() => groupTasksByMilestone(tasks), [tasks]);
+  const {
+    open: openTasks,
+    completed: completedTasks,
+    archived: archivedTasks,
+  } = useMemo(() => splitTasksByCompletion(tasks), [tasks]);
+
+  const openMilestoneGroups = useMemo(
+    () => groupTasksByMilestone(openTasks),
+    [openTasks],
+  );
+  const allMilestoneGroupsByKey = useMemo(
+    () =>
+      new Map(groupTasksByMilestone(tasks).map((group) => [group.key, group])),
+    [tasks],
+  );
   const milestoneSuggestions = useMemo(
     () => extractMilestoneLabels(tasks),
     [tasks],
@@ -406,13 +423,51 @@ export function ProjectDetailWorkspace({
     <section aria-labelledby="project-detail-heading" className="space-y-7">
       <div className="space-y-4 border-b border-border pb-6">
         <nav aria-label="Breadcrumb">
-          <Link
-            href="/projects"
-            className="inline-flex items-center gap-1.5 rounded-md text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Back to Projects</span>
-          </Link>
+          <ol className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+            {linkedGoal ? (
+              <>
+                <li>
+                  <Link
+                    href="/goals"
+                    className="rounded-sm font-medium transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    Goals
+                  </Link>
+                </li>
+                <li aria-hidden="true">
+                  <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/70" />
+                </li>
+                <li className="min-w-0">
+                  <Link
+                    href={`/goals/${linkedGoal.id}`}
+                    className="block max-w-[240px] truncate rounded-sm font-medium transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    {linkedGoal.title}
+                  </Link>
+                </li>
+              </>
+            ) : (
+              <li>
+                <Link
+                  href="/projects"
+                  className="rounded-sm font-medium transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  Projects
+                </Link>
+              </li>
+            )}
+            <li aria-hidden="true">
+              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/70" />
+            </li>
+            <li className="min-w-0">
+              <span
+                aria-current="page"
+                className="block max-w-[280px] truncate font-medium text-foreground"
+              >
+                {project.title}
+              </span>
+            </li>
+          </ol>
         </nav>
 
         <header className="flex items-start justify-between gap-6">
@@ -677,7 +732,7 @@ export function ProjectDetailWorkspace({
           <form
             onSubmit={(event) => void handleQuickAdd(event)}
             aria-label="Quick-add project task"
-            className="space-y-3 rounded-xl border border-border bg-card p-4"
+            className="space-y-4 rounded-xl border border-border bg-card p-5"
           >
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-sm font-semibold text-foreground">
@@ -699,9 +754,12 @@ export function ProjectDetailWorkspace({
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
-              <div className="sm:col-span-5">
-                <label htmlFor="quick-task-title" className="sr-only">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end">
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <label
+                  htmlFor="quick-task-title"
+                  className="block text-xs font-medium text-muted-foreground"
+                >
                   Task title
                 </label>
                 <input
@@ -721,9 +779,35 @@ export function ProjectDetailWorkspace({
                 />
               </div>
 
-              <div className="sm:col-span-3">
-                <label htmlFor="quick-task-milestone" className="sr-only">
-                  Milestone label
+              <button
+                type="submit"
+                disabled={isQuickAdding}
+                className="inline-flex h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-md bg-primary px-4 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isQuickAdding ? (
+                  <>
+                    <Loader2
+                      className="h-3.5 w-3.5 animate-spin"
+                      aria-hidden="true"
+                    />
+                    <span>Adding…</span>
+                  </>
+                ) : (
+                  <>
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Add Task</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="quick-task-milestone"
+                  className="block text-xs font-medium text-muted-foreground"
+                >
+                  Milestone
                 </label>
                 <input
                   id="quick-task-milestone"
@@ -737,7 +821,7 @@ export function ProjectDetailWorkspace({
                   value={quickMilestone}
                   onChange={(event) => setQuickMilestone(event.target.value)}
                   disabled={isQuickAdding}
-                  placeholder="Milestone (optional)"
+                  placeholder="Optional (e.g. M1)"
                   className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:opacity-60"
                 />
                 {milestoneSuggestions.length > 0 ? (
@@ -749,8 +833,11 @@ export function ProjectDetailWorkspace({
                 ) : null}
               </div>
 
-              <div className="sm:col-span-2">
-                <label htmlFor="quick-task-priority" className="sr-only">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="quick-task-priority"
+                  className="block text-xs font-medium text-muted-foreground"
+                >
                   Priority
                 </label>
                 <select
@@ -768,8 +855,11 @@ export function ProjectDetailWorkspace({
                 </select>
               </div>
 
-              <div className="sm:col-span-2">
-                <label htmlFor="quick-task-due-date" className="sr-only">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="quick-task-due-date"
+                  className="block text-xs font-medium text-muted-foreground"
+                >
                   Due date
                 </label>
                 <input
@@ -778,45 +868,25 @@ export function ProjectDetailWorkspace({
                   value={quickDueDate}
                   onChange={(event) => setQuickDueDate(event.target.value)}
                   disabled={isQuickAdding}
-                  aria-label="Due date (optional)"
-                  className="w-full rounded-md border border-input bg-background px-2 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:opacity-60"
+                  className="w-full rounded-md border border-input bg-background px-2.5 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:opacity-60"
                 />
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="min-h-[1rem]">
-                {quickFieldError ? (
-                  <p id="quick-task-error" className="text-xs text-destructive">
-                    {quickFieldError}
-                  </p>
-                ) : (
-                  <p className="text-xs text-muted-foreground">
-                    Leave milestone blank to place the task under Ungrouped.
-                  </p>
-                )}
-              </div>
-
-              <button
-                type="submit"
-                disabled={isQuickAdding}
-                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {isQuickAdding ? (
-                  <>
-                    <Loader2
-                      className="h-3.5 w-3.5 animate-spin"
-                      aria-hidden="true"
-                    />
-                    <span>Adding…</span>
-                  </>
-                ) : (
-                  <>
-                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Add Task</span>
-                  </>
-                )}
-              </button>
+            <div className="min-h-[1rem]">
+              {quickFieldError ? (
+                <p
+                  id="quick-task-error"
+                  role="alert"
+                  className="text-xs text-destructive"
+                >
+                  {quickFieldError}
+                </p>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  Leave milestone blank to place the task under Ungrouped.
+                </p>
+              )}
             </div>
           </form>
 
@@ -844,81 +914,246 @@ export function ProjectDetailWorkspace({
             </div>
           ) : (
             <div className="space-y-6">
-              {milestoneGroups.map((group) => (
+              {openMilestoneGroups.length > 0 ? (
+                <div className="space-y-6">
+                  {openMilestoneGroups.map((group) => {
+                    const allGroup = allMilestoneGroupsByKey.get(group.key);
+                    const hasCompletedInMilestone =
+                      allGroup !== undefined && allGroup.doneCount > 0;
+                    return (
+                      <section
+                        key={group.key}
+                        aria-label={
+                          group.isUngrouped
+                            ? "Ungrouped open tasks"
+                            : `Milestone ${group.label}`
+                        }
+                        className="space-y-3"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-2.5">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <Milestone
+                              className="h-4 w-4 shrink-0 text-muted-foreground"
+                              aria-hidden="true"
+                            />
+                            <h2 className="truncate text-sm font-semibold text-foreground">
+                              {group.label}
+                            </h2>
+                            <span className="text-xs tabular-nums text-muted-foreground">
+                              {group.tasks.length} open
+                              {hasCompletedInMilestone
+                                ? ` · ${allGroup.doneCount}/${allGroup.totalCount} done`
+                                : ""}
+                            </span>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setTaskModal({
+                                open: true,
+                                mode: "create",
+                                task: null,
+                                defaultMilestone: group.isUngrouped
+                                  ? null
+                                  : group.label,
+                              })
+                            }
+                            className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                          >
+                            <Plus className="h-3 w-3" aria-hidden="true" />
+                            <span>
+                              {group.isUngrouped
+                                ? "Add task"
+                                : "Add to milestone"}
+                            </span>
+                          </button>
+                        </div>
+
+                        <div className="space-y-2">
+                          {group.tasks.map((task) => (
+                            <TaskRow
+                              key={task.id}
+                              task={task}
+                              today={today}
+                              goal={
+                                task.goal_id
+                                  ? (goalsById.get(task.goal_id) ?? null)
+                                  : null
+                              }
+                              showProjectLink={false}
+                              showMilestoneBadge={false}
+                              isToggling={Boolean(togglingTaskIds[task.id])}
+                              onQuickToggle={handleQuickToggle}
+                              onEdit={(item) =>
+                                setTaskModal({
+                                  open: true,
+                                  mode: "edit",
+                                  task: item,
+                                  defaultMilestone: null,
+                                })
+                              }
+                              onDelete={(item) => setDeleteTaskTarget(item)}
+                            />
+                          ))}
+                        </div>
+                      </section>
+                    );
+                  })}
+                </div>
+              ) : tasks.length > 0 ? (
+                <div className="rounded-xl border border-border bg-card px-6 py-8 text-center">
+                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-border bg-secondary text-foreground">
+                    {completedTasks.length > 0 ? (
+                      <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+                    ) : (
+                      <Archive className="h-5 w-5" aria-hidden="true" />
+                    )}
+                  </div>
+                  <h2 className="mt-3 text-sm font-semibold text-foreground">
+                    {completedTasks.length > 0
+                      ? "All tasks completed"
+                      : "No open tasks"}
+                  </h2>
+                  <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
+                    {completedTasks.length > 0
+                      ? "Every active task in this project is done. Add a follow-up task above or expand Completed below to review finished work."
+                      : "All tasks in this project are archived. Add a new task above or expand Archived below."}
+                  </p>
+                </div>
+              ) : null}
+
+              {completedTasks.length > 0 ? (
                 <section
-                  key={group.key}
-                  aria-label={
-                    group.isUngrouped
-                      ? "Ungrouped tasks"
-                      : `Milestone ${group.label}`
-                  }
-                  className="space-y-3"
+                  aria-label="Completed tasks"
+                  className="overflow-hidden rounded-xl border border-border bg-card"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-2.5">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <Milestone
+                  <button
+                    type="button"
+                    aria-expanded={showCompleted}
+                    aria-controls="project-completed-tasks-panel"
+                    onClick={() => setShowCompleted((prev) => !prev)}
+                    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
+                  >
+                    <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+                      <ChevronRight
+                        className={cn(
+                          "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-150",
+                          showCompleted && "rotate-90",
+                        )}
+                        aria-hidden="true"
+                      />
+                      <CheckCircle2
                         className="h-4 w-4 shrink-0 text-muted-foreground"
                         aria-hidden="true"
                       />
-                      <h2 className="truncate text-sm font-semibold text-foreground">
-                        {group.label}
-                      </h2>
-                      <span className="rounded-full border border-border bg-secondary px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
-                        {group.doneCount} / {group.totalCount} done ·{" "}
-                        {group.percent}%
-                      </span>
-                    </div>
+                      <span>Completed ({completedTasks.length})</span>
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {showCompleted ? "Hide" : "Show"}
+                    </span>
+                  </button>
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setTaskModal({
-                          open: true,
-                          mode: "create",
-                          task: null,
-                          defaultMilestone: group.isUngrouped
-                            ? null
-                            : group.label,
-                        })
-                      }
-                      className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  {showCompleted ? (
+                    <div
+                      id="project-completed-tasks-panel"
+                      className="space-y-2 border-t border-border bg-background/40 p-3"
                     >
-                      <Plus className="h-3 w-3" aria-hidden="true" />
-                      <span>
-                        {group.isUngrouped ? "Add task" : "Add to milestone"}
-                      </span>
-                    </button>
-                  </div>
-
-                  <div className="space-y-2">
-                    {group.tasks.map((task) => (
-                      <TaskRow
-                        key={task.id}
-                        task={task}
-                        today={today}
-                        goal={
-                          task.goal_id
-                            ? (goalsById.get(task.goal_id) ?? null)
-                            : null
-                        }
-                        showProjectLink={false}
-                        showMilestoneBadge={false}
-                        isToggling={Boolean(togglingTaskIds[task.id])}
-                        onQuickToggle={handleQuickToggle}
-                        onEdit={(item) =>
-                          setTaskModal({
-                            open: true,
-                            mode: "edit",
-                            task: item,
-                            defaultMilestone: null,
-                          })
-                        }
-                        onDelete={(item) => setDeleteTaskTarget(item)}
-                      />
-                    ))}
-                  </div>
+                      {completedTasks.map((task) => (
+                        <TaskRow
+                          key={task.id}
+                          task={task}
+                          today={today}
+                          goal={
+                            task.goal_id
+                              ? (goalsById.get(task.goal_id) ?? null)
+                              : null
+                          }
+                          showProjectLink={false}
+                          showMilestoneBadge={true}
+                          isToggling={Boolean(togglingTaskIds[task.id])}
+                          onQuickToggle={handleQuickToggle}
+                          onEdit={(item) =>
+                            setTaskModal({
+                              open: true,
+                              mode: "edit",
+                              task: item,
+                              defaultMilestone: null,
+                            })
+                          }
+                          onDelete={(item) => setDeleteTaskTarget(item)}
+                        />
+                      ))}
+                    </div>
+                  ) : null}
                 </section>
-              ))}
+              ) : null}
+
+              {archivedTasks.length > 0 ? (
+                <section
+                  aria-label="Archived tasks"
+                  className="overflow-hidden rounded-xl border border-border bg-card"
+                >
+                  <button
+                    type="button"
+                    aria-expanded={showArchived}
+                    aria-controls="project-archived-tasks-panel"
+                    onClick={() => setShowArchived((prev) => !prev)}
+                    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
+                  >
+                    <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                      <ChevronRight
+                        className={cn(
+                          "h-4 w-4 shrink-0 transition-transform duration-150",
+                          showArchived && "rotate-90",
+                        )}
+                        aria-hidden="true"
+                      />
+                      <Archive
+                        className="h-4 w-4 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>Archived ({archivedTasks.length})</span>
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {showArchived ? "Hide" : "Show"}
+                    </span>
+                  </button>
+
+                  {showArchived ? (
+                    <div
+                      id="project-archived-tasks-panel"
+                      className="space-y-2 border-t border-border bg-background/40 p-3"
+                    >
+                      {archivedTasks.map((task) => (
+                        <TaskRow
+                          key={task.id}
+                          task={task}
+                          today={today}
+                          goal={
+                            task.goal_id
+                              ? (goalsById.get(task.goal_id) ?? null)
+                              : null
+                          }
+                          showProjectLink={false}
+                          showMilestoneBadge={true}
+                          isToggling={Boolean(togglingTaskIds[task.id])}
+                          onQuickToggle={handleQuickToggle}
+                          onEdit={(item) =>
+                            setTaskModal({
+                              open: true,
+                              mode: "edit",
+                              task: item,
+                              defaultMilestone: null,
+                            })
+                          }
+                          onDelete={(item) => setDeleteTaskTarget(item)}
+                        />
+                      ))}
+                    </div>
+                  ) : null}
+                </section>
+              ) : null}
             </div>
           )}
         </div>

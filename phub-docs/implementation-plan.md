@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-12-02 — Started M5.4: build/config checks passed (`npm run verify` 40 files / 682 passed, `npm run build` OK, `npm run audit:bundle` PASS) and the Vercel deploy + live smoke checklist is ready for the user.
+- **Last Updated:** 2026-12-06 — Added Milestone M6 (`M6.1`–`M6.4`: UX polish, multi-doc AI + project context, calendar & circular progress visuals, natural flow polish), applied M5.4 review decisions (habit roll-up → `DEFERRED`, recurring-vs-habits rule folded into `DEFERRED`), and started `M6.1` on `gemini/m6.1-projects-tasks-ux`.
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -421,20 +421,73 @@ flowchart TD
 
 ---
 
+### Milestone M6: UX Polish, Visual Refresh & Multi-Document AI Intelligence
+
+> **Origin:** User Desktop review on 2026-12-06 (screenshots of `/projects/[id]`, `/tasks`, and `/calendar`). Planned after M5.3/M5.4 prototype sign-off (or in parallel once M5.3 clears).
+
+#### Task M6.1: Project Detail & Tasks UX Overhaul (`/projects/[id]` & `/tasks`)
+- **Priority:** P2 · **Difficulty:** 2 / 5 · **Risk:** Low (UI-only layout, grouping, and default filter changes; no schema/API changes) · **Owner:** Gemini · **Dependencies:** M2.3, M5.5
+- **Status:** `IMPLEMENTED_UNVERIFIED` — Gemini (`gemini/m6.1-projects-tasks-ux`): `npm run verify` 40 files / 690 passed (0 failed, +8 new `project-helpers` tests); `npm run build` OK (Turbopack, 16 routes); `AGENTS.md` §5 checklists completed; awaiting Desktop browser verification.
+- **Skills:** `design:accessibility-review`
+- **Steps:**
+  - [x] Widen `src/app/(app)/layout.tsx` workspace container from `max-w-4xl` to `max-w-6xl`.
+  - [x] On `/projects/[id]`, hide completed & archived tasks by default so open tasks appear first; add collapsible *"Completed (N)"* and *"Archived (N)"* sections, and show `Goals › [Goal] › [Project]` breadcrumb when linked. Leave `DocumentSyncPanel` untouched.
+  - [x] Redesign the `/projects/[id]` **Quick-add task** bar into a 2-row layout with visible labels (Row 1: full-width title; Row 2: 3-col Milestone / Priority / Due date) to fix cramped inputs and truncated date fields.
+  - [x] On `/tasks`, default filter to `Open`, group project tasks by **Project** inside collapsible accordions (chevron + open count + progress + sibling `Open project` link, no nested interactive elements), separate **Standalone Tasks** (`project_id = null`) into their own section, and quiet down `TaskRow` pill clutter into clean inline metadata + 1–2 clickable context chips.
+  - [x] Add `status: "open"` filter support, `splitTasksByCompletion`, and `groupTasksByProject` in `src/lib/projects/project-helpers.ts` with unit tests in `tests/lib/projects/project-helpers.test.ts`; update affected `phub-docs/docs/codebase/*` docs, `INDEX.md`, `implementation-plan.md`, and `report.md`; run `npm run verify` + `npm run build`.
+- **Device check (user):** Open `/projects/[id]` (with mostly-done tasks) and `/tasks` in Desktop browser; confirm open tasks lead, completed/archived tasks stay collapsed, Quick-add looks clean, and `/tasks` groups projects cleanly behind expandable arrows with standalone tasks separated.
+- **Acceptance Criteria:** Zero buried open tasks on populated projects; clean, non-truncated Quick-add form; scannable project accordions + standalone section on `/tasks`.
+
+#### Task M6.2: Multi-Document AI Analysis & Project Context Generation
+- **Priority:** P2 · **Difficulty:** 4 / 5 · **Risk:** High (touches multi-file upload/parse/reconcile pipeline, AI SDK orchestrator, API contracts, and safe `projects.description` updates) · **Owner:** Claude · **Dependencies:** M3.4, M4.1, M4.2
+- **Status:** `PLANNED`
+- **Skills:** `engineering:system-design`, `security-review`
+- **Steps:**
+  - [ ] Design multi-document analysis flow (uploading/selecting multiple `.md`/`.txt`/`.pdf` files for a project and synthesizing open tasks + a concise **project context / description** across them without breaking existing single-file hash-skip or CRLF patch safety).
+  - [ ] Extend AI structured output schema and `/api/documents/analyze` + `/api/documents/apply` routes with Zod validation to return and optionally apply a proposed `project_description` / context summary alongside task proposals.
+  - [ ] Update `ProjectDocsPanel` and `DiffReviewModal` (or hand UI polish to Gemini) so users can select multiple documents, preview the proposed project context diff, and approve/reject it explicitly (never silently overwriting `projects.description`).
+  - [ ] Add offline unit tests, update `phub-docs/docs/codebase/` + `INDEX.md`, and run `npm run verify` + `npm run build`.
+- **Device check (user):** Select 2+ project docs on `/projects/[id]`, run Analyze, review proposed open tasks and generated project context, apply approved items, and confirm `projects.description` + tasks update cleanly.
+- **Acceptance Criteria:** Multi-doc upload & analysis works reliably on free-tier Gemini with explicit user approval for both tasks and project context/description.
+
+#### Task M6.3: Calendar Redesign (`/calendar`) & Circular Progress Visuals
+- **Priority:** P2 · **Difficulty:** 3 / 5 · **Risk:** Low (UI/CSS redesign + lightweight reusable SVG ring component on existing M1.1/M5.1 data) · **Owner:** Gemini · **Dependencies:** M5.1, M5.2, M6.1
+- **Status:** `PLANNED`
+- **Skills:** `design:accessibility-review`
+- **Steps:**
+  - [ ] Add light/dark semantic tokens `--success`, `--warning`, `--ring-track` in `src/app/globals.css`, and build a reusable lightweight SVG **`ProgressRing`** (`xs`/`sm`/`md`/`lg`) component with accessible `role="progressbar"` + visible percentage/fraction text and unit tests.
+  - [ ] Re-imagine `/calendar` (`CalendarWorkspace`, `MonthGrid`, `SelectedDayPanel`, `calendar/loading.tsx`): calmer hairline grid, `opacity-45` out-of-month cells, unified segmented prev/next stepper, max 2 compact cell cues (`xs` habit ring + task dot/count), day summary header, cleaner toggle rows, clickable Project/Goal micro-chips on due tasks, and live `Open Habits →` link on weekly targets while preserving all keyboard/ARIA grid navigation.
+  - [ ] Roll out `ProgressRing`, overdue `CalendarClock` icon, and consistent directional arrows (`ArrowRight`/`ChevronRight` micro-interactions) across `ProgressOverview`, `GoalCard`, `GoalDetailWorkspace`, `ProjectCard`, `ProjectDetailWorkspace`, and `HabitCard`.
+  - [ ] Update `phub-docs/docs/codebase/frontend/*`, `testing/vitest-pipeline.md`, `INDEX.md`, `implementation-plan.md`, and `report.md`; run `npm run verify` + `npm run build`.
+- **Device check (user):** Inspect `/calendar`, `/`, `/goals`, `/goals/[id]`, `/projects`, `/projects/[id]`, and `/habits` in Desktop browser (light & dark themes) and confirm the visual refresh feels cleaner, calmer, and easier to scan.
+- **Acceptance Criteria:** Calendar and progress visuals look cohesive and scannable in both themes while preserving keyboard navigation and local-date accuracy.
+
+#### Task M6.4: Natural Flow Polish (Sidebar Grouping & Progressive Disclosure on Goals)
+- **Priority:** P2 · **Difficulty:** 2 / 5 · **Risk:** Low (UI-only sidebar grouping and progressive disclosure on Goals; no URL, schema, or API changes) · **Owner:** Gemini · **Dependencies:** M6.3
+- **Status:** `PLANNED`
+- **Skills:** `design:accessibility-review`
+- **Steps:**
+  - [ ] Group `src/components/layout/Sidebar.tsx` into two subtle labeled sections: **Daily** (`Dashboard`, `Calendar`, `Tasks`, `Habits`) and **Plan** (`Goals`, `Projects`), preserving all existing URLs and keyboard/mobile nav.
+  - [ ] Apply progressive disclosure on Goals: collapse the 3 permanent "Link existing…" inline forms in `GoalDetailWorkspace.tsx` behind compact `+ Link existing` toggle buttons in each section header, and remove the permanent `Auto | Manual` segmented toggle from `GoalCard.tsx` footer (keeping it on `/goals/[id]` and `GoalModal`).
+  - [ ] Update affected `phub-docs/docs/codebase/frontend/*`, `INDEX.md`, `implementation-plan.md`, and `report.md`; run `npm run verify` + `npm run build`.
+- **Device check (user):** Verify Sidebar Daily/Plan grouping and keyboard nav, `/goals` cards without footer Auto/Manual clutter, and `/goals/[id]` `+ Link existing` toggle buttons.
+- **Acceptance Criteria:** Calmer visual hierarchy across navigation and Goals with zero broken links or removed capabilities.
+
+---
+
 ### Deferred & Dropped Items (Tracked — Do Not Start in Phase 1)
 
 **`NEEDS_INVESTIGATION` (Future UX / domain polish — investigate after Phase 1 core):**
-- **M5.4 review proposal (2026-12-02, awaiting user decision):** (1) *Habit roll-up* → becomes a `DEFERRED` Phase 2 task, decided after 1–2 weeks of daily use: if the separate `7d habits` line feels enough, drop it; if not, add an opt-in per-goal habit weight (`goals` column → migration + `goal-progress.ts` change; Claude-owned). (2) *Recurring tasks vs. habits* → no separate task: fold the boundary rule below into the existing `DEFERRED` recurring-tasks (`rrule-temporal`) item and close this entry.
-- **Goal detail hub (`/goals/[id]`), Goal-side linking & habit roll-up UX:** Hub and goal-side linking **promoted to Task M5.5** (2026-12-01). Habit roll-up into Goal `auto` progress is still `NEEDS_INVESTIGATION` (the hub keeps `7d habits` separate). Original note: Make Goals openable into a dedicated detail page (mirroring `/projects/[id]`) showing progress breakdown and all linked Projects, Tasks, and Habits with quick-link/quick-add controls (no schema changes required); also revisit whether linked Habits should optionally factor into Goal `auto` progress (currently `7d habits: XX%` displays separately).
-- **Recurring tasks vs. habits UX boundary:** `NEEDS_INVESTIGATION` — Recurring tasks (`rrule-temporal`) are already `DEFERRED` to Phase 2; when designed, keep them distinct from Habits (Habits = streaks/consistency with no overdue pile-up; Recurring Tasks = due-date obligations that stay overdue until done and spawn the next occurrence).
+- **Holistic UX Flow & Mental-Model Simplification ("Natural Flow"):** Re-imagine the overall cross-screen journey so the app feels calmer and less overwhelming — users shouldn't have to hunt for where to connect Life Areas, Goals, Projects, Tasks, and Habits. First wave promoted to `M6.4`; revisit guided/contextual linking and deeper flow changes after daily use.
 
 **`DEFERRED` (Phase 2+ — post-prototype backlog):**
+- **Goal Habit Roll-Up (Opt-In Per-Goal Habit Weight):** `DEFERRED` *(M5.4 review decision, 2026-12-06)* — Revisit after 1–2 weeks of daily use: if the separate `7d habits` line on `/goals` and `/goals/[id]` feels sufficient, drop it; if not, add an opt-in per-goal habit weight (`goals` column → migration + `goal-progress.ts` change; Claude-owned).
 - **Android-Only Companion PWA (Chrome WebAPK + `< 768px` bottom-tab UI):** `DEFERRED` — waits until Desktop prototype is validated in daily use.
 - **Supabase Realtime live sync (Desktop ↔ Android):** `DEFERRED` — unnecessary complexity for Phase 1 single-browser prototype.
 - **FCM Web Push reminders, Capacitor Android wrapper & PowerSync offline SQLite:** `DEFERRED` — add only if Play Store presence, widgets, or offline Android logging is needed later.
 - **Scanned/image-only PDF multimodal fallback, persisted sync history/undo, AI semantic tie-breaker, dedicated `milestones` table & Tauri v2 local file watcher:** `DEFERRED` — keep Phase 1 sync pipeline lean and stateless.
 - **Conversational AI Assistant (`pgvector` / tool-calling) or MCP server endpoint:** `DEFERRED` — post-prototype expansion.
-- **Google OAuth, JSON workspace backup/export, BYOK encrypted keys, recurring tasks (`rrule-temporal`), two-way Google Calendar sync, subgoals/KPI metrics & 30-day charts:** `DEFERRED` — Phase 2 quality-of-life features.
+- **Google OAuth, JSON workspace backup/export, BYOK encrypted keys, recurring tasks (`rrule-temporal` — keep distinct from Habits: Habits = streaks/consistency with no overdue pile-up; Recurring Tasks = due-date obligations that stay overdue until done and spawn the next occurrence), two-way Google Calendar sync, subgoals/KPI metrics & 30-day charts:** `DEFERRED` — Phase 2 quality-of-life features.
 
 **`DROPPED` (Explicitly out of scope):**
 - **iOS, macOS native apps, Apple Watch & Safari PWA workarounds:** `DROPPED` — explicitly excluded by Desktop → Android-only platform strategy.

@@ -7,10 +7,14 @@ import {
   extractMilestoneLabels,
   filterTasks,
   groupTasksByMilestone,
+  groupTasksByProject,
   sortProjects,
   sortTasks,
+  splitTasksByCompletion,
   UNGROUPED_MILESTONE_KEY,
   UNGROUPED_MILESTONE_LABEL,
+  UNKNOWN_PROJECT_LABEL,
+  type ProjectOption,
   type ProjectRecord,
   type TaskRecord,
 } from "@/lib/projects/project-helpers";
@@ -337,5 +341,198 @@ describe("filterTasks, sortTasks, and sortProjects", () => {
       "done",
       "arch",
     ]);
+  });
+
+  it("filters open tasks (todo + in_progress) while excluding done and archived", () => {
+    const tasks = [
+      makeTask({ id: "t-todo", status: "todo", priority: "high" }),
+      makeTask({ id: "t-prog", status: "in_progress", priority: "low" }),
+      makeTask({ id: "t-done", status: "done", priority: "high" }),
+      makeTask({ id: "t-arch", status: "archived", priority: "high" }),
+    ];
+
+    expect(
+      filterTasks(tasks, {
+        status: "open",
+        priority: "all",
+        goalId: "all",
+        projectId: "all",
+      }).map((t) => t.id),
+    ).toEqual(["t-todo", "t-prog"]);
+
+    expect(
+      filterTasks(tasks, {
+        status: "open",
+        priority: "high",
+        goalId: "all",
+        projectId: "all",
+      }).map((t) => t.id),
+    ).toEqual(["t-todo"]);
+  });
+});
+
+describe("splitTasksByCompletion", () => {
+  it("returns empty buckets for an empty array", () => {
+    expect(splitTasksByCompletion([])).toEqual({
+      open: [],
+      completed: [],
+      archived: [],
+    });
+  });
+
+  it("partitions open, completed, and archived tasks while preserving input ordering", () => {
+    const tasks = [
+      makeTask({ id: "o1", status: "todo" }),
+      makeTask({ id: "c1", status: "done" }),
+      makeTask({ id: "o2", status: "in_progress" }),
+      makeTask({ id: "a1", status: "archived" }),
+      makeTask({ id: "c2", status: "done" }),
+      makeTask({ id: "o3", status: "todo" }),
+      makeTask({ id: "a2", status: "archived" }),
+    ];
+
+    const result = splitTasksByCompletion(tasks);
+
+    expect(result.open.map((t) => t.id)).toEqual(["o1", "o2", "o3"]);
+    expect(result.completed.map((t) => t.id)).toEqual(["c1", "c2"]);
+    expect(result.archived.map((t) => t.id)).toEqual(["a1", "a2"]);
+  });
+
+  it("handles all-done and all-archived task lists cleanly", () => {
+    const allDone = [
+      makeTask({ id: "d1", status: "done" }),
+      makeTask({ id: "d2", status: "done" }),
+    ];
+    expect(splitTasksByCompletion(allDone)).toEqual({
+      open: [],
+      completed: allDone,
+      archived: [],
+    });
+
+    const allArchived = [makeTask({ id: "a1", status: "archived" })];
+    expect(splitTasksByCompletion(allArchived)).toEqual({
+      open: [],
+      completed: [],
+      archived: allArchived,
+    });
+  });
+});
+
+describe("groupTasksByProject", () => {
+  const projects: ProjectOption[] = [
+    { id: "p10", title: "Phase 10 Launch", goal_id: "g1", status: "active" },
+    { id: "p2", title: "Phase 2 Build", goal_id: "g1", status: "active" },
+    { id: "p1", title: "Phase 1 Setup", goal_id: null, status: "completed" },
+  ];
+
+  it("returns empty groups and standalone list for empty input", () => {
+    expect(groupTasksByProject([], projects)).toEqual({
+      projectGroups: [],
+      standaloneTasks: [],
+    });
+  });
+
+  it("groups project tasks in natural order with completion stats and separates standalone tasks", () => {
+    const tasks: TaskRecord[] = [
+      makeTask({
+        id: "s-todo",
+        project_id: null,
+        goal_id: "g1",
+        status: "todo",
+        due_date: "2026-12-05",
+      }),
+      makeTask({
+        id: "s-prog",
+        project_id: null,
+        goal_id: null,
+        status: "in_progress",
+      }),
+      makeTask({ id: "p10-todo", project_id: "p10", status: "todo" }),
+      makeTask({ id: "p2-done", project_id: "p2", status: "done" }),
+      makeTask({ id: "p2-prog", project_id: "p2", status: "in_progress" }),
+      makeTask({ id: "p2-arch", project_id: "p2", status: "archived" }),
+      makeTask({ id: "p1-todo", project_id: "p1", status: "todo" }),
+    ];
+
+    const grouped = groupTasksByProject(tasks, projects);
+
+    expect(grouped.projectGroups.map((g) => g.projectId)).toEqual([
+      "p1",
+      "p2",
+      "p10",
+    ]);
+
+    // p1 is marked completed -> 100% per getProjectCompletion
+    const p1 = grouped.projectGroups[0]!;
+    expect(p1.projectTitle).toBe("Phase 1 Setup");
+    expect(p1.openCount).toBe(1);
+    expect(p1.doneCount).toBe(0);
+    expect(p1.totalCount).toBe(1);
+    expect(p1.percent).toBe(100);
+
+    // p2 has 1 open (in_progress), 1 done, 1 archived -> 50% (excludes archived)
+    const p2 = grouped.projectGroups[1]!;
+    expect(p2.projectTitle).toBe("Phase 2 Build");
+    expect(p2.openCount).toBe(1);
+    expect(p2.doneCount).toBe(1);
+    expect(p2.totalCount).toBe(2);
+    expect(p2.archivedCount).toBe(1);
+    expect(p2.percent).toBe(50);
+    expect(p2.tasks.map((t) => t.id)).toEqual(["p2-prog", "p2-done", "p2-arch"]);
+
+    // Standalone tasks are separated and sorted deterministically (in_progress before todo)
+    expect(grouped.standaloneTasks.map((t) => t.id)).toEqual([
+      "s-prog",
+      "s-todo",
+    ]);
+  });
+
+  it("handles missing project references gracefully after known projects", () => {
+    const tasks: TaskRecord[] = [
+      makeTask({ id: "orphan-1", project_id: "missing-proj", status: "todo" }),
+      makeTask({ id: "orphan-2", project_id: "missing-proj", status: "done" }),
+      makeTask({ id: "known-1", project_id: "p2", status: "todo" }),
+    ];
+
+    const grouped = groupTasksByProject(tasks, projects);
+
+    expect(grouped.projectGroups.map((g) => g.projectId)).toEqual([
+      "p2",
+      "missing-proj",
+    ]);
+
+    const orphan = grouped.projectGroups[1]!;
+    expect(orphan.project).toBeNull();
+    expect(orphan.projectTitle).toBe(UNKNOWN_PROJECT_LABEL);
+    expect(orphan.openCount).toBe(1);
+    expect(orphan.doneCount).toBe(1);
+    expect(orphan.totalCount).toBe(2);
+    expect(orphan.percent).toBe(50);
+  });
+
+  it("uses optional progressSourceTasks so filtered open groups retain accurate project progress", () => {
+    const allTasks: TaskRecord[] = [
+      makeTask({ id: "t1", project_id: "p2", status: "todo" }),
+      makeTask({ id: "t2", project_id: "p2", status: "done" }),
+      makeTask({ id: "t3", project_id: "p2", status: "done" }),
+      makeTask({ id: "t4", project_id: "p2", status: "archived" }),
+    ];
+
+    const openOnly = filterTasks(allTasks, {
+      status: "open",
+      priority: "all",
+      goalId: "all",
+      projectId: "all",
+    });
+
+    const grouped = groupTasksByProject(openOnly, projects, allTasks);
+    expect(grouped.projectGroups).toHaveLength(1);
+    const p2 = grouped.projectGroups[0]!;
+    expect(p2.tasks.map((t) => t.id)).toEqual(["t1"]);
+    expect(p2.openCount).toBe(1);
+    expect(p2.doneCount).toBe(2);
+    expect(p2.totalCount).toBe(3);
+    expect(p2.archivedCount).toBe(1);
+    expect(p2.percent).toBe(67);
   });
 });

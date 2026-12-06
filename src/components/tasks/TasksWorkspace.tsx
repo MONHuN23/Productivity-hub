@@ -1,11 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
+  ArrowUpRight,
   CheckCircle2,
   CheckSquare,
+  ChevronRight,
+  FolderKanban,
+  ListTodo,
   Plus,
   RefreshCw,
   RotateCcw,
@@ -16,16 +21,18 @@ import { DeleteTaskDialog } from "@/components/tasks/DeleteTaskDialog";
 import { TaskModal } from "@/components/tasks/TaskModal";
 import { TaskRow } from "@/components/tasks/TaskRow";
 import type { LocalDate } from "@/lib/domain/dates";
-import type { TaskStatus } from "@/lib/domain/goal-progress";
 import {
   extractMilestoneLabels,
   filterTasks,
+  groupTasksByProject,
+  isOpenTaskStatus,
   normalizeTaskRecord,
   sortTasks,
   type GoalOption,
   type ProjectOption,
   type TaskFilterState,
   type TaskRecord,
+  type TaskStatusFilter,
 } from "@/lib/projects/project-helpers";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -51,16 +58,17 @@ interface TasksWorkspaceProps {
 }
 
 const DEFAULT_FILTERS: TaskFilterState = {
-  status: "all",
+  status: "open",
   priority: "all",
   goalId: "all",
   projectId: "all",
 };
 
 const STATUS_TABS: readonly {
-  readonly value: "all" | TaskStatus;
+  readonly value: TaskStatusFilter;
   readonly label: string;
 }[] = [
+  { value: "open", label: "Open" },
   { value: "all", label: "All" },
   { value: "todo", label: "To do" },
   { value: "in_progress", label: "In progress" },
@@ -86,6 +94,9 @@ export function TasksWorkspace({
   const [prevInitialTasks, setPrevInitialTasks] = useState(initialTasks);
 
   const [filters, setFilters] = useState<TaskFilterState>(DEFAULT_FILTERS);
+  const [expandedProjectIds, setExpandedProjectIds] = useState<
+    Readonly<Record<string, boolean>>
+  >({});
   const [isOffline, setIsOffline] = useState(false);
   const [feedback, setFeedback] = useState<FeedbackBanner>({ kind: "idle" });
   const [togglingTaskIds, setTogglingTaskIds] = useState<
@@ -122,13 +133,10 @@ export function TasksWorkspace({
     () => new Map(goals.map((goal) => [goal.id, goal])),
     [goals],
   );
-  const projectsById = useMemo(
-    () => new Map(projects.map((project) => [project.id, project])),
-    [projects],
-  );
 
   const statusCounts = useMemo(() => {
-    const counts: Record<"all" | TaskStatus, number> = {
+    const counts: Record<TaskStatusFilter, number> = {
+      open: 0,
       all: tasks.length,
       todo: 0,
       in_progress: 0,
@@ -137,16 +145,19 @@ export function TasksWorkspace({
     };
     for (const task of tasks) {
       counts[task.status] += 1;
+      if (isOpenTaskStatus(task.status)) {
+        counts.open += 1;
+      }
     }
     return counts;
   }, [tasks]);
 
   const activeFilterCount = useMemo(() => {
     let count = 0;
-    if (filters.status !== "all") count += 1;
-    if (filters.priority !== "all") count += 1;
-    if (filters.goalId !== "all") count += 1;
-    if (filters.projectId !== "all") count += 1;
+    if (filters.status !== DEFAULT_FILTERS.status) count += 1;
+    if (filters.priority !== DEFAULT_FILTERS.priority) count += 1;
+    if (filters.goalId !== DEFAULT_FILTERS.goalId) count += 1;
+    if (filters.projectId !== DEFAULT_FILTERS.projectId) count += 1;
     return count;
   }, [filters]);
 
@@ -155,10 +166,43 @@ export function TasksWorkspace({
     [tasks, filters],
   );
 
+  const { projectGroups, standaloneTasks } = useMemo(
+    () => groupTasksByProject(filteredTasks, projects, tasks),
+    [filteredTasks, projects, tasks],
+  );
+
   const milestoneSuggestions = useMemo(
     () => extractMilestoneLabels(tasks),
     [tasks],
   );
+
+  const allProjectGroupsExpanded =
+    projectGroups.length > 0 &&
+    projectGroups.every((group) => Boolean(expandedProjectIds[group.projectId]));
+
+  const hasSubFilter =
+    filters.status !== "open" ||
+    filters.priority !== "all" ||
+    filters.goalId !== "all";
+
+  function toggleProjectExpanded(projectId: string) {
+    setExpandedProjectIds((prev) => ({
+      ...prev,
+      [projectId]: !prev[projectId],
+    }));
+  }
+
+  function handleToggleAllProjects() {
+    if (allProjectGroupsExpanded) {
+      setExpandedProjectIds({});
+      return;
+    }
+    const next: Record<string, boolean> = {};
+    for (const group of projectGroups) {
+      next[group.projectId] = true;
+    }
+    setExpandedProjectIds(next);
+  }
 
   async function handleQuickToggle(task: TaskRecord) {
     if (togglingTaskIds[task.id]) return;
@@ -221,6 +265,12 @@ export function TasksWorkspace({
       }
       return sortTasks([...prev, savedTask]);
     });
+    if (savedTask.project_id) {
+      setExpandedProjectIds((prev) => ({
+        ...prev,
+        [savedTask.project_id!]: true,
+      }));
+    }
     setFeedback({
       kind: "success",
       message:
@@ -254,9 +304,8 @@ export function TasksWorkspace({
             Tasks
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Capture standalone, goal-linked, and project tasks with due dates
-            and priorities. Completed tasks automatically roll up into project
-            and goal progress.
+            Focus on open work across projects and standalone tasks. Completed
+            tasks automatically roll up into project and goal progress.
           </p>
         </div>
 
@@ -426,7 +475,7 @@ export function TasksWorkspace({
       ) : null}
 
       {tasks.length > 0 ? (
-        <div className="space-y-5">
+        <div className="space-y-6">
           <div className="space-y-3 rounded-xl border border-border bg-card p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div
@@ -476,7 +525,7 @@ export function TasksWorkspace({
                     className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                    <span>Clear filters</span>
+                    <span>Reset filters</span>
                   </button>
                 ) : null}
               </div>
@@ -546,12 +595,22 @@ export function TasksWorkspace({
                 <select
                   id="tasks-filter-project"
                   value={filters.projectId}
-                  onChange={(event) =>
+                  onChange={(event) => {
+                    const nextProjectId = event.target.value;
                     setFilters((prev) => ({
                       ...prev,
-                      projectId: event.target.value,
-                    }))
-                  }
+                      projectId: nextProjectId,
+                    }));
+                    if (
+                      nextProjectId !== "all" &&
+                      nextProjectId !== "standalone"
+                    ) {
+                      setExpandedProjectIds((prev) => ({
+                        ...prev,
+                        [nextProjectId]: true,
+                      }));
+                    }
+                  }}
                   className="w-full rounded-md border border-input bg-background px-2.5 py-1.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
                 >
                   <option value="all">All projects</option>
@@ -567,43 +626,248 @@ export function TasksWorkspace({
           </div>
 
           {filteredTasks.length === 0 ? (
-            <div className="rounded-xl border border-border bg-card px-6 py-10 text-center">
-              <p className="text-sm font-medium text-foreground">
-                No tasks match your current filters
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Adjust or clear your filters to see the rest of your tasks.
-              </p>
-              <button
-                type="button"
-                onClick={() => setFilters(DEFAULT_FILTERS)}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Clear filters</span>
-              </button>
-            </div>
+            activeFilterCount === 0 && filters.status === "open" ? (
+              <div className="rounded-xl border border-border bg-card px-6 py-10 text-center">
+                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-border bg-secondary text-foreground">
+                  <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <p className="mt-3 text-sm font-medium text-foreground">
+                  {statusCounts.done > 0
+                    ? "All caught up — no open tasks"
+                    : "No open tasks right now"}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {statusCounts.done > 0
+                    ? "Every task is completed or archived. View all tasks or create a new one."
+                    : "Switch to All to see archived tasks, or create a new task."}
+                </p>
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFilters((prev) => ({ ...prev, status: "all" }))
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    <span>Show all tasks ({statusCounts.all})</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setTaskModal({ open: true, mode: "create", task: null })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>New Task</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-border bg-card px-6 py-10 text-center">
+                <p className="text-sm font-medium text-foreground">
+                  No tasks match your current filters
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Adjust or reset your filters to see the rest of your tasks.
+                </p>
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setFilters(DEFAULT_FILTERS)}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Reset filters</span>
+                  </button>
+                  {filters.status !== "all" ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFilters({ ...DEFAULT_FILTERS, status: "all" })
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      <span>Show all tasks</span>
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            )
           ) : (
-            <div className="space-y-2.5" aria-label="Task list">
-              {filteredTasks.map((task) => (
-                <TaskRow
-                  key={task.id}
-                  task={task}
-                  today={today}
-                  goal={task.goal_id ? (goalsById.get(task.goal_id) ?? null) : null}
-                  project={
-                    task.project_id
-                      ? (projectsById.get(task.project_id) ?? null)
-                      : null
-                  }
-                  isToggling={Boolean(togglingTaskIds[task.id])}
-                  onQuickToggle={handleQuickToggle}
-                  onEdit={(item) =>
-                    setTaskModal({ open: true, mode: "edit", task: item })
-                  }
-                  onDelete={(item) => setDeleteTaskTarget(item)}
-                />
-              ))}
+            <div className="space-y-8" aria-label="Grouped task lists">
+              {projectGroups.length > 0 ? (
+                <section
+                  aria-labelledby="project-tasks-heading"
+                  className="space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <FolderKanban
+                        className="h-4 w-4 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                      <h2
+                        id="project-tasks-heading"
+                        className="text-sm font-semibold text-foreground"
+                      >
+                        Projects
+                      </h2>
+                      <span className="text-xs tabular-nums text-muted-foreground">
+                        {projectGroups.length}{" "}
+                        {projectGroups.length === 1 ? "project" : "projects"}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleToggleAllProjects}
+                      className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      {allProjectGroupsExpanded ? "Collapse all" : "Expand all"}
+                    </button>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {projectGroups.map((group) => {
+                      const isExpanded = Boolean(
+                        expandedProjectIds[group.projectId],
+                      );
+                      const panelId = `project-tasks-panel-${group.projectId}`;
+
+                      return (
+                        <article
+                          key={group.projectId}
+                          className="overflow-hidden rounded-xl border border-border bg-card"
+                        >
+                          <div className="flex items-center justify-between gap-3 px-4 py-3">
+                            <button
+                              type="button"
+                              aria-expanded={isExpanded}
+                              aria-controls={panelId}
+                              onClick={() =>
+                                toggleProjectExpanded(group.projectId)
+                              }
+                              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md py-0.5 text-left transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                            >
+                              <ChevronRight
+                                className={cn(
+                                  "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-150",
+                                  isExpanded && "rotate-90",
+                                )}
+                                aria-hidden="true"
+                              />
+                              <span className="truncate text-sm font-semibold text-foreground">
+                                {group.projectTitle}
+                              </span>
+                              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                                {hasSubFilter
+                                  ? `${group.tasks.length} ${group.tasks.length === 1 ? "task" : "tasks"} · ${group.openCount} open · ${group.percent}% done`
+                                  : `${group.openCount} open · ${group.doneCount}/${group.totalCount} done (${group.percent}%)`}
+                              </span>
+                            </button>
+
+                            {group.project ? (
+                              <Link
+                                href={`/projects/${group.project.id}`}
+                                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                              >
+                                <span>Open project</span>
+                                <ArrowUpRight
+                                  className="h-3.5 w-3.5"
+                                  aria-hidden="true"
+                                />
+                              </Link>
+                            ) : null}
+                          </div>
+
+                          {isExpanded ? (
+                            <div
+                              id={panelId}
+                              className="space-y-2 border-t border-border bg-background/40 p-3"
+                            >
+                              {group.tasks.map((task) => (
+                                <TaskRow
+                                  key={task.id}
+                                  task={task}
+                                  today={today}
+                                  goal={
+                                    task.goal_id
+                                      ? (goalsById.get(task.goal_id) ?? null)
+                                      : null
+                                  }
+                                  showProjectLink={false}
+                                  showMilestoneBadge={true}
+                                  isToggling={Boolean(togglingTaskIds[task.id])}
+                                  onQuickToggle={handleQuickToggle}
+                                  onEdit={(item) =>
+                                    setTaskModal({
+                                      open: true,
+                                      mode: "edit",
+                                      task: item,
+                                    })
+                                  }
+                                  onDelete={(item) => setDeleteTaskTarget(item)}
+                                />
+                              ))}
+                            </div>
+                          ) : null}
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
+              ) : null}
+
+              {standaloneTasks.length > 0 ? (
+                <section
+                  aria-labelledby="standalone-tasks-heading"
+                  className="space-y-3"
+                >
+                  <div className="flex items-center gap-2">
+                    <ListTodo
+                      className="h-4 w-4 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                    <h2
+                      id="standalone-tasks-heading"
+                      className="text-sm font-semibold text-foreground"
+                    >
+                      Standalone Tasks
+                    </h2>
+                    <span className="text-xs tabular-nums text-muted-foreground">
+                      {standaloneTasks.length}
+                    </span>
+                  </div>
+
+                  <div className="space-y-2">
+                    {standaloneTasks.map((task) => (
+                      <TaskRow
+                        key={task.id}
+                        task={task}
+                        today={today}
+                        goal={
+                          task.goal_id
+                            ? (goalsById.get(task.goal_id) ?? null)
+                            : null
+                        }
+                        showProjectLink={false}
+                        showMilestoneBadge={true}
+                        isToggling={Boolean(togglingTaskIds[task.id])}
+                        onQuickToggle={handleQuickToggle}
+                        onEdit={(item) =>
+                          setTaskModal({
+                            open: true,
+                            mode: "edit",
+                            task: item,
+                          })
+                        }
+                        onDelete={(item) => setDeleteTaskTarget(item)}
+                      />
+                    ))}
+                  </div>
+                </section>
+              ) : null}
             </div>
           )}
         </div>
