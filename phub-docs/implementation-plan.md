@@ -1,7 +1,7 @@
 # ProductivityHub — Implementation Plan
 
 - **Scope:** Phase 1 Desktop-only working prototype of ProductivityHub (personal Life OS + AI-assisted Project Document Intelligence on Next.js App Router + Supabase Free PostgreSQL + Vercel AI SDK v6 with Gemini default and OpenAI optional), architected for zero-rewrite Phase 2 Android-only WebAPK expansion.
-- **Last Updated:** 2026-12-06 — Added Milestone M6, applied the M5.4 review decisions, and implemented M6.2 multi-document synthesis (`IMPLEMENTED_UNVERIFIED`, `npm run verify` 42 files / 706 passed).
+- **Last Updated:** 2026-12-06 — Re-checked M5.4 deploy prep after M6.2 (verify 42 files / 706 passed, build OK, bundle audit PASS) and added the M6.2 smoke step to the Vercel checklist.
 - **Milestone branch:** `m0/foundation`
 - **Repository root:** `C:\Dev\projects\ProductivityHub`
 - **Companion documents:** [CLAUDE.md](CLAUDE.md) · [AGENTS.md](../AGENTS.md) · [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) · [context.md](context.md) · [report.md](report.md) · [codebase/INDEX.md](docs/codebase/INDEX.md) · [implementation-history.md](docs/implementation-history.md) · [audit-history.md](docs/audit-history.md) · [RESEARCH.md](docs/research/RESEARCH.md)
@@ -404,7 +404,7 @@ flowchart TD
 
 #### Task M5.4: Vercel Hobby Deployment & Desktop Prototype Sign-Off
 - **Priority:** P1 · **Difficulty:** 2 / 5 · **Risk:** Medium (hosted env configuration and serverless runtime behavior) · **Owner:** Claude + User · **Dependencies:** M5.3
-- **Status:** `IN_PROGRESS — Claude + User, branch m0/foundation` (Claude part done 2026-12-02: `npm run verify` 40 files / 682 passed, `npm run build` OK, `npm run audit:bundle` PASS; deploy guide + smoke checklist in [m5.4-vercel-deploy-and-smoke-checklist.md](docs/verification/m5.4-vercel-deploy-and-smoke-checklist.md); waiting for your push OK, Vercel/Supabase dashboard steps and live smoke test)
+- **Status:** `IN_PROGRESS — Claude + User, branch m0/foundation` (Claude prep re-checked 2026-12-06 after M6.2: `npm run verify` 42 files / 706 passed, `npm run build` OK, `npm run audit:bundle` PASS, checklist updated with an M6.2 smoke step; Claude part first done 2026-12-02: `npm run verify` 40 files / 682 passed, `npm run build` OK, `npm run audit:bundle` PASS; deploy guide + smoke checklist in [m5.4-vercel-deploy-and-smoke-checklist.md](docs/verification/m5.4-vercel-deploy-and-smoke-checklist.md); waiting for your push OK, Vercel/Supabase dashboard steps and live smoke test)
 - **Skills:** `security-review`
 - **Steps:**
   - [x] Verify Next.js production build settings (`maxDuration` for `/api/documents/analyze`, clean `.env.local.example`, Supabase redirect URLs checklist). `maxDuration = 60` (45 s AI timeout) fits Hobby; no code or config change needed. Function region `fra1` recommended (Supabase is `eu-central-1`).
